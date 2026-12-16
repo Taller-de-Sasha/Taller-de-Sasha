@@ -3,7 +3,8 @@
 Página de presentación del **Taller de artesanía de software**: quién lo
 coordina, qué es, cómo funciona, grupos/horarios y precio.
 
-**Sitio en vivo:** <https://taller-de-sasha.github.io/Taller-de-Sasha/>
+**Sitio en vivo:** <https://taller.saxa.xyz/> (dominio propio en Cloudflare, apuntando a
+GitHub Pages — ver `CNAME`; el alias `taller-de-sasha.github.io` sigue funcionando).
 
 ## Qué es esto, técnicamente
 
