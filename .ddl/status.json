@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "envelope_version": "0.1",
+  "schema_version": "repo-status.v1",
+  "generated_at": "2026-12-16T22:45:38.909488649+00:00",
+  "header": "Repo status record — produced by ddl (ddl status --refresh); the generated_at timestamp is the write stamp of this record, and this file (.ddl/status.json) is the single source of truth for repo status. Hand-written status documents are not authoritative.",
+  "data": {
+    "feeds": [
+      {
+        "name": "podras",
+        "status": "unavailable",
+        "detail": "no brief in this repository (no BRIEF.md, BRIEF.json, or .podras/)"
+      },
+      {
+        "name": "bd",
+        "observed_at": "2026-12-16T22:45:38.159765572+00:00",
+        "staleness": "fresh",
+        "payload": []
+      },
+      {
+        "name": "git",
+        "observed_at": "2026-12-16T22:45:38.166049090+00:00",
+        "staleness": "fresh",
+        "payload": {
+          "ahead": 1,
+          "behind": 0,
+          "branch": "main",
+          "dirty_files": 13,
+          "upstream_detail": null
+        }
+      },
+      {
+        "name": "openspec",
+        "status": "unavailable",
+        "detail": "no active changes"
+      }
+    ]
+  }
+}
