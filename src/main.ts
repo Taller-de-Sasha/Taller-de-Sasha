@@ -1,23 +1,20 @@
-// Purpose: the site's only client JS — mount the "diálogo socrático"
-//   widget into #dialogo. Everything else on the page is static HTML.
-// Responsibilities: build a real canvas-backed measure for the page's
-//   body font before constructing any view (measure.ts), create the
-//   app (app.ts) and mount it via tambor's DOM SPA entry
-//   (@charly-vibes/tambor/spa). Falls back to a plain message if the
-//   container is missing (should not happen on this page) or if
-//   mounting throws (keeps the rest of the static page usable).
+/**
+ * Purpose: the site's only client JS — mount the "diálogo socrático"
+ *   widget into #dialogo. Everything else on the page is static HTML.
+ * Responsibilities: build a real canvas-backed measure for the page's
+ *   body font before constructing any view (measure.ts), create the
+ *   app (app.ts) and mount it via tambor's DOM SPA entry
+ *   (@charly-vibes/tambor/spa). Falls back to a plain message if the
+ *   container is missing (should not happen on this page) or if
+ *   mounting throws (keeps the rest of the static page usable).
+ */
 
 import { mountDemo } from "@charly-vibes/tambor/spa";
 import type { HostDoc, HostElement } from "@charly-vibes/tambor/dom";
 import { createDialogoApp } from "./dialogo/app.ts";
 import { makeMeasure } from "./dialogo/measure.ts";
 
-// mountDemo reaches the document through tambor's structural HostDoc /
-// HostElement seam (no lib.dom in the package's core); a real browser
-// Document and Element satisfy that shape at runtime, but their DOM
-// lib types are not structurally assignable to it (extra/incompatible
-// members), so the cast goes through `unknown` — the same pattern
-// tambor's own browser entry (src/spa/main.ts) uses.
+// WHY: mountDemo reaches the document through tambor's structural HostDoc/HostElement seam, which real DOM types do not satisfy, so casts go through `unknown`.
 const measureFor = (el: Element) => {
   const family = getComputedStyle(el).fontFamily || "sans-serif";
   return makeMeasure(`16px ${family}`, 16);

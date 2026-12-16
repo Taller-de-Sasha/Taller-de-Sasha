@@ -1,8 +1,10 @@
-// Purpose: tiny helpers shared by the visual acceptance checks.
-// Responsibilities: file reading, text normalisation, regexp helpers and the
-//   need/forbid combinators that turn a boolean into a list of errors.
-// Rationale: every helper is a one-liner so each check stays under the
-//   pretender limits (cyclomatic <= 3, cognitive <= 5).
+/**
+ * Purpose: tiny helpers shared by the visual acceptance checks.
+ * Responsibilities: file reading, text normalisation, regexp helpers and the
+ *   need/forbid combinators that turn a boolean into a list of errors.
+ * Rationale: every helper is a one-liner so each check stays under the
+ *   pretender limits (cyclomatic <= 3, cognitive <= 5).
+ */
 
 import { existsSync, readFileSync } from "node:fs";
 

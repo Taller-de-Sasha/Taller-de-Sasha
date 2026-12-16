@@ -1,16 +1,18 @@
-// Purpose: the pure view for the "diálogo socrático" widget — one
-//   beat (question + answer) plus prev/next controls, built from
-//   tambor's corpus nodes.
-// Responsibilities: dialogoView(state, measure) → Elem. Every label
-//   carries the explicit canvas measure (see measure.ts) so layout is
-//   pixel-accurate. Controls are hand-built from rectangle + label +
-//   on("mouse-down", ...) — NOT tambor's button() node, whose bounds()
-//   always re-measures with the package's internal (inaccessible from
-//   outside this package) ambient default, which would misplace
-//   every sibling that follows a button in a layout.
-// Rationale: tambor's own specs (view-model, view-layout) define
-//   verticalLayout/horizontalLayout as pure stacking with a gap; this
-//   file only composes those primitives — no new layout rules.
+/**
+ * Purpose: the pure view for the "diálogo socrático" widget — one
+ *   beat (question + answer) plus prev/next controls, built from
+ *   tambor's corpus nodes.
+ * Responsibilities: dialogoView(state, measure) → Elem. Every label
+ *   carries the explicit canvas measure (see measure.ts) so layout is
+ *   pixel-accurate. Controls are hand-built from rectangle + label +
+ *   on("mouse-down", ...) — NOT tambor's button() node, whose bounds()
+ *   always re-measures with the package's internal (inaccessible from
+ *   outside this package) ambient default, which would misplace
+ *   every sibling that follows a button in a layout.
+ * Rationale: tambor's own specs (view-model, view-layout) define
+ *   verticalLayout/horizontalLayout as pure stacking with a gap; this
+ *   file only composes those primitives — no new layout rules.
+ */
 
 import {
   bounds,
@@ -31,7 +33,6 @@ export interface DialogoState {
   readonly index: number;
 }
 
-// The state path this widget edits — a single top-level "index" key.
 export const INDEX_PATH = [["keypath", "index"]] as const;
 
 const CARD_WIDTH = 520;
@@ -53,13 +54,10 @@ function textBlock(lines: readonly string[], measure: MeasureFn): Elem {
   );
 }
 
-// A clickable (or disabled) pill: rectangle sized from the REAL
-// measure of its own text, plus a label translated inside the
-// padding. Disabled renders the same shape with no "mouse-down"
-// wrapper and a muted ink, so the layout never shifts between states.
 const BTN_ENABLED = { bg: BTN_BG, ink: INK };
 const BTN_DISABLED = { bg: BTN_BG_DISABLED, ink: MUTED };
 
+// WHY: a disabled pill keeps the same shape, just without the "mouse-down" wrapper and with a muted ink, so layout never shifts between states.
 function navButton(
   text: string,
   onClick: (() => readonly unknown[]) | null,
@@ -76,7 +74,6 @@ function navButton(
 
 const clampIndex = (i: number): number => Math.min(Math.max(i, 0), DIALOGO.length - 1);
 
-// A nav effect: shift the beat index by `delta` (the sign picks prev/next).
 const stepEffect = (delta: number) => () => [
   ["update", INDEX_PATH, (n: unknown) => (n as number) + delta],
 ];
@@ -116,10 +113,7 @@ export function dialogoView(state: DialogoState, measure: MeasureFn): Elem {
   return card(verticalLayout(rows, BLOCK_GAP));
 }
 
-// verticalLayout wraps every row after the first in a TranslateNode;
-// the total drawn height is the last row's y offset plus its own
-// bounds height (bounds() already walks with-color/translate
-// wrappers for us).
+// WHY: verticalLayout wraps every row after the first in a TranslateNode, so the drawn height is the last row's y offset plus its own bounds height.
 type Row = { type?: string; y?: number; drawable?: Elem } | null;
 
 const isTranslate = (r: Row): boolean => r?.type === "translate";

@@ -1,14 +1,16 @@
-// Purpose: content for the "diálogo socrático" widget — a condensed,
-//   hand-wrapped version of the real conversation that shaped the
-//   taller (see Taller de software Socrático.pdf), told as question →
-//   answer beats.
-// Responsibilities: export DIALOGO, a fixed array of beats, each with
-//   its lines PRE-WRAPPED by hand (short lines, no runtime text
-//   reflow — tambor's label() measures whatever string it is given,
-//   it does not wrap paragraphs for you).
-// Rationale: wrapping by hand keeps every line short enough to read
-//   as a single label at the widget's fixed width, and keeps the
-//   widget's layout math (verticalLayout) simple and predictable.
+/**
+ * Purpose: content for the "diálogo socrático" widget — a condensed,
+ *   hand-wrapped version of the real conversation that shaped the
+ *   taller (see Taller de software Socrático.pdf), told as question →
+ *   answer beats.
+ * Responsibilities: export DIALOGO, a fixed array of beats, each with
+ *   its lines PRE-WRAPPED by hand (short lines, no runtime text
+ *   reflow — tambor's label() measures whatever string it is given,
+ *   it does not wrap paragraphs for you).
+ * Rationale: wrapping by hand keeps every line short enough to read
+ *   as a single label at the widget's fixed width, and keeps the
+ *   widget's layout math (verticalLayout) simple and predictable.
+ */
 
 export interface Beat {
   readonly q: readonly string[];

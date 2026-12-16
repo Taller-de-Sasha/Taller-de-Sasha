@@ -1,6 +1,8 @@
-// Purpose: asset checks — fonts, raster images, SVG illustrations, workflow.
-// Responsibilities: scenarios fuentes, raster, svg, workflow.
-// Rationale: all file-system / text facts about shipped assets live here.
+/**
+ * Purpose: asset checks — fonts, raster images, SVG illustrations, workflow.
+ * Responsibilities: scenarios fuentes, raster, svg, workflow.
+ * Rationale: all file-system / text facts about shipped assets live here.
+ */
 
 import { existsSync } from "node:fs";
 import { css, html, svgFiles, wf } from "./ctx.mjs";

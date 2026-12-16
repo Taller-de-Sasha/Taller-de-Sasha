@@ -1,12 +1,13 @@
-#!/usr/bin/env node
-// Purpose: executable acceptance checks for the "identidad-visual-taller"
-//   OpenSpec change (specs identidad-visual and voz-y-metaforas).
-// Responsibilities: pick the scenarios to run (`--only a,b` or all), run
-//   them, print ✓/✗ with the failing facts, exit non-zero if any fails.
-//   The checks themselves live in scripts/visual/*.mjs.
-// Rationale: the site is static HTML/CSS, so plain string/regex checks are
-//   enough and keep CI free of a browser. Visual-only scenarios (widget
-//   click-through, 360px layout) stay manual (see tasks.md 5.2).
+/**
+ * Purpose: executable acceptance checks for the "identidad-visual-taller"
+ *   OpenSpec change (specs identidad-visual and voz-y-metaforas).
+ * Responsibilities: pick the scenarios to run (`--only a,b` or all), run
+ *   them, print ✓/✗ with the failing facts, exit non-zero if any fails.
+ *   The checks themselves live in scripts/visual/*.mjs.
+ * Rationale: the site is static HTML/CSS, so plain string/regex checks are
+ *   enough and keep CI free of a browser. Visual-only scenarios (widget
+ *   click-through, 360px layout) stay manual (see tasks.md 5.2).
+ */
 
 import { assetChecks } from "./visual/checks-assets.mjs";
 import { colorChecks } from "./visual/checks-color.mjs";

@@ -1,7 +1,9 @@
-// Purpose: color maths (WCAG contrast) and hex helpers for the palette checks.
-// Responsibilities: expand/parse hex colors, relative luminance, contrast
-//   ratio, grayscale test.
-// Rationale: pure functions, no I/O, so the checks can compose them freely.
+/**
+ * Purpose: color maths (WCAG contrast) and hex helpers for the palette checks.
+ * Responsibilities: expand/parse hex colors, relative luminance, contrast
+ *   ratio, grayscale test.
+ * Rationale: pure functions, no I/O, so the checks can compose them freely.
+ */
 
 export const expand = (h) =>
   h.length === 4 ? "#" + [...h.slice(1)].map((c) => c + c).join("") : h;

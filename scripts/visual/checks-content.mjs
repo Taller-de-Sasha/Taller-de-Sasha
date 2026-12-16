@@ -1,9 +1,11 @@
-// Purpose: content and structure checks — hero, sections, metaphors, quote,
-//   mail links, anchors, mobile-safe quote.
-// Responsibilities: scenarios hero, estructura, ceramica, metodo,
-//   widget-texto, cita, correo, movil, anclas.
-// Rationale: facts about index.html / styles.css / data.ts expressed as
-//   small composable error lists (see util.mjs need/forbid).
+/**
+ * Purpose: content and structure checks — hero, sections, metaphors, quote,
+ *   mail links, anchors, mobile-safe quote.
+ * Responsibilities: scenarios hero, estructura, ceramica, metodo,
+ *   widget-texto, cita, correo, movil, anclas.
+ * Rationale: facts about index.html / styles.css / data.ts expressed as
+ *   small composable error lists (see util.mjs need/forbid).
+ */
 
 import { css, dataTs, html, section } from "./ctx.mjs";
 import { CERAMICA, count, first, forbid, matches, need, norm, read } from "./util.mjs";

@@ -1,7 +1,9 @@
-// Purpose: load, once, the project files the visual checks inspect.
-// Responsibilities: expose html, css, workflow, widget sources, the vendored
-//   color ramp, the SVG list, and the light/dark CSS variable blocks.
-// Rationale: a single read keeps every check a pure function of this context.
+/**
+ * Purpose: load, once, the project files the visual checks inspect.
+ * Responsibilities: expose html, css, workflow, widget sources, the vendored
+ *   color ramp, the SVG list, and the light/dark CSS variable blocks.
+ * Rationale: a single read keeps every check a pure function of this context.
+ */
 
 import { existsSync, readdirSync } from "node:fs";
 import { expand } from "./color.mjs";

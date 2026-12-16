@@ -1,6 +1,8 @@
-// Purpose: palette checks — grayscale only, light/dark modes, contrast gates.
-// Responsibilities: scenarios paleta, modo-claro, modo-oscuro, contraste.
-// Rationale: values come from the vendored michael ramp (scripts/ramp.json).
+/**
+ * Purpose: palette checks — grayscale only, light/dark modes, contrast gates.
+ * Responsibilities: scenarios paleta, modo-claro, modo-oscuro, contraste.
+ * Rationale: values come from the vendored michael ramp (scripts/ramp.json).
+ */
 
 import { contrast, hexes, isGray } from "./color.mjs";
 import { css, cssVar, darkBlock, html, lightBlock, ramp, svgFiles, viewTs } from "./ctx.mjs";
