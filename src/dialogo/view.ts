@@ -25,7 +25,7 @@ import {
   type Elem,
   type MeasureFn,
 } from "@charly-vibes/tambor/core";
-import { DIALOGO } from "./data.ts";
+import { DIALOGO, type Beat } from "./data.ts";
 
 export interface DialogoState {
   readonly index: number;
@@ -57,80 +57,76 @@ function textBlock(lines: readonly string[], measure: MeasureFn): Elem {
 // measure of its own text, plus a label translated inside the
 // padding. Disabled renders the same shape with no "mouse-down"
 // wrapper and a muted ink, so the layout never shifts between states.
+const BTN_ENABLED = { bg: BTN_BG, ink: INK };
+const BTN_DISABLED = { bg: BTN_BG_DISABLED, ink: MUTED };
+
 function navButton(
   text: string,
   onClick: (() => readonly unknown[]) | null,
   measure: MeasureFn,
 ): Elem {
   const [tw, th] = measure(text);
-  const w = tw + 24;
-  const h = th + 16;
-  const enabled = onClick !== null;
+  const pal = onClick ? BTN_ENABLED : BTN_DISABLED;
   const shape: Elem = [
-    withColor(enabled ? BTN_BG : BTN_BG_DISABLED, rectangle(w, h)),
-    translate(
-      12,
-      8,
-      withColor(enabled ? INK : MUTED, label(text, measure)),
-    ),
+    withColor(pal.bg, rectangle(tw + 24, th + 16)),
+    translate(12, 8, withColor(pal.ink, label(text, measure))),
   ];
-  return enabled ? on("mouse-down", onClick, shape) : shape;
+  return onClick ? on("mouse-down", onClick, shape) : shape;
 }
 
-export function dialogoView(state: DialogoState, measure: MeasureFn): Elem {
-  const i = Math.min(Math.max(state.index, 0), DIALOGO.length - 1);
-  const beat = DIALOGO[i]!;
-  const atStart = i === 0;
-  const atEnd = i === DIALOGO.length - 1;
+const clampIndex = (i: number): number => Math.min(Math.max(i, 0), DIALOGO.length - 1);
 
-  const questionRow = horizontalLayout(
+// A nav effect: shift the beat index by `delta` (the sign picks prev/next).
+const stepEffect = (delta: number) => () => [
+  ["update", INDEX_PATH, (n: unknown) => (n as number) + delta],
+];
+
+function beatRows(beat: Beat, measure: MeasureFn): Elem[] {
+  const question = horizontalLayout(
     [withColor(ACCENT, label("P.", measure)), textBlock(beat.q, measure)],
     10,
   );
-  const answerRow = horizontalLayout(
+  const answer = horizontalLayout(
     [withColor(MUTED, label("R.", measure)), withColor(INK, textBlock(beat.a, measure))],
     10,
   );
+  return [question, answer];
+}
 
-  const prev = navButton(
-    "← Anterior",
-    atStart ? null : () => [["update", INDEX_PATH, (n: unknown) => (n as number) - 1]],
-    measure,
-  );
-  const counter = label(`${i + 1} / ${DIALOGO.length}`, measure);
-  const next = navButton(
-    "Siguiente →",
-    atEnd ? null : () => [["update", INDEX_PATH, (n: unknown) => (n as number) + 1]],
-    measure,
-  );
-  const controls = horizontalLayout([prev, withColor(MUTED, counter), next], 16);
+function controlsRow(i: number, measure: MeasureFn): Elem {
+  const last = DIALOGO.length - 1;
+  const prev = navButton("← Anterior", i === 0 ? null : stepEffect(-1), measure);
+  const counter = withColor(MUTED, label(`${i + 1} / ${DIALOGO.length}`, measure));
+  const next = navButton("Siguiente →", i === last ? null : stepEffect(1), measure);
+  return horizontalLayout([prev, counter, next], 16);
+}
 
-  const rows = [questionRow, answerRow, controls].filter(
-    (e): e is readonly Elem[] => e !== null,
-  );
-  const body = verticalLayout(rows, BLOCK_GAP);
-  const cardHeight = (body ? bodyHeight(body) : 0) + PAD * 2;
-
+function card(body: readonly Elem[] | null): Elem {
+  const height = (body ? bodyHeight(body) : 0) + PAD * 2;
   return [
-    withColor([1, 1, 1], rectangle(CARD_WIDTH, cardHeight)),
+    withColor([1, 1, 1], rectangle(CARD_WIDTH, height)),
     withColor(BORDER, rectangle(CARD_WIDTH, 1)),
     translate(PAD, PAD, body ?? []),
   ];
+}
+
+export function dialogoView(state: DialogoState, measure: MeasureFn): Elem {
+  const i = clampIndex(state.index);
+  const rows = [...beatRows(DIALOGO[i]!, measure), controlsRow(i, measure)];
+  return card(verticalLayout(rows, BLOCK_GAP));
 }
 
 // verticalLayout wraps every row after the first in a TranslateNode;
 // the total drawn height is the last row's y offset plus its own
 // bounds height (bounds() already walks with-color/translate
 // wrappers for us).
+type Row = { type?: string; y?: number; drawable?: Elem } | null;
+
+const isTranslate = (r: Row): boolean => r?.type === "translate";
+const translatedBottom = (r: Row): number => (r?.y ?? 0) + bounds(r?.drawable as Elem)[1];
+const rowBottom = (row: Elem): number =>
+  isTranslate(row as Row) ? translatedBottom(row as Row) : bounds(row)[1];
+
 function bodyHeight(rows: readonly Elem[]): number {
-  let maxY = 0;
-  for (const row of rows) {
-    const r = row as { type?: string; y?: number; drawable?: Elem } | null;
-    if (r && r.type === "translate") {
-      maxY = Math.max(maxY, (r.y ?? 0) + bounds(r.drawable as Elem)[1]);
-    } else {
-      maxY = Math.max(maxY, bounds(row)[1]);
-    }
-  }
-  return maxY;
+  return Math.max(0, ...rows.map(rowBottom));
 }
