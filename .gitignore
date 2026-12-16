@@ -20,3 +20,5 @@ dist/
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+# turu private zone — machine-specific knowledge, never pushed (git history is forever)
+.whisper/private/
