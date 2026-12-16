@@ -1,0 +1,16 @@
+{
+  "name": "taller-de-sasha",
+  "private": true,
+  "type": "module",
+  "description": "Página de presentación del Taller de artesanía de software — construida en JS vanilla con tambor para el widget interactivo.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "npx --yes serve ."
+  },
+  "dependencies": {
+    "@charly-vibes/tambor": "^0.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

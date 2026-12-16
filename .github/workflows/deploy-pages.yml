@@ -1,0 +1,56 @@
+# Purpose: build the site and deploy it to GitHub Pages.
+# Responsibilities: on every push to main, install deps, bundle the
+#   tambor-powered widget (npm run build → dist/main.js), upload the
+#   repo root (minus dev-only files) as the Pages artifact, deploy it.
+# Rationale: this is a static site — index.html + styles.css + the one
+#   built bundle; no server, no other build step.
+name: deploy-pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: build + deploy
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Stage site
+        run: |
+          mkdir -p _site
+          cp index.html styles.css _site/
+          cp -r dist _site/dist
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
