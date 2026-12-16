@@ -1,0 +1,11 @@
+id = "móvil"
+description = "Parte automática (overflow-wrap y max-width del blockquote); la vista a 360 px se prueba a mano (tasks.md 5.2)"
+archetype = "PF"
+status = "active"
+superseded_by = ""
+authored_with = "0.13.0"
+
+[[tests.shell]]
+command = "node scripts/check-visual.mjs --only movil"
+timeout_seconds = 120
+tool_version = "0.13.0"

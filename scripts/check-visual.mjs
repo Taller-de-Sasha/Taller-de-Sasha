@@ -216,6 +216,13 @@ const checks = {
     if (!/href="mailto:taller@saxa\.xyz[^"]*"/.test(section("contacto"))) errs.push("#contacto sin mailto a taller@saxa.xyz");
     return errs;
   },
+  movil() {
+    const errs = [];
+    const bq = (css.match(/blockquote[^{]*\{[^}]*\}/g) || []).join(" ");
+    if (!/overflow-wrap:\s*(anywhere|break-word)/.test(bq)) errs.push("blockquote sin overflow-wrap");
+    if (!/max-width:/.test(bq)) errs.push("blockquote sin max-width");
+    return errs;
+  },
   anclas() {
     const errs = [];
     if (!/scroll-margin-top:/.test(css)) errs.push("sin scroll-margin-top");

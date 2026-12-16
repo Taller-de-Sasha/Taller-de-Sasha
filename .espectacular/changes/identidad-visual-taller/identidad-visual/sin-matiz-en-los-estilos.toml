@@ -1,0 +1,11 @@
+id = "sin-matiz-en-los-estilos"
+description = ""
+archetype = "PF"
+status = "active"
+superseded_by = ""
+authored_with = "0.13.0"
+
+[[tests.shell]]
+command = "node scripts/check-visual.mjs --only paleta"
+timeout_seconds = 120
+tool_version = "0.13.0"
