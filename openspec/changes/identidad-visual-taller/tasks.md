@@ -1,0 +1,25 @@
+# Tasks
+
+## 1. Pruebas primero (RED)
+- [ ] 1.1 `scripts/check-visual.mjs`: lee `charly/michael/ramp.json` copiado o referenciado como fuente de valores, y falla hoy en: colores acromáticos (CSS+SVG), sin `#c2541e`/`#f9f8f5`, fondos claro/oscuro, contraste por nivel, `@font-face` locales, sin raster, SVG con `aria-hidden`, frase del hero, cerámica acotada, tarjetas regla/escuadra/lápiz, cita antes de `#contacto`, workflow copia `fonts` e `img`, estructura (`#grupos #precio #contacto #dialogo`, `<noscript>`, `<script>`).
+- [ ] 1.2 Contratos TOML de `ah` para los escenarios automatizables (los 2 specs); el escenario "Widget interactivo" y "Móvil" quedan como verificación manual documentada. Correr `ah check --changes identidad-visual-taller`.
+
+## 2. Estilos y fuentes (GREEN)
+- [ ] 2.1 `styles.css`: variables de la rampa, modo oscuro, `@font-face`, papel milimetrado en gris neutro.
+- [ ] 2.2 Tarjetas tipo etiqueta, cotas, trazos de lápiz, botón y énfasis por inversión.
+- [ ] 2.3 Workflow: copiar también `img/` a `_site/` (`fonts/` ya está).
+
+## 3. Ilustraciones
+- [ ] 3.1 SVG en `img/`: veta, melamina con canto, regla, escuadra, serrucho, lápiz; `aria-hidden`, `currentColor`.
+
+## 4. Contenido
+- [ ] 4.1 Hero con la línea central y madera → melamina; sin cerámica.
+- [ ] 4.2 Reordenar secciones e ids (`#metodo`, `#encuentro`, `#sobre-mi`, `#grupos` con `#precio`, `#preguntas`, `#contacto`); método con tres tarjetas regla / escuadra / lápiz.
+- [ ] 4.3 FAQ: reescribir "¿Qué es esto?" sin cerámica (literario + carpintería); cerámica solo en "¿Cómo funciona?" y `#grupos`; literario en la dinámica de encuentro; revisar `src/dialogo/*` por menciones.
+- [ ] 4.4 Cita de Oyola completa antes de `#contacto`. Antes de publicar: contrastar el texto con el video y confirmar permiso/atribución; si no hay confirmación, usar versión recortada con enlace.
+- [ ] 4.5 Estructura y `<noscript>` intactos.
+
+## 5. Verificación (REFACTOR)
+- [ ] 5.1 `node scripts/check-visual.mjs` en verde; `npm run build`.
+- [ ] 5.2 Captura clara y oscura a 360 px y a escritorio; probar «Siguiente» del widget (manual) y anotarlo.
+- [ ] 5.3 `ah check --run-tests`; deploy a Pages y revisar que `fonts/` e `img/` cargan.
