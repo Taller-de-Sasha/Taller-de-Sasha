@@ -19,10 +19,10 @@ paths = ["**/*.pb.go", "**/*_generated.*"]
 paths = ["vendor/**", "node_modules/**"]
 
 [thresholds]
-cyclomatic_max = 10
-cognitive_max = 15
+cyclomatic_max = 3
+cognitive_max = 5
 function_lines_max = 30
-file_lines_max = 400
+file_lines_max = 500
 nesting_max = 3
 params_max = 4
 abc_max = 30
