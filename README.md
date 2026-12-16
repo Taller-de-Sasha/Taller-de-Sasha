@@ -3,7 +3,7 @@
 Página de presentación del **Taller de artesanía de software**: quién lo
 coordina, qué es, cómo funciona, grupos/horarios y precio.
 
-**Sitio en vivo:** <https://taller-de-sasha.github.io/>
+**Sitio en vivo:** <https://taller-de-sasha.github.io/Taller-de-Sasha/>
 
 ## Qué es esto, técnicamente
 
