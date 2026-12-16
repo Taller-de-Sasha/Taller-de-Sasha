@@ -3,3 +3,20 @@ dist/
 *.log
 .DS_Store
 .env
+
+# tool data dirs (managed by `ddl init --gates`)
+.testaruda/
+.pretender/
+
+# ddl: tracked beads export negates the global ignore (DDL-9kz.2)
+!.beads/
+.beads/embeddeddolt/
+.dont/
+.vampiro/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*

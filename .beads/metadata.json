@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "Taller_de_Sasha",
+  "project_id": "b34d719e-6840-43c2-813a-ff8986c353f0"
+}
