@@ -9,3 +9,8 @@ authored_with = "0.13.0"
 command = "npm run build --silent && test -s dist/main.js"
 timeout_seconds = 120
 tool_version = "0.13.0"
+
+[[tests.shell]]
+command = "node scripts/test-widget.mjs"
+timeout_seconds = 120
+tool_version = "0.13.0"

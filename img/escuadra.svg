@@ -1,0 +1,7 @@
+<!-- Purpose: escuadra de carpintero (tarjeta "La escuadra").
+     Responsibilities: ilustración decorativa del taller (se usa como máscara CSS en styles.css, por eso no lleva color fijo).
+     Rationale: SVG en lugar de raster; el color lo pone el CSS (variables) y sigue el modo claro/oscuro. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 10h40v100h100v40H10z"/>
+<path d="M50 110v-30M50 110h30M20 40h14M20 70h14M20 100h14M20 130h14M40 150v-14M70 150v-14M100 150v-14M130 150v-14"/>
+</svg>

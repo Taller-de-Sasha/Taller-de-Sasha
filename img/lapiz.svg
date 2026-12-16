@@ -1,0 +1,7 @@
+<!-- Purpose: lápiz de carpintero (tarjeta "El lápiz").
+     Responsibilities: ilustración decorativa del taller (se usa como máscara CSS en styles.css, por eso no lleva color fijo).
+     Rationale: SVG en lugar de raster; el color lo pone el CSS (variables) y sigue el modo claro/oscuro. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 24l26-16h190a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8H34z"/>
+<path d="M34 8v32M8 24h26M26 18v12M60 8v32"/>
+</svg>

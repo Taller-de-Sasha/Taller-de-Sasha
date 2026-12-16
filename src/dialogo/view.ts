@@ -40,12 +40,13 @@ const PAD = 24;
 const LINE_GAP = 6;
 const BLOCK_GAP = 20;
 
-const INK: Color = [0.11, 0.1, 0.09];
-const MUTED: Color = [0.4, 0.38, 0.36];
-const ACCENT: Color = [0.76, 0.33, 0.18];
-const BORDER: Color = [0.86, 0.83, 0.78];
-const BTN_BG: Color = [0.96, 0.94, 0.9];
-const BTN_BG_DISABLED: Color = [0.98, 0.97, 0.95];
+const INK: Color = [0.03, 0.03, 0.03];
+const MUTED: Color = [0.44, 0.44, 0.44];
+const ACCENT: Color = [0.18, 0.18, 0.18];
+const BORDER: Color = [0.18, 0.18, 0.18];
+const BTN_BG: Color = [0.92, 0.92, 0.92];
+const BTN_BG_DISABLED: Color = [0.96, 0.96, 0.96];
+const PAPER: Color = [0.96, 0.96, 0.96];
 
 function textBlock(lines: readonly string[], measure: MeasureFn): Elem {
   return verticalLayout(
@@ -72,7 +73,7 @@ function navButton(
   return onClick ? on("mouse-down", onClick, shape) : shape;
 }
 
-const clampIndex = (i: number): number => Math.min(Math.max(i, 0), DIALOGO.length - 1);
+export const clampIndex = (i: number): number => Math.min(Math.max(i, 0), DIALOGO.length - 1);
 
 const stepEffect = (delta: number) => () => [
   ["update", INDEX_PATH, (n: unknown) => (n as number) + delta],
@@ -80,7 +81,7 @@ const stepEffect = (delta: number) => () => [
 
 function beatRows(beat: Beat, measure: MeasureFn): Elem[] {
   const question = horizontalLayout(
-    [withColor(ACCENT, label("P.", measure)), textBlock(beat.q, measure)],
+    [withColor(ACCENT, label("P.", measure)), withColor(INK, textBlock(beat.q, measure))],
     10,
   );
   const answer = horizontalLayout(
@@ -101,7 +102,7 @@ function controlsRow(i: number, measure: MeasureFn): Elem {
 function card(body: readonly Elem[] | null): Elem {
   const height = (body ? bodyHeight(body) : 0) + PAD * 2;
   return [
-    withColor([1, 1, 1], rectangle(CARD_WIDTH, height)),
+    withColor(PAPER, rectangle(CARD_WIDTH, height)),
     withColor(BORDER, rectangle(CARD_WIDTH, 1)),
     translate(PAD, PAD, body ?? []),
   ];

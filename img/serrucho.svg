@@ -1,0 +1,8 @@
+<!-- Purpose: serrucho (hero: lo que no hacemos).
+     Responsibilities: ilustración decorativa del taller (se usa como máscara CSS en styles.css, por eso no lleva color fijo).
+     Rationale: SVG en lugar de raster; el color lo pone el CSS (variables) y sigue el modo claro/oscuro. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 20h40c6 0 10 4 10 10v20c0 6-4 10-10 10H4z"/>
+<path d="M20 30v20"/>
+<path d="M54 24h262l-12 12 -8 10 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 l8 12 l8 -12 H54z" />
+</svg>

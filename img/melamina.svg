@@ -1,0 +1,8 @@
+<!-- Purpose: tablero de melamina con canto (contraste madera → melamina).
+     Responsibilities: ilustración decorativa del taller (se usa como máscara CSS en styles.css, por eso no lleva color fijo).
+     Rationale: SVG en lugar de raster; el color lo pone el CSS (variables) y sigue el modo claro/oscuro. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<rect x="2" y="2" width="356" height="92" rx="3"/>
+<path d="M2 84h356" stroke-width="6"/>
+<path d="M20 30h60M20 46h36" stroke-dasharray="2 6"/>
+</svg>

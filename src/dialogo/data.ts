@@ -40,12 +40,12 @@ export const DIALOGO: readonly Beat[] = [
   {
     q: ["¿En qué se apoya ese método,", "sin usar la jerga técnica?"],
     a: [
-      "Los datos: qué cambia, qué no,",
-      "qué se deriva de qué.",
-      "Los procesos: qué es fijo y qué",
-      "es variable.",
-      "Los resultados: qué esperás ver",
-      "y cómo clasificás los errores.",
+      "La regla: qué medís — los datos",
+      "y lo que esperás ver.",
+      "La escuadra: qué tiene que cerrar —",
+      "lo fijo y lo que se deja a la IA.",
+      "El lápiz: qué anotás — decisiones",
+      "y errores, para no repetirlos.",
     ],
   },
   {
