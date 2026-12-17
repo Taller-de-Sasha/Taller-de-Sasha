@@ -10,7 +10,7 @@ serve:
     @echo "→ http://localhost:{{port}}/index.html"
     python3 -m http.server {{port}}
 
-# Escenarios de identidad visual (todos, o: just check hero,cita)
+# Escenarios de identidad visual (todos, o: just check hero,correo)
 check only="":
     node scripts/check-visual.mjs {{ if only == "" { "" } else { "--only " + only } }}
 

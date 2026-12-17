@@ -13,8 +13,7 @@ un botón primario (anotarme) y un enlace secundario (ver grupos).
 ### Requirement: Estructura de secciones y ids estables
 La página SHALL tener, en este orden, las secciones `#metodo`, `#encuentro`,
 `#sobre-mi`, `#grupos` (que contiene las subsecciones `#precio` y `#clinica`),
-`#preguntas`, `#contacto` y `#empresas`, con la cita de cierre inmediatamente
-antes de `#contacto`. El
+`#preguntas`, `#contacto` y `#empresas`. El
 encabezado SHALL enlazar a estas anclas y cada ancla SHALL tener
 `scroll-margin-top` para no quedar tapada por el encabezado fijo.
 
@@ -53,16 +52,3 @@ usar `taller@saxa.xyz`.
 #### Scenario: Correo como texto
 - **WHEN** se lee `#grupos` y `#contacto`
 - **THEN** la dirección `taller@saxa.xyz` aparece como texto visible
-
-### Requirement: Cita de cierre completa
-Justo antes de `#contacto`, la página SHALL mostrar como epígrafe la cita de
-Leo Oyola ("La canción que cada uno tiene adentro") completa, atribuida y
-enlazada, legible en móvil (sin desborde horizontal).
-
-#### Scenario: Cita
-- **WHEN** se lee el elemento inmediatamente anterior a `#contacto`
-- **THEN** es un `<blockquote>` con el texto íntegro desde "Escribir es como escuchar un cover" hasta "es escribir", con atribución y enlace
-
-#### Scenario: Móvil
-- **WHEN** el ancho de pantalla es 360 px
-- **THEN** la cita ajusta líneas sin scroll horizontal

@@ -1,14 +1,14 @@
 /**
- * Purpose: content and structure checks — hero, sections, metaphors, quote,
- *   mail links, anchors, mobile-safe quote.
+ * Purpose: content and structure checks — hero, sections, metaphors,
+ *   mail links, anchors.
  * Responsibilities: scenarios hero, estructura, ceramica, metodo,
- *   cita, correo, movil, anclas.
+ *   correo, anclas.
  * Rationale: facts about index.html / styles.css expressed as
  *   small composable error lists (see util.mjs need/forbid).
  */
 
 import { css, html, section } from "./ctx.mjs";
-import { CERAMICA, count, first, forbid, matches, need, norm, read } from "./util.mjs";
+import { CERAMICA, count, first, forbid, matches, need, norm } from "./util.mjs";
 
 const FRASE = "Regla y Escuadra, no Serrucho y Martillo";
 const WANT_IDS = ["metodo", "encuentro", "sobre-mi", "grupos", "preguntas", "contacto", "empresas"];
@@ -40,16 +40,7 @@ const navErrors = () =>
 const cards = () => matches(section("metodo"), /<article class="card"[\s\S]*?<\/article>/g);
 const heads = () => cards().map((c) => norm(first(c, /<h3[\s\S]*?<\/h3>/)).toLowerCase());
 
-const citaBlock = () => first(html, /<blockquote[\s\S]*?<\/blockquote>\s*<section[^>]*id="contacto"/);
-const YT = /<a [^>]*href="https:\/\/www\.youtube\.com\/watch\?v=DC-OdcjzED0"/;
-const citaErrors = (b) => [
-  ...need(norm(b).includes(norm(read("scripts/cita-oyola.txt"))), "el texto de la cita no es íntegro"),
-  ...need(YT.test(b), "falta el enlace de atribución"),
-  ...need(/Oyola/.test(b), "falta la atribución a Leo Oyola"),
-];
-
 const mailtos = () => matches(section("grupos"), /href="mailto:taller@saxa\.xyz\?subject=[^"]+"/g);
-const quoteCss = () => matches(css, /blockquote[^{]*\{[^}]*\}/g).join(" ");
 
 export const contentChecks = {
   hero: () => (heroBlock() ? heroErrors(heroBlock()) : ["no hay hero"]),
@@ -66,17 +57,12 @@ export const contentChecks = {
     ...forbid(cards().length !== 3, `#metodo tiene ${cards().length} tarjetas (deben ser 3)`),
     ...TOOLS.flatMap((w) => need(heads().some((h) => h.includes(w)), `falta tarjeta '${w}'`)),
   ],
-  cita: () => (citaBlock() ? citaErrors(citaBlock()) : ["no hay <blockquote> inmediatamente antes de #contacto"]),
   correo: () => [
     ...forbid(/hola@tallerdesasha\.com/.test(html), "queda hola@tallerdesasha.com"),
     ...need(norm(html).includes("taller@saxa.xyz"), "taller@saxa.xyz no aparece como texto"),
     ...forbid(mailtos().length < 3, `#grupos tiene ${mailtos().length} mailto con asunto (deben ser >= 3)`),
     ...mailtos().flatMap((l) => forbid(/ |á|é|í|ó|ú|ñ/.test(l), `mailto sin codificar: ${l.slice(0, 60)}`)),
     ...need(/href="mailto:taller@saxa\.xyz[^"]*"/.test(section("contacto")), "#contacto sin mailto a taller@saxa.xyz"),
-  ],
-  movil: () => [
-    ...need(/overflow-wrap:\s*(anywhere|break-word)/.test(quoteCss()), "blockquote sin overflow-wrap"),
-    ...need(/max-width:/.test(quoteCss()), "blockquote sin max-width"),
   ],
   anclas: () => [
     ...need(/scroll-margin-top:/.test(css), "sin scroll-margin-top"),

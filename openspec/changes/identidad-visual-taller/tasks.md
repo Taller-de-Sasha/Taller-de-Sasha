@@ -16,7 +16,7 @@
 - [x] 4.1 Hero con la línea central y madera → melamina; sin cerámica.
 - [x] 4.2 Reordenar secciones e ids (`#metodo`, `#encuentro`, `#sobre-mi`, `#grupos` con `#precio`, `#preguntas`, `#contacto`); método con tres tarjetas regla / escuadra / lápiz.
 - [x] 4.3 FAQ: reescribir "¿Qué es esto?" sin cerámica (literario + carpintería); cerámica solo en "¿Cómo funciona?" y `#grupos`; literario en la dinámica de encuentro; revisar `src/dialogo/*` por menciones.
-- [ ] 4.4 Cita de Oyola completa antes de `#contacto`. Antes de publicar: contrastar el texto con el video y confirmar permiso/atribución; si no hay confirmación, usar versión recortada con enlace.
+- [x] 4.4 Cita de Oyola: descartada el 2026-12-17 (permiso sin confirmar); se elimina de la página, del spec y de los checks.
 - [x] 4.5 Estructura y `<noscript>` intactos.
 
 ## 5. Verificación (REFACTOR)

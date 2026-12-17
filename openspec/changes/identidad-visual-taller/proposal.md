@@ -25,12 +25,11 @@ regla > escuadra > lápiz se ve por peso y tamaño.
   - cerámica: ritmo y promesa del formato ("cuatro clases, una taza"). Hoy
     aparece en el hero (`index.html:32`) y en la FAQ (`:63`, `:96`): se
     reescriben; queda solo en `#grupos`;
-  - taller literario: dinámica de cada encuentro, y cierre con la cita de Leo
-    Oyola, completa, como epígrafe justo antes de `#contacto`.
+  - taller literario: dinámica de cada encuentro.
 - Nueva estructura, una pregunta del visitante por sección: hero → `#metodo`
   (qué se trabaja: regla, escuadra, lápiz) → `#encuentro` (cómo es una clase)
   → `#sobre-mi` → `#grupos` (con `#precio` adentro) →
-  `#preguntas` (FAQ sin repetir el formato) → cita → `#contacto`.
+  `#preguntas` (FAQ sin repetir el formato) → `#contacto`.
 - Las tres tarjetas del método pasan a ser herramientas del banco: regla (lo
   que medís: datos y resultados), escuadra (procesos) y lápiz (registro).
 - Mecánica sin backend: encabezado fijo con anclas (`scroll-margin-top`), un
@@ -56,18 +55,18 @@ regla > escuadra > lápiz se ve por peso y tamaño.
   oscura, contraste, tipografía embebida, ilustraciones SVG/CSS accesibles,
   despliegue de `fonts/`, y preservación de contenido.
 - `voz-y-metaforas`: contrato de voz — línea central del hero, reparto de
-  metáforas por sección y cita de cierre.
+  metáforas por sección.
 
 ### Modified Capabilities
 <!-- ninguna: no hay specs previos -->
 
 ## Impact
 
-- `index.html` (reordenado: hero, método, encuentro, bio, grupos+precio, preguntas, epígrafe, contacto), `styles.css`
+- `index.html` (reordenado: hero, método, encuentro, bio, grupos+precio, preguntas, contacto), `styles.css`
   (reescritura), `img/*.svg` (nuevo), `fonts/` (ya agregado),
   `.github/workflows/deploy-pages.yml` (ya copia `fonts/`).
 - `src/`, `scripts/build.mjs`, `scripts/test-widget.mjs`, `package.json`,
   `tsconfig.json`: eliminados junto con el widget.
 - Fuera de alcance: fotos, precio y horarios, impresión, nuevas
   dependencias. Rollback: git; el contenido de precio y horarios no cambia.
-- Riesgo abierto: permiso/fuente de la cita de Oyola (ver tarea 4.4).
+- La cita de Oyola se descartó (permiso sin confirmar, tarea 4.4).

@@ -376,27 +376,6 @@ section[id] {
   color: var(--muted);
 }
 
-blockquote.cita {
-  max-width: 36rem;
-  margin: 2.5rem auto;
-  padding-left: 1.25rem;
-  border-left: 4px solid var(--strong);
-  overflow-wrap: anywhere;
-  font-style: italic;
-  color: var(--strong);
-}
-
-blockquote.cita p {
-  margin: 0 0 1rem;
-}
-
-blockquote.cita footer {
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  font-style: normal;
-  color: var(--muted);
-}
-
 .contact {
   text-align: center;
 }

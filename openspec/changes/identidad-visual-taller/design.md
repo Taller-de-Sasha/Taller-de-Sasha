@@ -18,10 +18,8 @@ muted/faint; el significado va por luminosidad, peso y estilo).
   canto. Texturas con gradientes CSS.
 - **Énfasis sin color:** inversión (fondo ink / texto bg), negrita, cursiva,
   subrayado.
-- **Cita:** `<blockquote>` antes de `#contacto`, con `max-width`,
-  `overflow-wrap: anywhere` y serif del sistema para legibilidad en móvil.
 - **Estructura:** hero → `#metodo` → `#encuentro` →
-  `#sobre-mi` → `#grupos` (`#precio` como subsección) → `#preguntas` → cita →
+  `#sobre-mi` → `#grupos` (`#precio` como subsección) → `#preguntas` →
   `#contacto`. Los ids son un contrato (specs y nav). Sellos numerados 01–07
   decorativos (`aria-hidden`).
 - **Mecánica:** `mailto:` por grupo con `encodeURIComponent`; correo visible
@@ -34,5 +32,5 @@ muted/faint; el significado va por luminosidad, peso y estilo).
 ## Risks
 - Contraste: compuertas de michael en ambos modos (escenario propio).
 - FOUT: `swap` + pila de respaldo.
-- Cita de Oyola: permiso/fuente sin confirmar; fallback = versión recortada con
-  enlace al video (tarea 4.4).
+- Cita de Oyola: descartada (permiso sin confirmar); no hay epígrafe antes de
+  `#contacto`.
