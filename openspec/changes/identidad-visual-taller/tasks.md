@@ -22,4 +22,4 @@
 ## 5. Verificación (REFACTOR)
 - [x] 5.1 `node scripts/check-visual.mjs` en verde; `npm run build`.
 - [x] 5.2 Captura clara y oscura a 360 px y a escritorio; probar «Siguiente» del widget (manual) y anotarlo.
-- [ ] 5.3 `ah check --run-tests`; deploy a Pages y revisar que `fonts/` e `img/` cargan.
+- [x] 5.3 `ah check --run-tests`; deploy a Pages y revisar que `fonts/` e `img/` cargan.
