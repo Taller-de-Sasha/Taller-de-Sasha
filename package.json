@@ -3,9 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Herramientas de desarrollo del sitio (el sitio en sí no depende de npm)",
-  "engines": {
-    "node": ">=20.11.0"
-  },
+  "engines": { "node": ">=22.12.0" },
   "scripts": {
     "test": "vitest run"
   },

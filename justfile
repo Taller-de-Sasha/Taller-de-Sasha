@@ -43,15 +43,17 @@ lint:
 
 # Instala las dependencias de desarrollo (Hegel, Vitest, Bombadil) si faltan
 deps:
-    [ -d node_modules ] || npm ci
+    [ node_modules/.package-lock.json -nt package-lock.json ] || npm ci
 
 # Propiedades del blog con Hegel (tests/*.test.ts)
 props: deps
     npx --no-install vitest run
 
-# Bombadil explora el sitio local (landing y blog, a 1024 y 360 px) y chequea
-# bombadil/specification.ts. Necesita Chrome: CHROME=/ruta/a/chrome, o el de
-# ~/.cache/ms-playwright. Uso: just fuzz [tiempo por corrida, ej. 30s]
+# Bombadil explora el sitio local (landing y blog) y chequea
+# bombadil/specification.ts. Cada corrida arranca a 1024 o a 360 px; Bombadil
+# además redimensiona la ventana en los cortes de las media queries.
+# Necesita Chrome: CHROME=/ruta/a/chrome, o el de ~/.cache/ms-playwright.
+# Uso: just fuzz [tiempo por corrida, ej. 30s]
 fuzz time="15s": deps blog
     #!/usr/bin/env bash
     set -euo pipefail
@@ -59,10 +61,20 @@ fuzz time="15s": deps blog
     [ -n "$chrome" ] || { echo "Error: no encuentro Chrome; definí CHROME=/ruta/a/chrome" >&2; exit 1; }
     export CHROME="$chrome"
     out="$(mktemp -d)"
+    if (exec 3<>/dev/tcp/127.0.0.1/{{fuzz_port}}) 2>/dev/null; then
+        echo "Error: el puerto {{fuzz_port}} está ocupado; liberalo (fuzz_port en el justfile)" >&2
+        exit 1
+    fi
     python3 -m http.server {{fuzz_port}} >/dev/null 2>&1 &
     server=$!
-    trap 'kill "$server"' EXIT
-    for _ in $(seq 25); do curl -sf -o /dev/null "http://localhost:{{fuzz_port}}/" && break; sleep 0.2; done
+    trap 'kill "$server" 2>/dev/null || true' EXIT
+    ready=0
+    for _ in $(seq 25); do
+        kill -0 "$server" 2>/dev/null || break
+        if curl -sf -o /dev/null "http://localhost:{{fuzz_port}}/"; then ready=1; break; fi
+        sleep 0.2
+    done
+    [ "$ready" = 1 ] || { echo "Error: el servidor local no arrancó en el puerto {{fuzz_port}}" >&2; exit 1; }
     for width in 1024 360; do
         for path in / /blog/; do
             echo "→ ${path} a ${width}px"

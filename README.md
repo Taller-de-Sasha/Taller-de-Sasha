@@ -47,7 +47,8 @@ just ci            # escenarios visuales + contratos de ah
 
 `just props` corre las propiedades del blog con
 [Hegel](https://hegel.dev/) (`tests/`) y `just fuzz` explora el sitio con
-[Bombadil](https://bombadil.bot/) a 1024 y 360 px, contra las propiedades de
+[Bombadil](https://bombadil.bot/) (cada corrida arranca a 1024 o a 360 px y
+Bombadil redimensiona la ventana en los cortes de las media queries), contra las propiedades de
 `bombadil/specification.ts` (un solo `<h1>`, título, imágenes con `alt`, sin
 desborde horizontal, y las de serie: sin errores en consola ni 4xx/5xx).
 `just fuzz` necesita Chrome (`CHROME=/ruta/a/chrome`, o el de
@@ -62,6 +63,7 @@ el diccionario hunspell `es_ES` (`DICPATH`, por defecto
 
 ## Despliegue
 
-`.github/workflows/deploy-pages.yml` copia el sitio y lo publica a
+`.github/workflows/deploy-pages.yml` corre los escenarios `blog-*` y las
+propiedades de Hegel (Node 24); si fallan, no despliega. Después copia el sitio y lo publica a
 GitHub Pages en cada push a `main` (build type: GitHub Actions). No
 hay rama `gh-pages`.

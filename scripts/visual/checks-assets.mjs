@@ -47,5 +47,5 @@ export const assetChecks = {
     ...svgFiles.flatMap(svgErrors),
   ],
   workflow: () =>
-    ["fonts", "img"].flatMap((d) => need(new RegExp(`cp\\s+-r\\s+${d}\\b`).test(stage()), `Stage site no copia ${d}`)),
+    ["fonts", "img"].flatMap((d) => need(new RegExp(`cp\\s+-[rR]\\s+${d}\\b`).test(stage()), `Stage site no copia ${d}`)),
 };

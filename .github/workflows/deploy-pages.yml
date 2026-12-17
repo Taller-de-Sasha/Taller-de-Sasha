@@ -1,6 +1,7 @@
 # Purpose: stage the site and deploy it to GitHub Pages.
 # Responsibilities: on every push to main,
-#   build the blog (posts/*.md → blog/), stage the static files
+#   run the blog checks and the Hegel property tests (a failure stops the
+#   deploy), build the blog (posts/*.md → blog/), stage the static files
 #   (index.html, styles.css, fonts, img, blog) as the Pages artifact
 #   (asset URLs versioned with the commit), deploy it.
 # Rationale: this is a static site with no JS; only the blog has a build
@@ -31,6 +32,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dev dependencies
+        run: npm ci
+
+      - name: Blog checks
+        run: node scripts/check-visual.mjs --only 'blog-*'
+
+      - name: Property tests
+        run: npx --no-install vitest run
+
       - name: Build blog
         run: ASSET_VERSION="${GITHUB_SHA::8}" node scripts/build-blog.mjs
 
@@ -38,9 +53,9 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html styles.css CNAME favicon.ico llms.txt _site/
-          cp -r fonts _site/fonts
-          cp -r img _site/img
-          cp -r blog _site/blog
+          cp -R fonts _site/fonts
+          cp -R img _site/img
+          cp -R blog _site/blog
           # El dominio pasa por Cloudflare, que cachea CSS y SVG 4 h aunque
           # Pages diga 10 min: versionar las URLs con el commit para que un
           # HTML nuevo nunca se combine con un CSS viejo.

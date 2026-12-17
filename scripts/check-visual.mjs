@@ -20,9 +20,15 @@ import { styleChecks } from "./visual/checks-style.mjs";
 
 const CHECKS = { ...colorChecks, ...assetChecks, ...blogChecks, ...contentChecks, ...copyChecks, ...marcaChecks, ...styleChecks };
 
+// `--only a,b` or a prefix glob (`--only 'blog-*'`); a glob that matches nothing is reported as unknown.
+const expand = (pattern) => {
+  if (!pattern.endsWith("*")) return [pattern];
+  const ids = Object.keys(CHECKS).filter((id) => id.startsWith(pattern.slice(0, -1)));
+  return ids.length ? ids : [pattern];
+};
 const selected = () => {
   const i = process.argv.indexOf("--only");
-  return i > -1 ? process.argv[i + 1].split(",") : Object.keys(CHECKS);
+  return i > -1 ? process.argv[i + 1].split(",").flatMap(expand) : Object.keys(CHECKS);
 };
 const outcome = (id) => ({ id, errs: CHECKS[id] ? CHECKS[id]() : [`desconocido: ${id}`] });
 const lines = ({ id, errs }) => (errs.length ? [`✗ ${id}`, ...errs.map((e) => `    - ${e}`)] : [`✓ ${id}`]);
