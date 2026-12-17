@@ -11,7 +11,7 @@
 import { html, section } from "./ctx.mjs";
 import { count, first, forbid, group, need, norm } from "./util.mjs";
 
-const HERO_FACTS = ["Lun 19 hs", "Mié 10 hs", "Mié 19 hs", "11 de enero", "$150.000"];
+const HERO_FACTS = ["Lun 19 hs", "Mié 10 hs", "Mié 19 hs", "11 de enero", "$50.000"];
 const OG = ["og:title", "og:description", "og:type"];
 const MAX_DESCRIPTION = 155;
 
