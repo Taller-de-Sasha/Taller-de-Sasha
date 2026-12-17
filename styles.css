@@ -403,7 +403,8 @@ section[id] {
   color: var(--ink);
 }
 
-.mail-line {
+.mail-line,
+.nota {
   font-family: var(--mono);
   font-size: 0.85rem;
   color: var(--muted);
@@ -418,6 +419,10 @@ section[id] {
 }
 
 .contact h2 {
+  justify-content: center;
+}
+
+.contact .actions {
   justify-content: center;
 }
 

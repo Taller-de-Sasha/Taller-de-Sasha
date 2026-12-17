@@ -15,13 +15,14 @@ secundario (ver grupos).
 ### Requirement: Estructura de secciones y ids estables
 La página SHALL tener, en este orden, las secciones `#metodo`, `#encuentro`,
 `#sobre-mi`, `#grupos` (que contiene las subsecciones `#precio` y `#clinica`),
+`#programan` (el grupo para quienes programan todos los días),
 `#preguntas`, `#contacto` y `#empresas`. El
 encabezado SHALL enlazar a estas anclas y cada ancla SHALL tener
 `scroll-margin-top` para no quedar tapada por el encabezado fijo.
 
 #### Scenario: Orden e ids
 - **WHEN** se listan los `id` de las secciones de `<main>` en orden
-- **THEN** son `metodo`, `encuentro`, `sobre-mi`, `grupos`, `preguntas`, `contacto`, `empresas`, y `precio` y `clinica` existen dentro de `grupos`
+- **THEN** son `metodo`, `encuentro`, `sobre-mi`, `grupos`, `programan`, `preguntas`, `contacto`, `empresas`, y `precio` y `clinica` existen dentro de `grupos`
 
 #### Scenario: Anclas visibles
 - **WHEN** se inspecciona `styles.css`
@@ -42,7 +43,7 @@ propone consignas); la cerámica SHALL aparecer solo en `#grupos`.
 - **THEN** hay exactamente tres tarjetas que nombran regla (lo que medís: datos y resultados), escuadra (procesos: qué es fijo y qué va a la IA) y lápiz (registro de decisiones)
 
 ### Requirement: Anotarse por correo
-Cada grupo en `#grupos` SHALL tener un enlace `mailto:` a `taller@saxa.xyz` con
+Cada grupo, en `#grupos` y en `#programan`, SHALL tener un enlace `mailto:` a `taller@saxa.xyz` con
 asunto y cuerpo prellenados y codificados (`encodeURIComponent`), y el correo
 SHALL mostrarse también como texto copiable junto al botón. `#contacto` SHALL
 usar `taller@saxa.xyz`.
@@ -54,3 +55,18 @@ usar `taller@saxa.xyz`.
 #### Scenario: Correo como texto
 - **WHEN** se lee `#grupos` y `#contacto`
 - **THEN** la dirección `taller@saxa.xyz` aparece como texto visible
+
+### Requirement: Filtro y charla de dudas
+El hero SHALL aclarar en una línea que el taller no es consultoría ni resuelve
+urgencias y enlazar `#empresas`. El FAQ SHALL incluir "¿Para quién no es?" y
+"¿Cómo sé si es para mí?". `#contacto` y esa respuesta SHALL ofrecer un
+`mailto:` a `taller@saxa.xyz` con asunto "Quiero una charla de 15 min"
+codificado.
+
+#### Scenario: Filtro visible
+- **WHEN** se lee el hero y el FAQ
+- **THEN** el hero contiene "consultoría" y "urgencia" y enlaza `#empresas`, y el FAQ tiene "¿Para quién no es?"
+
+#### Scenario: Charla de dudas
+- **WHEN** se inspeccionan `#contacto` y `#preguntas`
+- **THEN** ambos contienen un `mailto:` a `taller@saxa.xyz` con asunto codificado "Quiero una charla de 15 min"

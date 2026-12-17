@@ -20,6 +20,8 @@ const head = () => first(html, /<head>[\s\S]*?<\/head>/);
 const footer = () => first(html, /<footer[\s\S]*?<\/footer>/);
 const meta = (name) =>
   group(head(), new RegExp(`<meta\\s+(?:name|property)="${name}"\\s+content="([^"]*)"`));
+const heroHtml = () => first(html, /<section[^>]*class="hero[\s\S]*?<\/section>/);
+const CHARLA = /mailto:taller@saxa\.xyz\?subject=Quiero%20una%20charla%20de%2015%20min/;
 const senaDate = () => group(html, /<time datetime="(\d{4}-\d{2}-\d{2})"/);
 const expired = () => new Date() > new Date(`${senaDate()}T23:59:59-03:00`);
 
@@ -41,10 +43,20 @@ export const copyChecks = {
     ...forbid(count(norm(html), /no llega a 3 personas/g) !== 1, "la regla de las 3 personas no está exactamente una vez"),
   ],
   enlaces: () => [
-    ...forbid(count(section("grupos"), /class="sr-only"/g) < 3, "los enlaces por grupo no dicen a qué grupo anotan"),
+    ...forbid(
+      count(section("grupos") + section("programan"), /class="sr-only"/g) < 3,
+      "los enlaces por grupo no dicen a qué grupo anotan",
+    ),
     ...need(norm(section("grupos")).includes("taller@saxa.xyz"), "#grupos no muestra el correo como texto"),
     ...need(norm(section("grupos")).includes("UTC-3"), "#grupos no aclara UTC-3"),
   ],
+  filtro: () => [
+    ...need(/consultor[ií]a/.test(heroText()) && /urgencia/.test(heroText()), "el hero no dice que no es consultoría ni urgencias"),
+    ...need(/href="#empresas"/.test(heroHtml()), "el hero no enlaza #empresas"),
+    ...need(norm(section("preguntas")).includes("¿Para quién no es?"), "el FAQ no tiene '¿Para quién no es?'"),
+  ],
+  charla: () =>
+    ["contacto", "preguntas"].flatMap((id) => need(CHARLA.test(section(id)), `#${id} no ofrece la charla de 15 min`)),
   encuentro: () => [
     ...need(norm(section("encuentro")).includes("un prompt"), "#encuentro no ejemplifica qué es una obra"),
     ...need(norm(section("encuentro")).includes("optativa"), "la consigna no es optativa"),

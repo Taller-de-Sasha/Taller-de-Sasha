@@ -13,7 +13,7 @@ import { CERAMICA, count, first, forbid, matches, need, norm } from "./util.mjs"
 const TITULO = "Taller de oficio con IA";
 const FRASE = "Cambió el material. El oficio sigue.";
 const PROBLEMA = "rehacer lo que hizo mal";
-const WANT_IDS = ["metodo", "encuentro", "sobre-mi", "grupos", "preguntas", "contacto", "empresas"];
+const WANT_IDS = ["metodo", "encuentro", "sobre-mi", "grupos", "programan", "preguntas", "contacto", "empresas"];
 const TOOLS = ["regla", "escuadra", "lápiz"];
 
 const ctaErrors = (hero) => {
@@ -35,6 +35,7 @@ const sectionIds = () =>
 const PRESENT = [
   [() => /id="precio"/.test(section("grupos")), "#precio no está dentro de #grupos"],
   [() => /id="clinica"/.test(section("grupos")), "#clinica no está dentro de #grupos"],
+  [() => /id="programan"/.test(html), "falta la sección #programan"],
   [() => !/<script/i.test(html), "la página carga JavaScript (<script>)"],
 ];
 const navErrors = () =>
@@ -44,7 +45,8 @@ const navErrors = () =>
 const cards = () => matches(section("metodo"), /<article class="card"[\s\S]*?<\/article>/g);
 const heads = () => cards().map((c) => norm(first(c, /<h3[\s\S]*?<\/h3>/)).toLowerCase());
 
-const mailtos = () => matches(section("grupos"), /href="mailto:taller@saxa\.xyz\?subject=[^"]+"/g);
+const mailtos = () =>
+  matches(section("grupos") + section("programan"), /href="mailto:taller@saxa\.xyz\?subject=[^"]+"/g);
 
 export const contentChecks = {
   hero: () => (heroBlock() ? heroErrors(heroBlock()) : ["no hay hero"]),
@@ -64,7 +66,7 @@ export const contentChecks = {
   correo: () => [
     ...forbid(/hola@tallerdesasha\.com/.test(html), "queda hola@tallerdesasha.com"),
     ...need(norm(html).includes("taller@saxa.xyz"), "taller@saxa.xyz no aparece como texto"),
-    ...forbid(mailtos().length < 3, `#grupos tiene ${mailtos().length} mailto con asunto (deben ser >= 3)`),
+    ...forbid(mailtos().length < 3, `#grupos y #programan tienen ${mailtos().length} mailto con asunto (deben ser >= 3)`),
     ...mailtos().flatMap((l) => forbid(/ |á|é|í|ó|ú|ñ/.test(l), `mailto sin codificar: ${l.slice(0, 60)}`)),
     ...need(/href="mailto:taller@saxa\.xyz[^"]*"/.test(section("contacto")), "#contacto sin mailto a taller@saxa.xyz"),
   ],
