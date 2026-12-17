@@ -1,6 +1,6 @@
 # Taller de Sasha
 
-Página de presentación del **Taller de artesanía de software**: quién lo
+Página de presentación del **Taller de oficio con IA**: quién lo
 coordina, qué es, cómo funciona, grupos/horarios y precio.
 
 **Sitio en vivo:** <https://taller.saxa.xyz/> (dominio propio en Cloudflare, apuntando a

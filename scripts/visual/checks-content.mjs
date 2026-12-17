@@ -10,7 +10,9 @@
 import { css, html, section } from "./ctx.mjs";
 import { CERAMICA, count, first, forbid, matches, need, norm } from "./util.mjs";
 
-const FRASE = "Regla y Escuadra, no Serrucho y Martillo";
+const TITULO = "Taller de oficio con IA";
+const FRASE = "Cambió el material. El oficio sigue.";
+const PROBLEMA = "rehacer lo que hizo mal";
 const WANT_IDS = ["metodo", "encuentro", "sobre-mi", "grupos", "preguntas", "contacto", "empresas"];
 const TOOLS = ["regla", "escuadra", "lápiz"];
 
@@ -19,7 +21,9 @@ const ctaErrors = (hero) => {
   return forbid(n !== 1, `hay ${n} botones .cta primarios (debe ser 1)`);
 };
 const heroErrors = (hero) => [
+  ...need(norm(hero).includes(TITULO), "falta el título"),
   ...need(norm(hero).includes(FRASE), "falta la frase central"),
+  ...need(norm(hero).includes(PROBLEMA), "el hero no nombra el problema del visitante"),
   ...["madera", "melamina"].flatMap((w) => need(norm(hero).toLowerCase().includes(w), `falta '${w}'`)),
   ...forbid(/cer[aá]mica|taza/i.test(norm(hero)), "el hero menciona cerámica/taza"),
   ...ctaErrors(hero),

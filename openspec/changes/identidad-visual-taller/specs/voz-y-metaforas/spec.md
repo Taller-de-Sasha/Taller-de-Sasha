@@ -1,14 +1,16 @@
 ## ADDED Requirements
 
-### Requirement: Línea central Regla y Escuadra
-El hero SHALL mostrar la frase "Regla y Escuadra, no Serrucho y Martillo" y
-explicar en una o dos oraciones que el sustrato pasó de madera a melamina y las
-prácticas del oficio (medir, escuadrar, verificar) siguen vigentes. SHALL tener
-un botón primario (anotarme) y un enlace secundario (ver grupos).
+### Requirement: Línea central: cambió el material, el oficio sigue
+El hero SHALL mostrar el título "Taller de oficio con IA", la frase "Cambió el
+material. El oficio sigue." y una pregunta que nombre el problema del visitante
+("rehacer lo que hizo mal"), y explicar en una o dos oraciones que el sustrato
+pasó de madera a melamina y que las prácticas del oficio (medir, escuadrar,
+anotar) siguen vigentes. SHALL tener un botón primario (anotarme) y un enlace
+secundario (ver grupos).
 
 #### Scenario: Hero
 - **WHEN** se lee el hero
-- **THEN** contiene la frase y las palabras "madera" y "melamina", no contiene "cerámica" ni "taza", y tiene un solo botón primario `.cta`
+- **THEN** contiene el título, la frase, "rehacer lo que hizo mal", "madera" y "melamina", no contiene "cerámica" ni "taza", y tiene un solo botón primario `.cta`
 
 ### Requirement: Estructura de secciones y ids estables
 La página SHALL tener, en este orden, las secciones `#metodo`, `#encuentro`,

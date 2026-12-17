@@ -17,7 +17,8 @@ regla > escuadra > lápiz se ve por peso y tamaño.
 
 ## What Changes
 
-- Línea central en el hero: "Regla y Escuadra, no Serrucho y Martillo", con dos
+- Línea central en el hero: "Cambió el material. El oficio sigue." (título
+  "Taller de oficio con IA", pregunta con el problema del visitante), con dos
   oraciones que explican madera → melamina.
 - Tres imágenes, cada una con su territorio:
   - carpintería/melamina: identidad visual y vocabulario del método (regla,

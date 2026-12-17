@@ -18,6 +18,7 @@
 - [x] 4.3 FAQ: reescribir "¿Qué es esto?" sin cerámica (literario + carpintería); cerámica solo en "¿Cómo funciona?" y `#grupos`; literario en la dinámica de encuentro; revisar `src/dialogo/*` por menciones.
 - [x] 4.4 Cita de Oyola: descartada el 2026-12-17 (permiso sin confirmar); se elimina de la página, del spec y de los checks.
 - [x] 4.5 Estructura y `<noscript>` intactos.
+- [x] 4.6 Hero reescrito (2026-12-17): título "Taller de oficio con IA", lema "Cambió el material. El oficio sigue." (reemplaza "Regla y Escuadra, no Serrucho y Martillo", que no se entendía sin carpintería), pregunta con el problema y madera → melamina; spec y `checks-content.mjs` actualizados.
 
 ## 5. Verificación (REFACTOR)
 - [x] 5.1 `node scripts/check-visual.mjs` en verde; `npm run build`.
