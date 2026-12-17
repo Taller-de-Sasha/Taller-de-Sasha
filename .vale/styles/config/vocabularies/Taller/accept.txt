@@ -32,3 +32,4 @@ px
 npm
 [Rr]edimensiona
 [Qq]ueries
+[Ss]hebang

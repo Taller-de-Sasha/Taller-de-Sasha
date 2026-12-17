@@ -36,10 +36,11 @@ serve: blog
 check only="":
     node scripts/check-visual.mjs {{ if only == "" { "" } else { "--only " + only } }}
 
-# Corrector de tipeo (typos) y de prosa en español (vale, con diccionario es_ES)
+# Corrector de tipeo (typos), de prosa en español (vale, con diccionario es_ES) y shellcheck
 lint:
     typos
     vale posts README.md
+    scripts/check-shell.sh
 
 # Instala las dependencias de desarrollo (Hegel, Vitest, Bombadil) si faltan
 deps:
@@ -57,7 +58,12 @@ props: deps
 fuzz time="15s": deps blog
     #!/usr/bin/env bash
     set -euo pipefail
-    chrome="${CHROME:-$(ls -d "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux64/chrome 2>/dev/null | sort -V | tail -1)}"
+    chrome="${CHROME:-}"
+    if [ -z "$chrome" ]; then
+        shopt -s nullglob
+        candidates=("$HOME"/.cache/ms-playwright/chromium-*/chrome-linux64/chrome)
+        [ "${#candidates[@]}" -eq 0 ] || chrome="$(printf '%s\n' "${candidates[@]}" | sort -V | tail -1)"
+    fi
     [ -n "$chrome" ] || { echo "Error: no encuentro Chrome; definí CHROME=/ruta/a/chrome" >&2; exit 1; }
     export CHROME="$chrome"
     out="$(mktemp -d)"

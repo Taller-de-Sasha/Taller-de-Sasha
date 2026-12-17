@@ -50,6 +50,10 @@ pre-commit:
         head="$(git rev-parse --verify HEAD 2>/dev/null || echo none)"
         printf '%s %s\n' "$(date -u +%s)" "$head" > "$d/gate-run"
     # ddl:managed:end (pre-commit)
+    # Not ddl-managed: shellcheck on *.sh, justfile shebang recipes and workflow run: blocks.
+    shellcheck:
+      glob: "{*.sh,justfile,.github/workflows/*.y*ml}"
+      run: scripts/check-shell.sh
 
 pre-push:
   commands:
