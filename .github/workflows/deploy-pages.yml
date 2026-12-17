@@ -2,7 +2,10 @@
 # Responsibilities: on every push to main,
 #   stage the static files (index.html, styles.css, fonts, img) as the
 #   Pages artifact (asset URLs versioned with the commit), deploy it.
-# Rationale: this is a static site with no JS and no build step.
+# Rationale: this is a static site with no JS and no build step. Build and
+#   deploy are separate jobs (GitHub's Pages template): the artifact is
+#   finalized when the build job ends, so deploy never looks for it before
+#   it is listed ("Found 0 artifact(s)" when both ran in one job).
 name: deploy-pages
 
 on:
@@ -20,14 +23,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    name: build + deploy
+  build:
+    name: build
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Stage site
         run: |
@@ -42,11 +42,19 @@ jobs:
           sed -i "s|href=\"./styles.css\"|href=\"./styles.css?v=$v\"|; s|\./img/favicon.svg|./img/favicon.svg?v=$v|" _site/index.html
           sed -i "s|\.svg\")|.svg?v=$v\")|g" _site/styles.css
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: "_site"
 
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
