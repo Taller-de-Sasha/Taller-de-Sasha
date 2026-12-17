@@ -573,11 +573,22 @@ main > .contact::before {
 }
 
 .site-footer {
+  position: relative;
+  margin-top: 4.4vw;
   padding-block: 1.5rem;
   border-top: 3px double var(--ink);
   font-family: var(--mono);
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+.persecucion {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
 }
 
 .site-footer .wrap {

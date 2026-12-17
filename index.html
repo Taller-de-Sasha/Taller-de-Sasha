@@ -409,6 +409,335 @@
     </main>
 
     <footer class="site-footer">
+      <svg xmlns="http://www.w3.org/2000/svg" class="persecucion" viewBox="0 0 1600 70" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <style>
+          .persecucion .line        { fill: none; stroke: #514940; stroke-width: 2.3; }
+          .persecucion .line-thin   { fill: none; stroke: #514940; stroke-width: 1.4; }
+          .persecucion .line-light  { fill: none; stroke: #8a8177; stroke-width: 1.1; }
+          .persecucion .echo        { fill: none; stroke: #8a8177; stroke-width: 1; opacity: .75; }
+          .persecucion .hatch       { fill: none; stroke: #8a8177; stroke-width: .9; opacity: .65; }
+          .persecucion .fur         { fill: #f0a050; }
+          .persecucion .fur-light   { fill: #f6bb76; }
+          .persecucion .fur-far     { fill: #d98a3e; }
+          .persecucion .cream       { fill: #f8ebd0; }
+          .persecucion .pink        { fill: #eba9a3; }
+          .persecucion .stripe      { fill: none; stroke: #b0521a; stroke-width: 3.6; opacity: .9; }
+          .persecucion .stripe-fine { fill: none; stroke: #8f4416; stroke-width: 1.6; opacity: .8; }
+          .persecucion .eye-fill    { fill: #e4d27a; }
+          .persecucion .ink         { fill: #514940; stroke: none; }
+          .persecucion .limb-outline-thick { stroke: #514940; stroke-width: 18; }
+          .persecucion .limb-fill-thick    { stroke: #f0a050; stroke-width: 14.5; }
+          .persecucion .limb-outline-thin  { stroke: #514940; stroke-width: 13.5; }
+          .persecucion .limb-fill-thin     { stroke: #f0a050; stroke-width: 10.5; }
+          .persecucion .limb-stripes       { stroke: #b0521a; stroke-width: 10.5; stroke-linecap: butt; stroke-dasharray: 3 10; opacity: .85; }
+          .persecucion .far .limb-fill-thick, .persecucion .far .limb-fill-thin { stroke: #d98a3e; }
+          .persecucion .far .limb-outline-thick, .persecucion .far .limb-outline-thin { stroke: #6b6258; }
+          .persecucion .tail-outline { stroke: #514940; stroke-width: 15; }
+          .persecucion .tail-fill    { stroke: #f0a050; stroke-width: 11.5; }
+          .persecucion .tail-rings   { stroke: #a24c17; stroke-width: 11.5; stroke-linecap: butt; stroke-dasharray: 5 10; }
+          .persecucion .pig-leg-outline { stroke: #514940; stroke-width: 12; }
+          .persecucion .pig-leg-fill    { stroke: #dad6cf; stroke-width: 8.6; }
+          .persecucion .pig-far .pig-leg-fill { stroke: #bfbab2; }
+          .persecucion .pig-ear { fill: #d3bdb9; }
+          .persecucion #cat, .persecucion #cat-body, .persecucion #cat-head, .persecucion #cat-tail, .persecucion #cat-pouch, .persecucion #guinea-pig, .persecucion .thigh, .persecucion .shin, .persecucion .pig-leg, .persecucion .dust-move {
+            animation-timing-function: ease-in-out;
+            animation-iteration-count: infinite;
+          }
+          .persecucion #cat         { animation: cat-run 1.2s infinite; }
+          .persecucion #cat-body    { animation: spine-flex 1.2s infinite; transform-origin: 190px 170px; }
+          .persecucion #cat-head    { animation: head-bob 1.2s -.12s infinite; transform-origin: 290px 160px; }
+          .persecucion #cat-tail    { animation: tail-sway 1.2s infinite; transform-origin: 108px 166px; }
+          .persecucion #cat-pouch   { animation: pouch-swing 1.2s -1.02s infinite; transform-origin: 205px 192px; }
+          .persecucion .front-thigh { animation: front-thigh 1.2s infinite; transform-origin: 268px 184px; }
+          .persecucion .front-shin  { animation: front-shin  1.2s infinite; transform-origin: 274px 222px; }
+          .persecucion .hind-thigh  { animation: hind-thigh  1.2s infinite; transform-origin: 128px 184px; }
+          .persecucion .hind-shin   { animation: hind-shin   1.2s infinite; transform-origin: 146px 220px; }
+          .persecucion .phase-a     { animation-delay: 0s; }
+          .persecucion .phase-b     { animation-delay: -.3s; }
+          .persecucion .phase-c     { animation-delay: -.6s; }
+          .persecucion .phase-d     { animation-delay: -.9s; }
+          .persecucion #guinea-pig  { animation: pig-run .6s infinite; transform-origin: 596px 240px; }
+          .persecucion .pig-leg     { animation: pig-leg .6s infinite; transform-origin: 0 0; }
+          .persecucion .pig-leg.alt { animation-delay: -.3s; }
+          .persecucion .dust-move   { animation: dust 1.2s infinite; animation-timing-function: ease-out; opacity: 0; }
+          .persecucion .dust-2      { animation-delay: -.4s; }
+          .persecucion .dust-3      { animation-delay: -.8s; }
+          .persecucion #chase-travel { animation: paseo 120.16s linear infinite; transform-origin: 0 0; }
+          @keyframes paseo {
+            0% { transform: translateX(-200px) scaleX(1); }
+            8.3222% { transform: translateX(1600px) scaleX(1); animation-timing-function: step-end; }
+            13.3322% { transform: translateX(1800px) scaleX(-1); }
+            21.6545% { transform: translateX(-20px) scaleX(-1); animation-timing-function: step-end; }
+            21.6711% { transform: translateX(1800px) scaleX(-1); }
+            29.9933% { transform: translateX(-20px) scaleX(-1); animation-timing-function: step-end; }
+            41.6611% { transform: translateX(-200px) scaleX(1); }
+            49.9834% { transform: translateX(1600px) scaleX(1); animation-timing-function: step-end; }
+            52.4967% { transform: translateX(1800px) scaleX(-1); }
+            60.8189% { transform: translateX(-20px) scaleX(-1); animation-timing-function: step-end; }
+            60.8356% { transform: translateX(-200px) scaleX(1); }
+            69.1578% { transform: translateX(1600px) scaleX(1); animation-timing-function: step-end; }
+            76.6644% { transform: translateX(-200px) scaleX(1); }
+            84.9867% { transform: translateX(1600px) scaleX(1); animation-timing-function: step-end; }
+            91.6611% { transform: translateX(1800px) scaleX(-1); }
+            99.9834% { transform: translateX(-20px) scaleX(-1); animation-timing-function: step-end; }
+            100% { transform: translateX(-200px) scaleX(1); }
+          }
+          @keyframes cat-run {
+            0%   { transform: translate(0, 0); }
+            25%  { transform: translate(5px, -9px); }
+            50%  { transform: translate(10px, 0); }
+            75%  { transform: translate(5px, -4px); }
+            100% { transform: translate(0, 0); }
+          }
+          @keyframes spine-flex {
+            0%   { transform: rotate(-1.2deg); }
+            50%  { transform: rotate(1.6deg); }
+            100% { transform: rotate(-1.2deg); }
+          }
+          @keyframes head-bob {
+            0%   { transform: rotate(-2.5deg); }
+            50%  { transform: rotate(2.5deg); }
+            100% { transform: rotate(-2.5deg); }
+          }
+          @keyframes tail-sway {
+            0%   { transform: rotate(-7deg); }
+            50%  { transform: rotate(8deg); }
+            100% { transform: rotate(-7deg); }
+          }
+          @keyframes pouch-swing {
+            0%   { transform: rotate(5deg)  scaleY(1); }
+            30%  { transform: rotate(-4deg) scaleY(1.08); }
+            55%  { transform: rotate(-7deg) scaleY(.95); }
+            80%  { transform: rotate(3deg)  scaleY(1.04); }
+            100% { transform: rotate(5deg)  scaleY(1); }
+          }
+          @keyframes front-thigh {
+            0%   { transform: rotate(-38deg); }
+            35%  { transform: rotate(2deg); }
+            60%  { transform: rotate(30deg); }
+            82%  { transform: rotate(-8deg); }
+            100% { transform: rotate(-38deg); }
+          }
+          @keyframes front-shin {
+            0%   { transform: rotate(-6deg); }
+            35%  { transform: rotate(4deg); }
+            60%  { transform: rotate(40deg); }
+            82%  { transform: rotate(62deg); }
+            100% { transform: rotate(-6deg); }
+          }
+          @keyframes hind-thigh {
+            0%   { transform: rotate(-30deg); }
+            40%  { transform: rotate(8deg); }
+            65%  { transform: rotate(36deg); }
+            85%  { transform: rotate(8deg); }
+            100% { transform: rotate(-30deg); }
+          }
+          @keyframes hind-shin {
+            0%   { transform: rotate(0deg); }
+            40%  { transform: rotate(-12deg); }
+            65%  { transform: rotate(-6deg); }
+            85%  { transform: rotate(48deg); }
+            100% { transform: rotate(0deg); }
+          }
+          @keyframes pig-run {
+            0%   { transform: translateY(0) rotate(0deg); }
+            50%  { transform: translateY(-5px) rotate(-1.2deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+          }
+          @keyframes pig-leg {
+            0%   { transform: rotate(-32deg); }
+            50%  { transform: rotate(32deg); }
+            100% { transform: rotate(-32deg); }
+          }
+          @keyframes dust {
+            0%   { opacity: 0;   transform: translate(0, 0) scale(.7); }
+            25%  { opacity: .85; }
+            100% { opacity: 0;   transform: translate(-22px, -4px) scale(1.15); }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .persecucion #chase-travel { animation: none !important; transform: translateX(650px); }
+            .persecucion #cat, .persecucion #cat-body, .persecucion #cat-head, .persecucion #cat-tail, .persecucion #cat-pouch, .persecucion #guinea-pig, .persecucion .thigh, .persecucion .shin, .persecucion .pig-leg { animation: none !important; }
+            .persecucion .dust-move { animation: none !important; opacity: .6; }
+          }
+        </style>
+        <defs>
+          <!-- cat body silhouette, reused for fill, clip and outline -->
+          <path id="cat-body-shape" d="M104,172 C100,150 128,134 170,134 C210,130 248,134 272,142 C292,150 300,172 290,190 C284,201 268,203 252,200 C230,196 198,198 170,198 C146,200 118,198 108,188 C104,184 104,178 104,172 Z"/>
+          <clipPath id="cat-body-clip"><use href="#cat-body-shape"/></clipPath>
+          <!-- cat limbs -->
+          <path id="front-thigh-path" d="M268,184 Q272,200 274,222"/>
+          <path id="front-shin-path"  d="M274,222 Q275,243 280,261"/>
+          <path id="hind-thigh-path"  d="M128,184 Q142,196 146,220"/>
+          <path id="hind-shin-path"   d="M146,220 Q137,242 127,262"/>
+          <path id="cat-tail-path"    d="M108,168 C70,162 42,130 56,94 C64,74 90,64 104,78"/>
+          <!-- guinea pig -->
+          <path id="pig-body-shape" d="M524,246 C518,222 546,204 584,204 C612,202 634,208 648,222 C656,228 668,234 671,242 C671,252 660,262 644,262 L548,262 C532,262 526,256 524,246 Z"/>
+          <clipPath id="pig-body-clip"><use href="#pig-body-shape"/></clipPath>
+          <path id="pig-leg-path" d="M0,0 L2,16"/>
+          <!-- speed marks -->
+          <path id="dust-puff" d="M0,0 q-8,-4 -15,-1 M-5,-7 q-6,-5 -14,-3 M-3,5 q-9,1 -16,5"/>
+        </defs>
+        <!-- both animals travel left to right across the full width, then loop -->
+        <g id="chase-travel">
+        <g id="chase-scale" transform="translate(-9,-6) scale(.27)">
+        <!-- dust marks -->
+        <g id="dust">
+          <g transform="translate(96,266)"><g class="dust-move dust-1"><use href="#dust-puff" class="line-light"/></g></g>
+          <g transform="translate(78,263)"><g class="dust-move dust-2"><use href="#dust-puff" class="line-light"/></g></g>
+          <g transform="translate(530,266)"><g class="dust-move dust-1"><use href="#dust-puff" class="line-light"/></g></g>
+        </g>
+        <!-- ===================== CAT ===================== -->
+        <g id="cat">
+          <!-- far-side legs (behind body) -->
+          <g id="cat-legs-far" class="far">
+            <g transform="translate(-14,-1)">
+              <g class="thigh front-thigh phase-b">
+                <use href="#front-thigh-path" class="limb-outline-thick"/>
+                <use href="#front-thigh-path" class="limb-fill-thick"/>
+                <g class="shin front-shin phase-b">
+                  <use href="#front-shin-path" class="limb-outline-thin"/>
+                  <use href="#front-shin-path" class="limb-fill-thin"/>
+                  <ellipse cx="284" cy="263" rx="9" ry="5" class="cream line-thin"/>
+                </g>
+              </g>
+            </g>
+            <g transform="translate(16,0)">
+              <g class="thigh hind-thigh phase-d">
+                <use href="#hind-thigh-path" class="limb-outline-thick"/>
+                <use href="#hind-thigh-path" class="limb-fill-thick"/>
+                <g class="shin hind-shin phase-d">
+                  <use href="#hind-shin-path" class="limb-outline-thin"/>
+                  <use href="#hind-shin-path" class="limb-fill-thin"/>
+                  <ellipse cx="124" cy="264" rx="9" ry="5" class="cream line-thin"/>
+                </g>
+              </g>
+            </g>
+          </g>
+          <!-- tail -->
+          <g id="cat-tail">
+            <use href="#cat-tail-path" class="tail-outline"/>
+            <use href="#cat-tail-path" class="tail-fill"/>
+            <use href="#cat-tail-path" class="tail-rings"/>
+            <path class="line-light" d="M48,100 C46,112 50,122 58,130" transform="translate(-1,0)"/>
+          </g>
+          <!-- body: spine flex + pouch -->
+          <g id="cat-body">
+            <!-- primordial pouch: loose hanging belly flap, attached beneath the belly line -->
+            <g id="cat-pouch">
+              <path class="fur-light" d="M162,186 C152,214 172,232 200,231 C230,230 246,214 248,186 Z"/>
+              <path d="M184,214 C194,219 206,219 216,215 M214,224 q8,-3 14,-10" class="stripe-fine"/>
+              <path class="line" d="M162,196 C152,214 172,232 200,231 C230,230 246,214 248,196"/>
+            </g>
+            <use href="#cat-body-shape" class="fur"/>
+            <g clip-path="url(#cat-body-clip)">
+              <!-- cream belly and chest -->
+              <ellipse cx="288" cy="186" rx="14" ry="16" class="cream"/>
+              <path class="cream" d="M120,200 C150,190 230,190 262,202 L262,210 L120,210 Z"/>
+              <!-- tabby stripes along back and flanks -->
+              <g class="stripe">
+                <path d="M132,138 q8,12 4,28"/>
+                <path d="M160,133 q9,15 5,36"/>
+                <path d="M190,131 q8,16 4,38"/>
+                <path d="M220,131 q9,15 4,36"/>
+                <path d="M248,136 q7,13 2,30"/>
+              </g>
+              <!-- sparse hatching under the belly -->
+              <path class="hatch" d="M126,190 l9,-5 M140,192 l9,-5 M254,190 l8,-4"/>
+            </g>
+            <use href="#cat-body-shape" class="line"/>
+            <use href="#cat-body-shape" class="echo" transform="translate(1.4,-1.2)"/>
+            <!-- haunch and shoulder contour -->
+            <path class="line-light" d="M112,168 C132,158 152,172 148,194"/>
+            <path class="line-light" d="M250,152 C264,166 264,184 256,198"/>
+            <path class="line" d="M114,186 C130,196 150,198 168,197" stroke-width="3"/>
+          </g>
+          <!-- near-side legs -->
+          <g id="cat-legs-near">
+            <g class="thigh hind-thigh phase-c">
+              <use href="#hind-thigh-path" class="limb-outline-thick"/>
+              <use href="#hind-thigh-path" class="limb-fill-thick"/>
+              <g class="shin hind-shin phase-c">
+                <use href="#hind-shin-path" class="limb-outline-thin"/>
+                <use href="#hind-shin-path" class="limb-fill-thin"/>
+                <ellipse cx="124" cy="264" rx="9" ry="5" class="cream line-thin"/>
+              </g>
+            </g>
+            <g class="thigh front-thigh phase-a">
+              <use href="#front-thigh-path" class="limb-outline-thick"/>
+              <use href="#front-thigh-path" class="limb-fill-thick"/>
+              <g class="shin front-shin phase-a">
+                <use href="#front-shin-path" class="limb-outline-thin"/>
+                <use href="#front-shin-path" class="limb-fill-thin"/>
+                <ellipse cx="284" cy="263" rx="9" ry="5" class="cream line-thin"/>
+              </g>
+            </g>
+          </g>
+          <!-- head -->
+          <g id="cat-head">
+            <!-- ears -->
+            <path class="fur line" d="M296,128 L295,93 L322,113 Z"/>
+            <path class="pink" d="M300,120 L299,101 L314,113 Z"/>
+            <path class="fur line" d="M332,113 L354,89 L360,128 Z"/>
+            <path class="pink" d="M341,116 L353,100 L356,122 Z"/>
+            <!-- skull -->
+            <path class="fur" d="M292,136 C294,118 318,108 340,116 C358,122 364,142 360,156 C356,172 336,180 316,178 C298,176 290,160 292,136 Z"/>
+            <!-- forehead and cheek tabby stripes -->
+            <path class="stripe" d="M318,115 q2,7 0,14 M328,112 q2,8 0,16 M339,114 q2,7 1,13"/>
+            <!-- muzzle -->
+            <path class="cream" d="M332,152 C344,144 362,146 364,158 C364,170 348,177 336,172 C328,166 326,158 332,152 Z"/>
+            <path class="line" d="M292,136 C294,118 318,108 340,116 C358,122 364,142 360,156 C356,172 336,180 316,178 C298,176 290,160 292,136 Z"/>
+            <!-- eyes, looking right toward the guinea pig -->
+            <path class="eye-fill line-thin" d="M308,140 Q318,131 329,140 Q318,147 308,140 Z"/>
+            <ellipse cx="324" cy="139.5" rx="2.6" ry="5" class="ink"/>
+            <path class="eye-fill line-thin" d="M336,138 Q346,129 357,137 Q347,145 336,138 Z"/>
+            <ellipse cx="352" cy="137.5" rx="2.6" ry="5" class="ink"/>
+            <path class="line-thin" d="M306,133 Q318,124 331,133 M334,131 Q346,122 359,130"/>
+            <!-- nose, mouth, whiskers -->
+            <path class="pink line-thin" d="M356,149 L368,149 L362,157 Z"/>
+            <path class="line-thin" d="M362,157 Q361,166 352,167 M362,157 Q366,165 372,163"/>
+            <path class="line-light" d="M360,160 L398,150 M361,164 L400,162 M358,168 L394,176"/>
+          </g>
+        </g>
+        <!-- ===================== GUINEA PIG ===================== -->
+        <g id="guinea-pig">
+          <!-- legs behind the body -->
+          <g id="guinea-pig-legs">
+            <g transform="translate(628,252)" class="pig-far"><g class="pig-leg alt">
+              <use href="#pig-leg-path" class="pig-leg-outline"/><use href="#pig-leg-path" class="pig-leg-fill"/>
+            </g></g>
+            <g transform="translate(544,252)" class="pig-far"><g class="pig-leg">
+              <use href="#pig-leg-path" class="pig-leg-outline"/><use href="#pig-leg-path" class="pig-leg-fill"/>
+            </g></g>
+            <g transform="translate(646,252)"><g class="pig-leg">
+              <use href="#pig-leg-path" class="pig-leg-outline"/><use href="#pig-leg-path" class="pig-leg-fill"/>
+            </g></g>
+            <g transform="translate(562,252)"><g class="pig-leg alt">
+              <use href="#pig-leg-path" class="pig-leg-outline"/><use href="#pig-leg-path" class="pig-leg-fill"/>
+            </g></g>
+          </g>
+          <g id="guinea-pig-body">
+            <use href="#pig-body-shape" fill="#dedad3"/>
+            <g clip-path="url(#pig-body-clip)">
+              <path d="M554,212 C572,203 598,205 606,220 C600,235 578,240 560,233 C549,226 548,216 554,212 Z" fill="#a7a29a"/>
+              <path d="M522,238 C522,226 534,220 548,222 C550,234 546,244 538,250 C530,250 524,246 522,238 Z" fill="#bdb8b0"/>
+              <path class="hatch" d="M566,214 l9,-4 M580,213 l9,-4 M570,226 l10,-4 M586,225 l8,-4 M606,248 l10,-5 M590,252 l10,-5"/>
+            </g>
+            <use href="#pig-body-shape" class="line"/>
+            <!-- ear -->
+            <path class="line pig-ear" d="M626,213 C619,201 633,193 643,202 C649,210 641,218 632,217 Z"/>
+            <!-- face -->
+            <path class="line-thin" d="M644,217 Q652,212 660,219"/>
+            <circle cx="653" cy="229" r="4.4" fill="#fff" fill-opacity=".9" class="line-thin"/>
+            <circle cx="654" cy="229.5" r="2.8" class="ink"/>
+            <circle cx="655" cy="228.3" r=".9" fill="#fff" stroke="none"/>
+            <ellipse cx="670" cy="241" rx="2.8" ry="2.3" fill="#a5605c" stroke="#514940" stroke-width="1.2"/>
+            <path class="line-thin" d="M668,244 Q664,250 657,250"/>
+            <path class="line-light" d="M664,238 L694,230 M665,244 L696,244"/>
+          </g>
+        </g>
+        </g>
+        </g>
+      </svg>
       <div class="wrap">
         <span>Taller de Sasha</span>
         <a href="mailto:taller@saxa.xyz">taller@saxa.xyz</a>
