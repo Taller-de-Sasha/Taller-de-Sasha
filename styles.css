@@ -121,10 +121,18 @@ section[id] {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   font-family: var(--mono);
   font-weight: 600;
   color: var(--ink);
   white-space: nowrap;
+}
+
+.brand .ilus {
+  width: 4rem;
+  flex: none;
 }
 
 .site-header nav {
@@ -161,6 +169,7 @@ section[id] {
 .ilus-serrucho { --m: url("./img/serrucho.svg"); aspect-ratio: 320 / 80; }
 .ilus-veta { --m: url("./img/veta.svg"); aspect-ratio: 360 / 96; }
 .ilus-melamina { --m: url("./img/melamina.svg"); aspect-ratio: 360 / 96; }
+.ilus-logo { --m: url("./img/logo.svg"); aspect-ratio: 208 / 124; }
 
 .hero {
   padding-block: 3rem 2.5rem;

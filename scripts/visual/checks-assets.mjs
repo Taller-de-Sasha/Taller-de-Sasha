@@ -8,7 +8,7 @@ import { existsSync } from "node:fs";
 import { css, html, svgFiles, wf } from "./ctx.mjs";
 import { first, forbid, group, matches, need, read } from "./util.mjs";
 
-const NEED_SVG = ["regla", "veta", "melamina", "escuadra", "serrucho", "lapiz"];
+const NEED_SVG = ["regla", "veta", "melamina", "escuadra", "serrucho", "lapiz", "logo", "favicon"];
 const FIXED_PAINT = /^(none|currentColor|var\(--[a-z-]+\))$/;
 const RASTER = /\.(jpe?g|png|webp|gif)\b/i;
 

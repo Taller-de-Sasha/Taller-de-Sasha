@@ -1,0 +1,14 @@
+<!-- Purpose: favicon del taller — silueta del banco de carpintero (versión simplificada de img/logo.svg) para 16–32 px.
+     Responsibilities: ícono de pestaña; baldosa de tinta con el banco en trazo grueso, sin graduación ni cepillo. Mantener en sincronía con img/logo.svg si cambia la forma del banco.
+     Rationale: un favicon no hereda el CSS de la página, así que lleva su propio fondo (#070707) y el banco en #F5F5F5, ambos de scripts/ramp.json: se lee igual sobre cualquier pestaña, sin depender del esquema de color del sistema. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+<style>
+#fondo { fill: #070707; }
+.banco { fill: #F5F5F5; stroke: #F5F5F5; }
+.pata { fill: none; stroke: #F5F5F5; stroke-width: 6; }
+</style>
+<rect id="fondo" width="64" height="64" rx="12"/>
+<rect class="banco" x="14" y="17" width="42" height="10" rx="2" stroke-width="2"/>
+<rect class="banco" x="6" y="17" width="8" height="26" rx="2" stroke-width="2"/>
+<path class="pata" d="M20 27v24M50 27v24M20 41h30"/>
+</svg>

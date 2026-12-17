@@ -1,0 +1,17 @@
+<!-- Purpose: logo del taller — banco de carpintero visto de frente (tapa-regla, morsa, cepillo).
+     Responsibilities: marca del taller (se usa como máscara CSS en styles.css, por eso no lleva color fijo).
+     Mantener en sincronía con img/favicon.svg (variante simplificada para 16–32 px) si cambia la forma del banco.
+     Rationale: mismo trazo que el resto de las ilustraciones (línea de 3 para que aguante a 4 rem en el header, currentColor) y la tapa graduada como regla, para que lea "banco + medida" y siga el modo claro/oscuro. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 124" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M112 30v-8a2 2 0 0 1 2-2h60a2 2 0 0 1 2 2v8"/>
+<path d="M158 20c0-9 2-13 7-13s5 5 5 13M122 20v-3a3 3 0 0 1 6 0v3M136 20l6 10"/>
+<rect x="22" y="30" width="176" height="14" rx="2"/>
+<path d="M30 30v8M38 30v4M46 30v4M54 30v4M62 30v4M70 30v8M78 30v4M86 30v4M94 30v4M102 30v4M110 30v8M118 30v4M126 30v4M134 30v4M142 30v4M150 30v8M158 30v4M166 30v4M174 30v4M182 30v4M190 30v8"/>
+<rect x="10" y="30" width="12" height="42" rx="2"/>
+<path d="M10 54H4M4 46v16"/>
+<rect x="34" y="44" width="14" height="64"/>
+<rect x="172" y="44" width="14" height="64"/>
+<rect x="48" y="44" width="124" height="10"/>
+<rect x="48" y="84" width="124" height="8"/>
+<path d="M2 108h204"/>
+</svg>
