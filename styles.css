@@ -195,9 +195,7 @@ section[id] {
 }
 
 .hero .ilus-regla {
-  width: min(100%, 24rem);
   color: var(--strong);
-  margin-bottom: 1.25rem;
 }
 
 .datos {
