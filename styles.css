@@ -85,8 +85,7 @@ a {
   color: var(--ink);
 }
 
-a:focus-visible,
-.dialogo-container:focus-visible {
+a:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
@@ -354,20 +353,6 @@ section[id] {
   padding-left: 1.2rem;
 }
 
-.widget-title {
-  margin: 2.5rem 0 0.25rem;
-  font-size: 1.1rem;
-}
-
-.dialogo-container {
-  position: relative;
-  width: min(100%, 520px);
-  min-height: 2rem;
-  margin-top: 1rem;
-  overflow-x: auto;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-
 .dialogue dt {
   margin-top: 1.1rem;
   font-family: var(--mono);
@@ -383,11 +368,6 @@ section[id] {
   font-family: var(--mono);
   font-size: 1.25rem;
   color: var(--ink);
-}
-
-.note {
-  font-size: 0.9rem;
-  color: var(--muted);
 }
 
 .mail-line {

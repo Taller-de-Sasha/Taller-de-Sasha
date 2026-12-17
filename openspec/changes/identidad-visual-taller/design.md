@@ -1,8 +1,7 @@
 # Design
 
 ## Context
-Sitio estático (`index.html` + `styles.css` + `dist/main.js` del widget
-tambor). Referencias: `akielbowicz.github.io` (papel milimetrado, mono,
+Sitio estático (`index.html` + `styles.css`, sin JS). Referencias: `akielbowicz.github.io` (papel milimetrado, mono,
 `border-bottom: 3px double`) y `charly/michael` (`ramp.json`: ink/strong/fg/
 muted/faint; el significado va por luminosidad, peso y estilo).
 
@@ -21,18 +20,16 @@ muted/faint; el significado va por luminosidad, peso y estilo).
   subrayado.
 - **Cita:** `<blockquote>` antes de `#contacto`, con `max-width`,
   `overflow-wrap: anywhere` y serif del sistema para legibilidad en móvil.
-- **Estructura:** hero → `#metodo` → `#encuentro` (con `#dialogo`) →
+- **Estructura:** hero → `#metodo` → `#encuentro` →
   `#sobre-mi` → `#grupos` (`#precio` como subsección) → `#preguntas` → cita →
-  `#contacto`. Los ids son un contrato (specs y nav). Sellos numerados 01–06
+  `#contacto`. Los ids son un contrato (specs y nav). Sellos numerados 01–07
   decorativos (`aria-hidden`).
 - **Mecánica:** `mailto:` por grupo con `encodeURIComponent`; correo visible
   como texto (`taller@saxa.xyz`); un solo `.cta` primario en el hero; salto
   suave solo bajo `prefers-reduced-motion: no-preference`.
-- **Widget:** sin hex en `src/dialogo/*.ts`; se re-tematiza por `styles.css`;
-  `data.ts` pasa a regla/escuadra/lápiz; teclado en `view.ts`.
 - **Verificación:** `scripts/check-visual.mjs` lee `ramp.json` y comprueba los
   escenarios estáticos (colores, `@font-face`, raster, textos, workflow,
-  estructura); el escenario del widget es manual.
+  estructura); el escenario de móvil es manual.
 
 ## Risks
 - Contraste: compuertas de michael en ambos modos (escenario propio).

@@ -2,16 +2,16 @@
  * Purpose: content and structure checks — hero, sections, metaphors, quote,
  *   mail links, anchors, mobile-safe quote.
  * Responsibilities: scenarios hero, estructura, ceramica, metodo,
- *   widget-texto, cita, correo, movil, anclas.
- * Rationale: facts about index.html / styles.css / data.ts expressed as
+ *   cita, correo, movil, anclas.
+ * Rationale: facts about index.html / styles.css expressed as
  *   small composable error lists (see util.mjs need/forbid).
  */
 
-import { css, dataTs, html, section } from "./ctx.mjs";
+import { css, html, section } from "./ctx.mjs";
 import { CERAMICA, count, first, forbid, matches, need, norm, read } from "./util.mjs";
 
 const FRASE = "Regla y Escuadra, no Serrucho y Martillo";
-const WANT_IDS = ["metodo", "encuentro", "sobre-mi", "grupos", "preguntas", "contacto"];
+const WANT_IDS = ["metodo", "encuentro", "sobre-mi", "grupos", "preguntas", "contacto", "empresas"];
 const TOOLS = ["regla", "escuadra", "lápiz"];
 
 const ctaErrors = (hero) => {
@@ -29,10 +29,9 @@ const heroBlock = () => first(html, /<section[^>]*class="hero[\s\S]*?<\/section>
 const sectionIds = () =>
   [...first(html, /<main[\s\S]*?<\/main>/).matchAll(/<section[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
 const PRESENT = [
-  [() => /id="dialogo"/.test(html), "falta #dialogo"],
-  [() => /<noscript>/.test(html), "falta <noscript>"],
-  [() => /<script type="module" src="\.\/dist\/main\.js">/.test(html), "falta el <script> del widget"],
   [() => /id="precio"/.test(section("grupos")), "#precio no está dentro de #grupos"],
+  [() => /id="clinica"/.test(section("grupos")), "#clinica no está dentro de #grupos"],
+  [() => !/<script/i.test(html), "la página carga JavaScript (<script>)"],
 ];
 const navErrors = () =>
   ["metodo", "encuentro", "grupos", "preguntas", "contacto"].flatMap((id) =>
@@ -66,10 +65,6 @@ export const contentChecks = {
   metodo: () => [
     ...forbid(cards().length !== 3, `#metodo tiene ${cards().length} tarjetas (deben ser 3)`),
     ...TOOLS.flatMap((w) => need(heads().some((h) => h.includes(w)), `falta tarjeta '${w}'`)),
-  ],
-  "widget-texto": () => [
-    ...TOOLS.flatMap((w) => need(dataTs.toLowerCase().includes(w), `data.ts no menciona '${w}'`)),
-    ...forbid(CERAMICA.test(dataTs), "data.ts menciona cerámica/taza"),
   ],
   cita: () => (citaBlock() ? citaErrors(citaBlock()) : ["no hay <blockquote> inmediatamente antes de #contacto"]),
   correo: () => [

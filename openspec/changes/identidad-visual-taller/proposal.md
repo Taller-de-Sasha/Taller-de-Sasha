@@ -28,8 +28,8 @@ regla > escuadra > lápiz se ve por peso y tamaño.
   - taller literario: dinámica de cada encuentro, y cierre con la cita de Leo
     Oyola, completa, como epígrafe justo antes de `#contacto`.
 - Nueva estructura, una pregunta del visitante por sección: hero → `#metodo`
-  (qué se trabaja: regla, escuadra, lápiz) → `#encuentro` (cómo es una clase,
-  con el widget) → `#sobre-mi` → `#grupos` (con `#precio` adentro) →
+  (qué se trabaja: regla, escuadra, lápiz) → `#encuentro` (cómo es una clase)
+  → `#sobre-mi` → `#grupos` (con `#precio` adentro) →
   `#preguntas` (FAQ sin repetir el formato) → cita → `#contacto`.
 - Las tres tarjetas del método pasan a ser herramientas del banco: regla (lo
   que medís: datos y resultados), escuadra (procesos) y lápiz (registro).
@@ -37,8 +37,8 @@ regla > escuadra > lápiz se ve por peso y tamaño.
   botón primario en el hero, `mailto:` por grupo con asunto prellenado y el
   correo `taller@saxa.xyz` visible como texto (reemplaza
   `hola@tallerdesasha.com`).
-- El widget se mueve a `#encuentro` y sus respuestas usan regla, escuadra y
-  lápiz; «Siguiente»/«Anterior» responden al teclado.
+- Se elimina el widget del diálogo (y con él el bundle JS, tambor y esbuild):
+  el sitio queda en HTML y CSS.
 - Estilo en solo grises, tomando `charly/michael/ramp.json` como única fuente
   de valores (claro `#F5F5F5`…, oscuro `#070707`…); modo oscuro por
   `prefers-color-scheme`; se elimina el acento naranja. El papel milimetrado se
@@ -54,7 +54,7 @@ regla > escuadra > lápiz se ve por peso y tamaño.
 ### New Capabilities
 - `identidad-visual`: contrato visual — paleta solo grises con variante
   oscura, contraste, tipografía embebida, ilustraciones SVG/CSS accesibles,
-  despliegue de `fonts/`, y preservación de contenido y widget.
+  despliegue de `fonts/`, y preservación de contenido.
 - `voz-y-metaforas`: contrato de voz — línea central del hero, reparto de
   metáforas por sección y cita de cierre.
 
@@ -66,9 +66,8 @@ regla > escuadra > lápiz se ve por peso y tamaño.
 - `index.html` (reordenado: hero, método, encuentro, bio, grupos+precio, preguntas, epígrafe, contacto), `styles.css`
   (reescritura), `img/*.svg` (nuevo), `fonts/` (ya agregado),
   `.github/workflows/deploy-pages.yml` (ya copia `fonts/`).
-- `src/dialogo/*`: sin colores literales (verificado), así que el widget se
-  re-tematiza desde `styles.css`; `data.ts` se reescribe con regla/escuadra/
-  lápiz y se agrega soporte de teclado en la vista.
-- Fuera de alcance: Phorma, fotos, precio y horarios, impresión, nuevas
+- `src/`, `scripts/build.mjs`, `scripts/test-widget.mjs`, `package.json`,
+  `tsconfig.json`: eliminados junto con el widget.
+- Fuera de alcance: fotos, precio y horarios, impresión, nuevas
   dependencias. Rollback: git; el contenido de precio y horarios no cambia.
 - Riesgo abierto: permiso/fuente de la cita de Oyola (ver tarea 4.4).

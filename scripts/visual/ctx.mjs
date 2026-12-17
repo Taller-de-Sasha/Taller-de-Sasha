@@ -1,7 +1,7 @@
 /**
  * Purpose: load, once, the project files the visual checks inspect.
- * Responsibilities: expose html, css, workflow, widget sources, the vendored
- *   color ramp, the SVG list, and the light/dark CSS variable blocks.
+ * Responsibilities: expose html, css, workflow, the vendored color ramp,
+ *   the SVG list, and the light/dark CSS variable blocks.
  * Rationale: a single read keeps every check a pure function of this context.
  */
 
@@ -14,8 +14,6 @@ const listSvgs = () => (existsSync("img") ? readdirSync("img") : []);
 export const html = read("index.html");
 export const css = read("styles.css");
 export const wf = read(".github/workflows/deploy-pages.yml");
-export const dataTs = read("src/dialogo/data.ts");
-export const viewTs = read("src/dialogo/view.ts");
 export const ramp = JSON.parse(read("scripts/ramp.json"));
 export const svgFiles = listSvgs().filter((f) => f.endsWith(".svg"));
 export const darkBlock = first(css, /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{[\s\S]*?\}\s*\}/);

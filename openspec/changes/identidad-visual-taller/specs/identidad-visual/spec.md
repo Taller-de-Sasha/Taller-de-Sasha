@@ -58,13 +58,9 @@ decorativas SHALL llevar `aria-hidden="true"` y SHALL heredar el color con
 - **THEN** cada uno tiene `aria-hidden="true"` y no define colores fijos fuera de `currentColor` o `var(--…)`
 
 ### Requirement: Contenido existente preservado
-Los grupos, horarios, precio, FAQ y el widget del diálogo SHALL seguir presentes
-tras el cambio visual, incluido el `<noscript>` del widget.
+Los grupos, horarios, precio y FAQ SHALL seguir presentes tras el cambio
+visual, y la página SHALL NOT cargar JavaScript.
 
 #### Scenario: Estructura intacta
-- **WHEN** se inspecciona `index.html` y se corre `npm run build`
-- **THEN** existen `#metodo`, `#encuentro`, `#sobre-mi`, `#grupos`, `#precio`, `#preguntas`, `#contacto`, `#dialogo`, el `<noscript>` y la etiqueta `<script type="module" src="./dist/main.js">`, y el build produce `dist/main.js`
-
-#### Scenario: Widget interactivo (manual)
-- **WHEN** se carga la página con JavaScript y se pulsa «Siguiente»
-- **THEN** el recorrido avanza (verificación manual registrada en las tareas)
+- **WHEN** se inspecciona `index.html`
+- **THEN** existen `#metodo`, `#encuentro`, `#sobre-mi`, `#grupos`, `#precio`, `#clinica`, `#preguntas`, `#contacto`, `#empresas` y no hay etiquetas `<script>`

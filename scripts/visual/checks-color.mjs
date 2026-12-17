@@ -5,7 +5,7 @@
  */
 
 import { contrast, hexes, isGray } from "./color.mjs";
-import { css, cssVar, darkBlock, html, lightBlock, ramp, svgFiles, viewTs } from "./ctx.mjs";
+import { css, cssVar, darkBlock, html, lightBlock, ramp, svgFiles } from "./ctx.mjs";
 import { forbid, read } from "./util.mjs";
 
 const LEVELS = ["ink", "strong", "fg", "muted", "faint"];
@@ -19,11 +19,6 @@ const nonGrayRgb = () =>
   [...css.matchAll(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/g)]
     .filter((m) => !(m[1] === m[2] && m[2] === m[3]))
     .map((m) => `rgb() no acromático ${m[0]}`);
-const nonGrayWidget = () =>
-  [...viewTs.matchAll(/:\s*Color\s*=\s*\[([^\]]+)\]/g)]
-    .map((m) => m[1].split(",").map((x) => x.trim()))
-    .filter(([r, g, b]) => !(r === g && g === b))
-    .map((c) => `widget view.ts color no gris [${c.join(", ")}]`);
 
 const modeErrors = (block, v, mode) =>
   ["bg", "ink"].flatMap((k) => forbid(cssVar(block, k) !== v[k].hex.toUpperCase(), `--${k} ${mode} != ${v[k].hex}`));
@@ -42,7 +37,7 @@ const modeContrast = (block, v, mode) => {
 };
 
 export const colorChecks = {
-  paleta: () => [...nonGrayColors(), ...bannedColors(), ...nonGrayRgb(), ...nonGrayWidget()],
+  paleta: () => [...nonGrayColors(), ...bannedColors(), ...nonGrayRgb()],
   "modo-claro": () => modeErrors(lightBlock, ramp.variants.light, "claro"),
   "modo-oscuro": () =>
     darkBlock ? modeErrors(darkBlock, ramp.variants.dark, "oscuro") : ["falta @media (prefers-color-scheme: dark)"],

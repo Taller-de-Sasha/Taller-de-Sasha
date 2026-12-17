@@ -1,9 +1,8 @@
-# Purpose: build the site and deploy it to GitHub Pages.
-# Responsibilities: on every push to main, install deps, bundle the
-#   tambor-powered widget (npm run build → dist/main.js), upload the
-#   repo root (minus dev-only files) as the Pages artifact, deploy it.
-# Rationale: this is a static site — index.html + styles.css + the one
-#   built bundle; no server, no other build step.
+# Purpose: stage the site and deploy it to GitHub Pages.
+# Responsibilities: on every push to main,
+#   stage the static files (index.html, styles.css, fonts, img) as the
+#   Pages artifact, deploy it.
+# Rationale: this is a static site with no JS and no build step.
 name: deploy-pages
 
 on:
@@ -30,21 +29,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build
-
       - name: Stage site
         run: |
           mkdir -p _site
           cp index.html styles.css CNAME _site/
-          cp -r dist _site/dist
           cp -r fonts _site/fonts
           cp -r img _site/img
 

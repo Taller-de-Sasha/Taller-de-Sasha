@@ -12,14 +12,15 @@ un botón primario (anotarme) y un enlace secundario (ver grupos).
 
 ### Requirement: Estructura de secciones y ids estables
 La página SHALL tener, en este orden, las secciones `#metodo`, `#encuentro`,
-`#sobre-mi`, `#grupos` (que contiene la subsección `#precio`), `#preguntas` y
-`#contacto`, con la cita de cierre inmediatamente antes de `#contacto`. El
+`#sobre-mi`, `#grupos` (que contiene las subsecciones `#precio` y `#clinica`),
+`#preguntas`, `#contacto` y `#empresas`, con la cita de cierre inmediatamente
+antes de `#contacto`. El
 encabezado SHALL enlazar a estas anclas y cada ancla SHALL tener
 `scroll-margin-top` para no quedar tapada por el encabezado fijo.
 
 #### Scenario: Orden e ids
 - **WHEN** se listan los `id` de las secciones de `<main>` en orden
-- **THEN** son `metodo`, `encuentro`, `sobre-mi`, `grupos`, `preguntas`, `contacto`, y `precio` existe dentro de `grupos`
+- **THEN** son `metodo`, `encuentro`, `sobre-mi`, `grupos`, `preguntas`, `contacto`, `empresas`, y `precio` y `clinica` existen dentro de `grupos`
 
 #### Scenario: Anclas visibles
 - **WHEN** se inspecciona `styles.css`
@@ -38,15 +39,6 @@ propone consignas); la cerámica SHALL aparecer solo en `#grupos`.
 #### Scenario: Método como herramientas
 - **WHEN** se lee la sección `#metodo`
 - **THEN** hay exactamente tres tarjetas que nombran regla (lo que medís: datos y resultados), escuadra (procesos: qué es fijo y qué va a la IA) y lápiz (registro de decisiones)
-
-### Requirement: Widget coherente con el método
-Las respuestas del widget del diálogo SHALL describir el método con el mismo
-vocabulario que `#metodo` (regla, escuadra y lápiz) y SHALL NOT mencionar
-cerámica.
-
-#### Scenario: Vocabulario del widget
-- **WHEN** se lee `src/dialogo/data.ts`
-- **THEN** menciona regla, escuadra y lápiz, y no contiene "cerámica" ni "taza"
 
 ### Requirement: Anotarse por correo
 Cada grupo en `#grupos` SHALL tener un enlace `mailto:` a `taller@saxa.xyz` con
