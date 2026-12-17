@@ -1,0 +1,5 @@
+extends: spelling
+message: "'%s' no está en el diccionario (¿error de tipeo? si es una palabra propia, sumala a accept.txt)"
+level: warning
+dictionaries:
+  - es_ES

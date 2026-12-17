@@ -1,0 +1,44 @@
+# typos es un corrector en inglés: lo usamos para el código y las configs.
+# La prosa en español (índice, posts, docs, specs) la revisa Vale con el
+# diccionario es_ES (ver .vale.ini); acá daría falsos positivos como
+# `frase` → `phrase`.
+[files]
+extend-exclude = [
+    # prosa en español
+    "index.html",
+    "*.md",
+    "posts/",
+    "openspec/",
+    # generado o de terceros
+    "blog/",
+    "fonts/",
+    "img/",
+    "perfil/",
+    "*.svg",
+    "*.lock",
+    "*.jsonl",
+    # datos de herramientas
+    ".beads/",
+    ".wai/",
+    ".dont/",
+    ".ddl/",
+    ".agents/",
+    ".vampiro/",
+    ".vale/",
+    ".whisper/",
+    "AGENTS.md",
+    "CLAUDE.md",
+]
+
+# Palabras en español que en inglés parecen un error (identificadores,
+# comentarios y mensajes del código).
+[default.extend-words]
+caracteres = "caracteres"
+comandos = "comandos"
+credencial = "credencial"
+frase = "frase"
+hace = "hace"
+imposible = "imposible"
+persecucion = "persecucion"
+ser = "ser"
+tema = "tema"
