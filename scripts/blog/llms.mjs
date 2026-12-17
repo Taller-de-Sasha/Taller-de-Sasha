@@ -7,7 +7,7 @@
  *   not go stale with prices or dates); only the post list is generated.
  */
 
-const linkText = (s) => s.replace(/[[\]]/g, "\\$&");
+const linkText = (s) => s.replace(/[\\[\]]/g, "\\$&");
 
 const entry = (post, site) => {
   const notes = post.description ? `: ${post.description}` : "";
