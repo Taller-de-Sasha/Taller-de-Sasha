@@ -64,6 +64,7 @@ body {
   margin: 0;
   font-family: var(--serif);
   font-size: 1.0625rem;
+  font-variant-numeric: lining-nums;
   line-height: 1.65;
   color: var(--fg);
   background-color: var(--bg);
@@ -106,7 +107,7 @@ section[id] {
   position: sticky;
   top: 0;
   z-index: 10;
-  height: var(--header-h);
+  min-height: var(--header-h);
   background: var(--bg);
   border-bottom: 3px double var(--ink);
 }
@@ -115,7 +116,7 @@ section[id] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 100%;
+  min-height: var(--header-h);
   gap: 1rem;
 }
 
@@ -136,6 +137,8 @@ section[id] {
 }
 
 .site-header nav a {
+  display: inline-block;
+  padding-block: 0.35rem;
   color: var(--fg);
   text-decoration: none;
 }
@@ -234,6 +237,8 @@ section[id] {
 }
 
 .link-secundario {
+  display: inline-block;
+  padding-block: 0.5rem;
   font-family: var(--mono);
   font-size: 0.9rem;
   color: var(--ink);
@@ -352,7 +357,13 @@ section[id] {
   font-size: 0.98rem;
 }
 
-.cota {
+.section p,
+.lede {
+  max-width: 62ch;
+}
+
+.card .cota,
+.slot .cota {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -402,6 +413,10 @@ section[id] {
 
 .contact {
   text-align: center;
+}
+
+.contact p {
+  margin-inline: auto;
 }
 
 .contact h2 {
