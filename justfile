@@ -6,6 +6,7 @@ set positional-arguments
 export DICPATH := env_var_or_default("DICPATH", env_var("HOME") + "/.local/share/hunspell")
 
 port := "8765"
+fuzz_port := "8766"
 
 default:
     @just --list
@@ -40,9 +41,42 @@ lint:
     typos
     vale posts README.md
 
+# Instala las dependencias de desarrollo (Hegel, Vitest, Bombadil) si faltan
+deps:
+    [ -d node_modules ] || npm ci
+
+# Propiedades del blog con Hegel (tests/*.test.ts)
+props: deps
+    npx --no-install vitest run
+
+# Bombadil explora el sitio local (landing y blog, a 1024 y 360 px) y chequea
+# bombadil/specification.ts. Necesita Chrome: CHROME=/ruta/a/chrome, o el de
+# ~/.cache/ms-playwright. Uso: just fuzz [tiempo por corrida, ej. 30s]
+fuzz time="15s": deps blog
+    #!/usr/bin/env bash
+    set -euo pipefail
+    chrome="${CHROME:-$(ls -d "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux64/chrome 2>/dev/null | sort -V | tail -1)}"
+    [ -n "$chrome" ] || { echo "Error: no encuentro Chrome; definí CHROME=/ruta/a/chrome" >&2; exit 1; }
+    export CHROME="$chrome"
+    out="$(mktemp -d)"
+    python3 -m http.server {{fuzz_port}} >/dev/null 2>&1 &
+    server=$!
+    trap 'kill "$server"' EXIT
+    for _ in $(seq 25); do curl -sf -o /dev/null "http://localhost:{{fuzz_port}}/" && break; sleep 0.2; done
+    for width in 1024 360; do
+        for path in / /blog/; do
+            echo "→ ${path} a ${width}px"
+            npx --no-install bombadil browser test --headless --width "$width" --height 800 \
+                --time-limit "$1" --exit-on-violation \
+                --output-path "${out}/${width}${path//\//_}.trace" \
+                "http://localhost:{{fuzz_port}}${path}" bombadil/specification.ts
+        done
+    done
+    echo "Sin violaciones. Trazas en ${out}"
+
 # Contratos de los specs
 ah:
     ah check --run-tests --changes identidad-visual-taller
 
 # Todo lo que corre en CI local
-ci: blog check ah
+ci: blog check props ah

@@ -16,6 +16,7 @@ extend-exclude = [
     "perfil/",
     "*.svg",
     "*.lock",
+    "package-lock.json",
     "*.jsonl",
     # datos de herramientas
     ".beads/",
@@ -37,6 +38,7 @@ caracteres = "caracteres"
 comandos = "comandos"
 credencial = "credencial"
 frase = "frase"
+dependencias = "dependencias"
 hace = "hace"
 imposible = "imposible"
 persecucion = "persecucion"

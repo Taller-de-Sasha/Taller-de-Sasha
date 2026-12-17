@@ -45,6 +45,15 @@ just serve         # http://localhost:8765/index.html
 just ci            # escenarios visuales + contratos de ah
 ```
 
+`just props` corre las propiedades del blog con
+[Hegel](https://hegel.dev/) (`tests/`) y `just fuzz` explora el sitio con
+[Bombadil](https://bombadil.bot/) a 1024 y 360 px, contra las propiedades de
+`bombadil/specification.ts` (un solo `<h1>`, título, imágenes con `alt`, sin
+desborde horizontal, y las de serie: sin errores en consola ni 4xx/5xx).
+`just fuzz` necesita Chrome (`CHROME=/ruta/a/chrome`, o el de
+`~/.cache/ms-playwright`). Las dependencias (`package.json`) son solo de
+desarrollo: `just deps` las instala y el sitio y el deploy no usan npm.
+
 `just lint` corre `typos` (código y configs; la prosa en español queda
 afuera, ver `_typos.toml`) y `vale` sobre `posts/` y este README. Vale usa
 el diccionario hunspell `es_ES` (`DICPATH`, por defecto

@@ -1,0 +1,100 @@
+/**
+ * Purpose: property-based tests (Hegel) for the blog build in scripts/blog/.
+ * Responsibilities: assert invariants that must hold for ANY input, where
+ *   scripts/visual/checks-blog.mjs pins hand-picked examples: the renderer
+ *   never emits live markup, the date check matches the calendar, feed and
+ *   llms.txt escape any title so it reads back unchanged.
+ * Rationale: markup, escaping and dates are where blog bugs hide; Hegel
+ *   generates the odd inputs (stray backticks, brackets, quotes, 31 de
+ *   febrero) and shrinks a failure to a minimal case.
+ */
+
+import { expect, test } from "vitest";
+import * as hegel from "@hegeldev/hegel";
+import * as gs from "@hegeldev/hegel/generators";
+import { rssFeed } from "../scripts/blog/feed.mjs";
+import { llmsTxt } from "../scripts/blog/llms.mjs";
+import { render } from "../scripts/blog/markdown.mjs";
+import { parsePost } from "../scripts/blog/post.mjs";
+
+const SITE = { url: "https://example.test", version: "" };
+const FRAGMENTS = [
+  "`", "*", "**", "[", "](", ")", "![", "<", ">", "&", '"', "#", "## ", "- ", "1. ",
+  "> ", "```", "\n", "\n\n", "---", "javascript:", "onerror=", "<script>",
+];
+
+const markdownish = gs.arrays(gs.oneOf(gs.sampledFrom(FRAGMENTS), gs.text({ maxSize: 8 }))).map((parts: string[]) => parts.join(""));
+const oneLine = gs.text({ maxSize: 40 }).map((s: string) => s.replace(/[\r\n\u2028\u2029]+/g, " "));
+
+// Every tag the renderer may emit, in its exact shape. Whatever is left after
+// removing them must contain no markup at all.
+const ALLOWED_TAG = new RegExp(
+  [
+    "</?(?:p|h[2-4]|ul|ol|li|pre|code|blockquote|strong|em)>",
+    "<hr>",
+    '<a href="[^"<>]*">',
+    "</a>",
+    '<img src="[^"<>]*" alt="[^"<>]*" loading="lazy">',
+  ].join("|"),
+  "g",
+);
+
+// The only errors render() may raise: the documented ones.
+const DOCUMENTED = /sin cerrar|front matter/;
+
+const rendered = (md: string): string | null => {
+  try {
+    return render(md);
+  } catch (e) {
+    expect((e as Error).message).toMatch(DOCUMENTED);
+    return null;
+  }
+};
+
+test("render only emits its own tags, whatever the input", () =>
+  hegel.test((tc) => {
+    const html = rendered(tc.draw(markdownish, "md"));
+    tc.assume(html !== null);
+    expect(html!.replace(ALLOWED_TAG, "")).not.toContain("<");
+  }));
+
+const daysInMonth = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+const pad = (n: number) => String(n).padStart(2, "0");
+
+test("a date is accepted exactly when it exists in the calendar", () =>
+  hegel.test((tc) => {
+    const y = tc.draw(gs.integers({ minValue: 1970, maxValue: 2100 }), "y");
+    const m = tc.draw(gs.integers({ minValue: 1, maxValue: 12 }), "m");
+    const d = tc.draw(gs.integers({ minValue: 1, maxValue: 31 }), "d");
+    const parse = () => parsePost("t.md", `---\ntitle: T\ndate: ${y}-${pad(m)}-${pad(d)}\n---\nx\n`);
+    if (d <= daysInMonth(y, m)) expect(parse).not.toThrow();
+    else expect(parse).toThrow(/fecha real/);
+  }));
+
+const XML_ENTITY = /&(?:amp|lt|gt|quot|apos);/g;
+const unescapeXml = (s: string) =>
+  s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+
+test("feed titles and descriptions read back unchanged and carry no raw markup", () =>
+  hegel.test((tc) => {
+    const title = tc.draw(oneLine, "title");
+    const description = tc.draw(oneLine, "description");
+    const xml = rssFeed([{ slug: "t", title, date: "2026-03-01", description }], SITE);
+    for (const [tag, want] of [["title", title], ["description", description]] as const) {
+      const got = [...xml.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].at(-1)![1];
+      expect(got.replace(XML_ENTITY, "")).not.toMatch(/[<&]/);
+      expect(unescapeXml(got)).toBe(want);
+    }
+  }));
+
+// CommonMark: a backslash before ASCII punctuation escapes it.
+const unescapeMarkdown = (s: string) => s.replace(/\\([!-/:-@[-`{-~])/g, "$1");
+const LINK_TEXT = /^- \[((?:\\[\s\S]|[^\]\\])*)\]\(/;
+
+test("llms.txt link text reads back as the title", () =>
+  hegel.test((tc) => {
+    const title = tc.draw(oneLine, "title");
+    const txt = llmsTxt([{ slug: "t", title, date: "2026-03-01", description: "" }], SITE);
+    const line = txt.split("\n").find((l: string) => l.startsWith("- ["))!;
+    expect(unescapeMarkdown(LINK_TEXT.exec(line)![1])).toBe(title);
+  }));

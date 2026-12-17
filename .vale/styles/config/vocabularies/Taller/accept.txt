@@ -24,3 +24,9 @@ Plex
 [Cc]onfigs?
 [Hh]unspell
 Node
+Hegel
+Bombadil
+Chrome
+px
+[Dd]eploy
+npm
