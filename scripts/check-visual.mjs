@@ -12,8 +12,9 @@
 import { assetChecks } from "./visual/checks-assets.mjs";
 import { colorChecks } from "./visual/checks-color.mjs";
 import { contentChecks } from "./visual/checks-content.mjs";
+import { copyChecks } from "./visual/checks-copy.mjs";
 
-const CHECKS = { ...colorChecks, ...assetChecks, ...contentChecks };
+const CHECKS = { ...colorChecks, ...assetChecks, ...contentChecks, ...copyChecks };
 
 const selected = () => {
   const i = process.argv.indexOf("--only");
