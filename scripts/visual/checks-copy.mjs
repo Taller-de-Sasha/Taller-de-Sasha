@@ -68,5 +68,5 @@ export const copyChecks = {
     ...forbid(meta("description").length > MAX_DESCRIPTION, `la description supera ${MAX_DESCRIPTION} caracteres`),
     ...need(/<link rel="icon"/.test(head()), "falta <link rel=icon> (evita el 404 de favicon.ico)"),
   ],
-  vencimiento: () => forbid(expired(), `la seña venció el ${senaDate()}: refrescar fechas y precio (ticket 4jl)`),
+  vencimiento: () => forbid(expired(), `la seña venció el ${senaDate()}: refrescar fechas y precio en #precio y #contacto (ticket 4jl)`),
 };
