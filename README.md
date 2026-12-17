@@ -8,11 +8,35 @@ GitHub Pages — ver `CNAME`; el alias `taller-de-sasha.github.io` sigue funcion
 
 ## Qué es esto, técnicamente
 
-Un sitio estático en HTML y CSS, sin JavaScript ni build:
+Un sitio estático en HTML y CSS, sin JavaScript. Solo el blog tiene un
+paso de build (Node, sin dependencias):
 
 - `index.html` + `styles.css` — todo el contenido (bio, FAQ, método,
   grupos, precio). Texto corrido, sin dependencias.
 - `fonts/`, `img/` — IBM Plex Mono embebida e ilustraciones SVG.
+- `posts/*.md` — el blog. Cada archivo es una página en
+  `/blog/<slug>/` (el slug es el nombre del archivo, o `slug:` en el
+  front matter). `just blog` las genera en `blog/` (ignorado por git;
+  lo arma el workflow al desplegar), junto con `blog/feed.xml` (RSS),
+  `blog/llms.txt` y una copia `index.md` de cada post (el `/llms.txt` de
+  la raíz es a mano). `just new <slug>` crea un post con su front matter.
+  Sin dependencias: ver `scripts/build-blog.mjs`.
+
+Un post empieza con front matter:
+
+```
+---
+title: Título
+date: 2026-12-17
+description: Frase para el índice y para compartir (opcional)
+---
+```
+
+Cada línea del front matter es `clave: valor` en una sola línea (no se
+admiten valores multilínea como `>` o `|`). El cuerpo empieza en `##`: el
+título (`#`) sale de `title`. El build falla, nombrando el archivo, si el
+front matter es inválido, si el cuerpo usa `#` o si queda un bloque de
+código sin cerrar.
 
 ## Desarrollo local
 
@@ -20,6 +44,12 @@ Un sitio estático en HTML y CSS, sin JavaScript ni build:
 just serve         # http://localhost:8765/index.html
 just ci            # escenarios visuales + contratos de ah
 ```
+
+`just lint` corre `typos` (código y configs; la prosa en español queda
+afuera, ver `_typos.toml`) y `vale` sobre `posts/` y este README. Vale usa
+el diccionario hunspell `es_ES` (`DICPATH`, por defecto
+`~/.local/share/hunspell`); las palabras propias van en
+`.vale/styles/config/vocabularies/Taller/accept.txt`.
 
 ## Despliegue
 

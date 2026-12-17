@@ -1,9 +1,11 @@
 # Purpose: stage the site and deploy it to GitHub Pages.
 # Responsibilities: on every push to main,
-#   stage the static files (index.html, styles.css, fonts, img) as the
-#   Pages artifact (asset URLs versioned with the commit), deploy it.
-# Rationale: this is a static site with no JS and no build step. Build and
-#   deploy are separate jobs (GitHub's Pages template): the artifact is
+#   build the blog (posts/*.md → blog/), stage the static files
+#   (index.html, styles.css, fonts, img, blog) as the Pages artifact
+#   (asset URLs versioned with the commit), deploy it.
+# Rationale: this is a static site with no JS; only the blog has a build
+#   step (Node, no dependencies). Build and deploy are separate jobs
+#   (GitHub's Pages template): the artifact is
 #   finalized when the build job ends, so deploy never looks for it before
 #   it is listed ("Found 0 artifact(s)" when both ran in one job).
 name: deploy-pages
@@ -29,12 +31,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Build blog
+        run: ASSET_VERSION="${GITHUB_SHA::8}" node scripts/build-blog.mjs
+
       - name: Stage site
         run: |
           mkdir -p _site
-          cp index.html styles.css CNAME favicon.ico _site/
+          cp index.html styles.css CNAME favicon.ico llms.txt _site/
           cp -r fonts _site/fonts
           cp -r img _site/img
+          cp -r blog _site/blog
           # El dominio pasa por Cloudflare, que cachea CSS y SVG 4 h aunque
           # Pages diga 10 min: versionar las URLs con el commit para que un
           # HTML nuevo nunca se combine con un CSS viejo.

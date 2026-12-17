@@ -1,0 +1,16 @@
+# Taller de Sasha
+
+> Taller de oficio con IA: grupos chicos y virtuales, una vez por semana, para armar herramientas y chequear lo que la IA devuelve. No hace falta programar. Lo coordina Sasha.
+
+## Sitio
+
+- [Taller de oficio con IA](https://taller.saxa.xyz/): método, encuentro semanal, grupos y horarios, precio, preguntas frecuentes y cómo anotarse
+
+## Blog
+
+- [Posts del blog](https://taller.saxa.xyz/blog/llms.txt): lista de posts, cada uno con copia en Markdown
+- [Feed RSS](https://taller.saxa.xyz/blog/feed.xml)
+
+## Contacto
+
+- taller@saxa.xyz

@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# generado por scripts/build-blog.mjs desde posts/*.md
+/blog/
 *.log
 .DS_Store
 .env
