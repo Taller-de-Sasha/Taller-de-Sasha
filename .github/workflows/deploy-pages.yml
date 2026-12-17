@@ -1,7 +1,7 @@
 # Purpose: stage the site and deploy it to GitHub Pages.
 # Responsibilities: on every push to main,
 #   stage the static files (index.html, styles.css, fonts, img) as the
-#   Pages artifact, deploy it.
+#   Pages artifact (asset URLs versioned with the commit), deploy it.
 # Rationale: this is a static site with no JS and no build step.
 name: deploy-pages
 
@@ -35,6 +35,12 @@ jobs:
           cp index.html styles.css CNAME favicon.ico _site/
           cp -r fonts _site/fonts
           cp -r img _site/img
+          # El dominio pasa por Cloudflare, que cachea CSS y SVG 4 h aunque
+          # Pages diga 10 min: versionar las URLs con el commit para que un
+          # HTML nuevo nunca se combine con un CSS viejo.
+          v="${GITHUB_SHA::8}"
+          sed -i "s|href=\"./styles.css\"|href=\"./styles.css?v=$v\"|; s|\./img/favicon.svg|./img/favicon.svg?v=$v|" _site/index.html
+          sed -i "s|\.svg\")|.svg?v=$v\")|g" _site/styles.css
 
       - uses: actions/configure-pages@v5
 
