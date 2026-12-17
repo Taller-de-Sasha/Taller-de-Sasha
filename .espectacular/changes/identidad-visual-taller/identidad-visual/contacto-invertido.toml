@@ -1,4 +1,4 @@
-id = "fondo-continuo"
+id = "contacto-invertido"
 description = ""
 archetype = "PF"
 status = "active"
@@ -6,6 +6,6 @@ superseded_by = ""
 authored_with = "0.13.0"
 
 [[tests.shell]]
-command = "node scripts/check-visual.mjs --only fondo"
+command = "node scripts/check-visual.mjs --only contacto-invertido"
 timeout_seconds = 120
 tool_version = "0.13.0"

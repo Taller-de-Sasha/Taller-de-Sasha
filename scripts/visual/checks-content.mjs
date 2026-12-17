@@ -89,8 +89,6 @@ export const contentChecks = {
     ...forbid(openItems() !== 1, `hay ${openItems()} preguntas abiertas (debe ser 1)`),
     ...need(/^<details[^>]*\sopen[\s\S]*?saber programar/.test(faqItems()[0] ?? ""), "la primera pregunta abierta no es '¿Tengo que saber programar?'"),
   ],
-  sellos: () =>
-    forbid(count(html, /<span class="sello"[^>]*>\d{2} \/ 08<\/span>/g) !== 8, "los sellos de sección no son 'NN / 08'"),
   anclas: () => [
     ...need(/scroll-margin-top:/.test(css), "sin scroll-margin-top"),
     ...need(/prefers-reduced-motion:\s*no-preference[\s\S]*?scroll-behavior:\s*smooth/.test(css),

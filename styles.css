@@ -304,75 +304,54 @@ section[id] {
   font-size: 1.5rem;
 }
 
-.sello {
+.progreso {
+  --c: 0.6rem;
+  --edge: var(--ink);
+  --fill: var(--ink);
   flex: none;
-  white-space: nowrap;
-  padding: 0.1rem 0.45rem;
-  border: 1px solid var(--muted);
-  font-size: 0.8rem;
-  font-weight: 400;
-  color: var(--muted);
+  align-self: center;
+  box-sizing: content-box;
+  width: calc(4 * var(--c));
+  height: calc(2 * var(--c));
+  border: 1.5px solid var(--edge);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--c) - 1px), var(--muted) calc(var(--c) - 1px) var(--c)) 0 0 / calc(3 * var(--c)) 100% no-repeat,
+    linear-gradient(var(--muted), var(--muted)) 0 calc(var(--c) - 1px) / 100% 1px no-repeat,
+    linear-gradient(var(--fill), var(--fill)) 0 0 / calc(min(var(--n, 0), 4) * var(--c)) var(--c) no-repeat,
+    linear-gradient(var(--fill), var(--fill)) 0 var(--c) / calc(max(var(--n, 0) - 4, 0) * var(--c)) var(--c) no-repeat;
 }
 
-/* Fondo: la veta de la madera se afloja sección a sección hasta dejar la
-   cuadrícula sola. --v1 de una sección = --v0 de la siguiente. */
-main > section {
-  --v0: 0;
-  --v1: 0;
-  position: relative;
-  isolation: isolate;
-}
-
-main > section::before {
-  content: "";
-  position: absolute;
-  inset: 0 calc(50% - 50vw);
-  z-index: -1;
-  pointer-events: none;
-  background: var(--sel);
-  -webkit-mask-image: url("./img/veta-fondo.svg"), linear-gradient(rgb(0 0 0 / var(--v0)), rgb(0 0 0 / var(--v1)));
-  -webkit-mask-size: 480px 128px, 100% 100%;
-  -webkit-mask-repeat: repeat, no-repeat;
-  -webkit-mask-composite: source-in;
-  mask-image: url("./img/veta-fondo.svg"), linear-gradient(rgb(0 0 0 / var(--v0)), rgb(0 0 0 / var(--v1)));
-  mask-size: 480px 128px, 100% 100%;
-  mask-repeat: repeat, no-repeat;
-  mask-composite: intersect;
-}
-
-main > .hero {
-  --v0: 1;
-  --v1: 0.85;
-}
-
+/* Progreso: --n es cuántos de los 8 cuadrados (2 filas x 4) de .progreso se pintan, por filas. */
 main > #metodo {
-  --v0: 0.85;
-  --v1: 0.7;
+  --n: 1;
 }
 
 main > #encuentro {
-  --v0: 0.7;
-  --v1: 0.55;
+  --n: 2;
 }
 
 main > #sobre-mi {
-  --v0: 0.55;
-  --v1: 0.4;
+  --n: 3;
 }
 
 main > #grupos {
-  --v0: 0.4;
-  --v1: 0.25;
+  --n: 4;
 }
 
 main > #programan {
-  --v0: 0.25;
-  --v1: 0.15;
+  --n: 5;
 }
 
 main > #preguntas {
-  --v0: 0.15;
-  --v1: 0;
+  --n: 6;
+}
+
+main > #contacto {
+  --n: 7;
+}
+
+main > #empresas {
+  --n: 8;
 }
 
 .contraste {
@@ -542,10 +521,17 @@ main > #preguntas {
   margin-inline: auto;
 }
 
+main > .contact {
+  position: relative;
+  isolation: isolate;
+}
+
 main > .contact::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
   background: var(--ink);
-  -webkit-mask: none;
-  mask: none;
 }
 
 .contact {
@@ -558,9 +544,9 @@ main > .contact::before {
   border-bottom-color: var(--bg);
 }
 
-.contact .sello {
-  color: var(--bg);
-  border-color: var(--bg);
+.contact .progreso {
+  --edge: var(--bg);
+  --fill: var(--bg);
 }
 
 .contact .actions {

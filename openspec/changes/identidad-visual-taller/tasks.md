@@ -23,6 +23,8 @@
 
 - [x] 4.8 (2026-12-17) Feedback de visitantes: hero sin la melamina (ejemplos concretos, sello "no hace falta programar", "Mié 19 hs (para quienes programan)"); FAQ desplegable con la pregunta de programar abierta y las de venta primero; sellos `NN / 08`; fondo que va de la veta a la cuadrícula; `#contacto` invertido. Specs y checks (`hero`, `faq-desplegable`, `sellos`, `fondo`) actualizados.
 
+- [x] 4.9 (2026-12-17) Se quita la veta de fondo (confundía; queda la cuadrícula sola) y los sellos `NN / 08` pasan a un rectángulo de 2×4 cuadrados que se pintan según la sección. Checks `fondo` y `sellos` reemplazados por `progreso` y `contacto-invertido`.
+
 ## 5. Verificación (REFACTOR)
 - [x] 5.1 `node scripts/check-visual.mjs` en verde; `npm run build`.
 - [x] 5.2 Captura clara y oscura a 360 px y a escritorio; probar «Siguiente» del widget (manual) y anotarlo.
