@@ -32,12 +32,26 @@ const fails = (fn, rx, what) => {
   return need(error && rx.test(error.message), `${what}: debía fallar con ${rx} y dio '${error ? error.message : "sin error"}'`);
 };
 
-const escapeErrors = () => [
+const textEscapeErrors = () => [
   ...forbid(/<script/i.test(render("<script>alert(1)</script>")), "un <script> en prosa sale como HTML vivo"),
   ...forbid(/<div/.test(render("<div>crudo</div>")), "el HTML crudo sale sin escapar"),
   ...forbid(/<script/i.test(render(`${FENCE}\n<script>x</script>\n${FENCE}`)), "un <script> dentro de un bloque de código sale vivo"),
   ...need(/<code>x&lt;y<\/code>/.test(render("`x<y`")), "el código en línea no se escapa"),
 ];
+
+const attributeErrors = () => [
+  ...need(render('[x](a"b)').includes('href="a&quot;b"'), "la URL de un enlace no escapa las comillas"),
+  ...need(render('![x](a"b)').includes('src="a&quot;b"'), "la URL de una imagen no escapa las comillas"),
+  ...need(render('![a"b](u)').includes('alt="a&quot;b"'), "el alt de una imagen no escapa las comillas"),
+  ...forbid(/<[^>]*\sonerror=/.test(render('![x](a" onerror="y)')), "una imagen deja inyectar atributos (con espacio)"),
+  ...forbid(/<[^>]*\sonerror=/.test(render('![x](a"%20onerror="y)')), "una imagen deja inyectar atributos"),
+  ...need(render("[a](x*y*z)").includes('href="x*y*z"'), "el énfasis reescribe una URL con asteriscos"),
+  ...forbid(/<em>/.test(render("[a](x*y*z)")), "una URL con asteriscos produce <em>"),
+  ...need(render("[*a*](u)").includes('<a href="u"><em>a</em></a>'), "el énfasis dentro del texto de un enlace no funciona"),
+  ...need(render("`[a](b)`").includes("<code>[a](b)</code>"), "un enlace dentro de código en línea se interpreta"),
+];
+
+const escapeErrors = () => [...textEscapeErrors(), ...attributeErrors()];
 
 const frontMatterErrors = () => [
   ...fails(() => parsePost("t.md", "sin front matter\n"), /t\.md: .*front matter/, "sin front matter"),

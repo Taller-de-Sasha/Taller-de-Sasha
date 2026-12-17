@@ -23,7 +23,33 @@ const FRAGMENTS = [
   "> ", "```", "\n", "\n\n", "---", "javascript:", "onerror=", "<script>",
 ];
 
-const markdownish = gs.arrays(gs.oneOf(gs.sampledFrom(FRAGMENTS), gs.text({ maxSize: 8 }))).map((parts: string[]) => parts.join(""));
+const join = (parts: string[]) => parts.join("");
+
+// Random fragments: stray syntax, rarely forms anything valid.
+const noisy = gs.arrays(gs.oneOf(gs.sampledFrom(FRAGMENTS), gs.text({ maxSize: 8 }))).map(join);
+
+// Well-formed pieces whose text and URLs carry hostile characters, so link and
+// image attributes, fences, headings, lists and quotes are all exercised.
+const HOSTILE = ['"', "<", ">", "&", "'", "\\", "*", "[", "]", "(", ")"];
+const URL_CHARS = ['"', "<", ">", "&", "'", "*", "`", "(", "\\", "x", "/", ":", "."];
+const piece = gs.arrays(gs.oneOf(gs.text({ maxSize: 6 }), gs.sampledFrom(HOSTILE)), { maxSize: 4 }).map(join);
+const url = gs.arrays(gs.sampledFrom(URL_CHARS), { minSize: 1, maxSize: 8 }).map(join);
+const link = gs.composite((tc) => `[${tc.draw(piece)}](${tc.draw(url)})`);
+const image = gs.composite((tc) => `![${tc.draw(piece)}](${tc.draw(url)})`);
+const codeSpan = piece.map((s: string) => `\`${s.replace(/`/g, "")}\``);
+const line = gs.arrays(gs.oneOf(piece, link, image, codeSpan), { minSize: 1, maxSize: 4 }).map((p: string[]) => p.join(" "));
+const fenced = gs.arrays(piece, { maxSize: 3 }).map((c: string[]) => "```\n" + c.join("\n") + "\n```");
+const block = gs.oneOf(
+  line,
+  line.map((l: string) => `## ${l}`),
+  line.map((l: string) => `- ${l}`),
+  line.map((l: string) => `1. ${l}`),
+  line.map((l: string) => `> ${l}`),
+  fenced,
+);
+const structured = gs.arrays(block, { maxSize: 5 }).map((b: string[]) => b.join("\n\n"));
+
+const markdownish = gs.oneOf(noisy, structured);
 const oneLine = gs.text({ maxSize: 40 }).map((s: string) => s.replace(/[\r\n\u2028\u2029]+/g, " "));
 
 // Every tag the renderer may emit, in its exact shape. Whatever is left after

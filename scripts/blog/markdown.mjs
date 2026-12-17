@@ -13,21 +13,25 @@
 export const escapeHtml = (s) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const SPANS = [
-  [/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy">'],
-  [/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>'],
+const EMPHASIS = [
   [/\*\*([^*]+)\*\*/g, "<strong>$1</strong>"],
   [/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>"],
 ];
 
+// Finished HTML (code spans, link and image tags) is parked as \u0000N\u0000
+// before emphasis runs, so `*` inside a URL stays a `*` instead of becoming
+// <em> inside an attribute. URLs and alt text cannot contain parked code, so
+// markup never lands inside an attribute value. NULs in the input are dropped
+// so text cannot forge a placeholder.
 export const inline = (text) => {
-  const codes = [];
-  const stash = (_, c) => `\u0000${codes.push(c) - 1}\u0000`;
-  const spanned = SPANS.reduce(
-    (s, [re, to]) => s.replace(re, to),
-    escapeHtml(text).replace(/`([^`]+)`/g, stash),
-  );
-  return spanned.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+  const parked = [];
+  const park = (html) => `\u0000${parked.push(html) - 1}\u0000`;
+  const spans = escapeHtml(text.replace(/\u0000/g, ""))
+    .replace(/`([^`]+)`/g, (_, code) => park(`<code>${code}</code>`))
+    .replace(/!\[([^\]\u0000]*)\]\(([^)\s\u0000]+)\)/g, (_, alt, src) => park(`<img src="${src}" alt="${alt}" loading="lazy">`))
+    .replace(/\[([^\]]+)\]\(([^)\s\u0000]+)\)/g, (_, label, href) => `${park(`<a href="${href}">`)}${label}${park("</a>")}`);
+  const emphasized = EMPHASIS.reduce((s, [re, to]) => s.replace(re, to), spans);
+  return emphasized.replace(/\u0000(\d+)\u0000/g, (_, i) => parked[i]);
 };
 
 const BLOCK_START = /^(#{1,4} |```|>|[-*] |\d+\. |---+$)/;
