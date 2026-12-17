@@ -57,6 +57,23 @@ decorativas SHALL llevar `aria-hidden="true"` y SHALL heredar el color con
 - **WHEN** se inspeccionan los SVG decorativos
 - **THEN** cada uno tiene `aria-hidden="true"` y no define colores fijos fuera de `currentColor` o `var(--…)`
 
+### Requirement: Ritmo visual por secciones
+Cada encabezado de sección SHALL llevar el sello de progreso `NN / 08`. El
+fondo SHALL pasar de la veta de madera (arriba) a la cuadrícula sola (abajo):
+la intensidad de la veta al final de una sección SHALL coincidir con la del
+principio de la siguiente y nunca aumentar, usando solo la rampa de grises y
+CSS/SVG. `#contacto` SHALL cerrar invertido (fondo `--ink`, texto `--bg`). El
+FAQ SHALL ser desplegable (`<details>`, sin JavaScript) con la primera pregunta
+abierta.
+
+#### Scenario: Fondo continuo
+- **WHEN** se inspeccionan las intensidades de veta (`--v0`, `--v1`) de las secciones
+- **THEN** cada sección empieza donde termina la anterior, ninguna aumenta, y `#contacto` tiene fondo `--ink`
+
+#### Scenario: FAQ desplegable
+- **WHEN** se lee `#preguntas`
+- **THEN** hay al menos 8 `<details>`, exactamente uno abierto (¿Tengo que saber programar?) y ninguna lista `<dl>`
+
 ### Requirement: Contenido existente preservado
 Los grupos, horarios, precio y FAQ SHALL seguir presentes tras el cambio
 visual, y la página SHALL NOT cargar JavaScript.

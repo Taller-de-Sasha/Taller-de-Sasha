@@ -21,6 +21,8 @@
 - [x] 4.7 (2026-12-17) Miércoles 19 hs pasa a `#programan`; hero con nota "no es consultoría ni urgencia"; FAQ "¿Para quién no es?" y "¿Cómo sé si es para mí?"; charla de 15 min en `#contacto`; `#sobre-mi` enlaza LinkedIn y la charla de PyDay. Spec, checks (`estructura`, `correo`, `enlaces`, `filtro`, `charla`) y contratos de `ah` actualizados.
 - [x] 4.6 Hero reescrito (2026-12-17): título "Taller de oficio con IA", lema "Cambió el material. El oficio sigue." (reemplaza "Regla y Escuadra, no Serrucho y Martillo", que no se entendía sin carpintería), pregunta con el problema y madera → melamina; spec y `checks-content.mjs` actualizados.
 
+- [x] 4.8 (2026-12-17) Feedback de visitantes: hero sin la melamina (ejemplos concretos, sello "no hace falta programar", "Mié 19 hs (para quienes programan)"); FAQ desplegable con la pregunta de programar abierta y las de venta primero; sellos `NN / 08`; fondo que va de la veta a la cuadrícula; `#contacto` invertido. Specs y checks (`hero`, `faq-desplegable`, `sellos`, `fondo`) actualizados.
+
 ## 5. Verificación (REFACTOR)
 - [x] 5.1 `node scripts/check-visual.mjs` en verde; `npm run build`.
 - [x] 5.2 Captura clara y oscura a 360 px y a escritorio; probar «Siguiente» del widget (manual) y anotarlo.

@@ -11,7 +11,7 @@
 import { html, section } from "./ctx.mjs";
 import { count, first, forbid, group, need, norm } from "./util.mjs";
 
-const HERO_FACTS = ["Lun 19 hs", "Mié 10 hs", "Mié 19 hs", "11 de enero", "$50.000"];
+const HERO_FACTS = ["Lun 19 hs", "Mié 10 hs", "Mié 19 hs (para quienes programan)", "11 de enero", "$50.000"];
 const OG = ["og:title", "og:description", "og:type"];
 const MAX_DESCRIPTION = 155;
 
@@ -35,8 +35,8 @@ export const copyChecks = {
     ...forbid(/HTML y CSS/.test(footer()), "el pie dice 'HTML y CSS'"),
   ],
   precio: () => [
-    ...need(senaDate() !== "", "la fecha de la seña no está en <time datetime>"),
-    ...need(/<ul class="condiciones"/.test(section("grupos")), "las condiciones de la seña no son una lista"),
+    ...need(senaDate() !== "", "la fecha límite para anotarse no está en <time datetime>"),
+    ...need(/<ul class="condiciones"/.test(section("grupos")), "las condiciones de pago no son una lista"),
   ],
   faq: () => [
     ...need(/href="#precio"/.test(section("preguntas")), "el FAQ no remite a #precio"),
@@ -68,5 +68,5 @@ export const copyChecks = {
     ...forbid(meta("description").length > MAX_DESCRIPTION, `la description supera ${MAX_DESCRIPTION} caracteres`),
     ...need(/<link rel="icon"/.test(head()), "falta <link rel=icon> (evita el 404 de favicon.ico)"),
   ],
-  vencimiento: () => forbid(expired(), `la seña venció el ${senaDate()}: refrescar fechas y precio en #precio y #contacto (ticket 4jl)`),
+  vencimiento: () => forbid(expired(), `la fecha límite para anotarse venció el ${senaDate()}: refrescar fechas y precio en #precio y #contacto (ticket 4jl)`),
 };
