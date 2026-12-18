@@ -1,75 +1,60 @@
 ---
 title: Por qué armé este taller
 date: 2026-12-18
-description: No me gusta programar. Me gusta resolver problemas. Con IA cambió el material, pero el oficio sigue.
+description: Un espacio para compartir lo que sé, probar formas de pensar y ayudar a que la computadora sea una herramienta y no un obstáculo.
 draft: true
 ---
 
-No me gusta programar. Estudié física y lo que me gusta es resolver
-problemas. Programar casi siempre fue el obstáculo: instalar, configurar,
-que algo ande en mi computadora y en la tuya no.
+Armé este taller para tener un espacio donde compartir lo que sé y ayudar a
+otras personas. Sé hacer que las cosas funcionen de forma ordenada, y quiero
+pasar eso en forma de métodos que se puedan probar.
 
-Por eso la IA me cayó bien. Me saca de encima esa parte. Pero también me
-obligó a ordenar lo que aprendí en diez años de software, y de ahí salió este
-taller.
+## La computadora como herramienta
 
-## Cambió el material
+Tuve una computadora desde chico. Lo que siempre me interesó no fue programar.
+Fue usar la computadora para hacer lo que quiero, sin que la complejidad se
+meta en el medio.
 
-Mi viejo era carpintero, así que pienso en madera. Escribir código a mano era
-trabajar con madera. Cada tabla salía distinta, se torcía, tenía su veta, y
-había que cuidarla.
+Y veo que muchas veces el problema no es la computadora. Es la forma de
+pensarla. Algunos tenemos ideas torcidas sobre cómo funciona, y eso genera
+fricción. También cuesta saber cómo pedir las cosas, cómo expresarlas y cómo
+ordenar las ideas antes de empezar.
 
-Con IA el material llega como melamina: placas cortadas a pedido, todas
-iguales. Armar es rápido y barato. El código se parece más al plástico que a
-la madera: se descarta y se rehace sin drama. Lo que vale es lo que resuelve.
+Además, quienes hacemos herramientas a veces las hacemos poco obvias.
+Como usuario, la experiencia no es clara. Cuando entendés un poco cómo
+funciona por debajo, se vuelve más simple. Un buen modelo mental ahorra mucho
+tiempo.
 
-Pero la placa sale con la medida que pediste, no con la que querías. Antes
-pasaba la mayor parte del tiempo cortando. Ahora pasa pensando qué quiero
-construir y midiendo si salió bien.
+## Hacer cosas útiles
 
-## No cambió el oficio
+Me gusta crear. Pero crear no es solo una animación o un programa. También
+es una herramienta que te sirve en el día a día.
 
-Trabajé en sistemas financieros y en software científico. Ahí cada error
-costaba mucha plata, y aprendí a chequear antes de confiar.
+Alguna vez me dijeron que soy de los que encuentran la manera. Mi manera es
+buscar la solución más simple. No por vago: por dedicarle tiempo a pensar qué
+estoy construyendo de verdad y cuál es la forma correcta de hacerlo.
 
-Las herramientas de IA generan texto de forma probabilística. Es una caminata
-de borracho por el espacio de todo lo que se puede escribir. Le podés dar
-rumbo si le ponés paredes y rieles. Esas paredes son las prácticas de siempre,
-y las junté en tres:
+## Dos formas de mirar
 
-- **Medir.** Antes de pedir, definí cómo vas a saber que está bien. Un caso
-  cuya respuesta ya conocés vale más que mirar el resultado y decir "parece
-  bien".
-- **Escuadrar.** Separá lo que tiene que dar siempre lo mismo de lo que
-  automatizás con IA. El correo que mandás igual todos los meses es una
-  plantilla. Leer los correos que te llegan, cada uno a su manera, sí es
-  trabajo para la IA.
-- **Anotar.** Escribí qué decidiste, qué probaste y qué descartaste. La
-  herramienta no se acuerda de lo que hicieron ayer. Si no lo anotaste,
-  alguien lo va a rehacer, o lo va a romper sin saber por qué estaba así.
+Estudié física. Eso me dio la mirada científica: cómo analizar un problema.
+Después aprendí la mirada de la ingeniería: cómo pasa algo en el mundo real y
+qué recursos hay. Hay una frase que lo resume: cualquiera puede construir un
+puente, pero solo un ingeniero lo hace con los recursos justos.
 
-## Lo que vi en los laboratorios
+Quiero llevar esa mirada a escala chica. Una herramienta no tiene que ser
+perfecta. Tiene que ser práctica y útil. Y mientras aprendés, la podés
+extender para que sirva en más casos. Con el tiempo también aprendés a
+distinguir cuándo conviene entender una herramienta que ya existe, cuándo
+extenderla y cuándo armar una nueva.
 
-Los científicos hacen un experimento con muchísimo cuidado. Después escriben
-el código que lo analiza sin ninguna de esas prácticas. Cambian una cosa
-chica, se rompe todo, y pasan dos días buscando qué rompieron. O heredan un
-script que nadie sabe cómo funciona.
+## Un espacio compartido
 
-No hace falta ser científica para que te pase. Es lo mismo con una planilla
-que armás todos los meses o con un prompt que a veces falla.
+En el taller cada persona trae sus problemas, y todos son distintos.
+Entenderlos y ayudar a resolverlos es lo que me motiva.
 
-## Por qué un taller
+Con la IA estamos más cerca de una computadora realmente personal: cada
+uno puede armarse lo que necesita. Falta resolver cómo compartir esas
+herramientas para que también le sirvan a otras personas.
 
-Aprendo probando y rompiendo cosas. Si en una tarde algo se rompe, algo me
-llevo. Eso no se enseña con una clase: se hace con una obra entre manos.
-
-Por eso es un taller y no un curso. Cada persona trae algo a medio armar y
-el grupo lo mira. Hacemos las preguntas que yo me haría en una empresa: ¿cómo
-sabés que está bien? ¿Qué parte tiene que ser siempre igual? ¿Dónde quedó
-anotado por qué lo hiciste así?
-
-Las herramientas van a hacer cada vez más de la implementación. Lo que queda
-es saber qué querés resolver y verificar que salió bien. Eso lo hace una
-persona, y se aprende mejor en grupo.
-
-Si querés ver cómo es, mirá el [taller](https://taller.saxa.xyz/).
+Esto es un experimento. No sé hacia dónde va. La idea es abrir el espacio y
+ver qué pasa. Si querés probarlo, mirá el [taller](https://taller.saxa.xyz/).
