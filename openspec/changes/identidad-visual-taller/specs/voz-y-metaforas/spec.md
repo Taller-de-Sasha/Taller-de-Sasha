@@ -27,27 +27,39 @@ secciones ni la aclaración de consultoría: cada una vive en una sola sección.
 La página SHALL tener, tras el hero, en este orden, las secciones `#metodo`,
 `#encuentro`, `#sobre-mi`, `#grupos` (que contiene las tres tarjetas de
 grupos juntas, la del miércoles 19 hs etiquetada "Para quienes programan todos
-los días", y las subsecciones `#precio` y `#clinica`), `#preguntas`,
-`#contacto` y `#empresas`. No SHALL existir una sección aparte para quienes
+los días", sin precios), `#preguntas`, `#precio` (que contiene la subsección
+`#clinica`), `#contacto` y `#empresas`. No SHALL existir una sección aparte para quienes
 programan. Cada ancla SHALL tener `scroll-margin-top` para no quedar tapada por
 el encabezado fijo.
 
 #### Scenario: Orden e ids
 - **WHEN** se listan los `id` de las secciones de `<main>` en orden
-- **THEN** son `metodo`, `encuentro`, `sobre-mi`, `grupos`, `preguntas`, `contacto`, `empresas`, `precio` y `clinica` existen dentro de `grupos`, `grupos` tiene tres tarjetas `.slot` y no existe `#programan`
+- **THEN** son `metodo`, `encuentro`, `sobre-mi`, `grupos`, `preguntas`, `precio`, `contacto`, `empresas`, `clinica` existe dentro de `precio`, `grupos` tiene tres tarjetas `.slot` sin ningún precio y no existe `#programan`
 
 #### Scenario: Anclas visibles
 - **WHEN** se inspecciona `styles.css`
 - **THEN** las secciones ancla definen `scroll-margin-top` mayor o igual a la altura del encabezado
 
-### Requirement: Menú de tres enlaces
-El encabezado SHALL enlazar solo a `#grupos` ("Grupos y precio"),
-`#preguntas` ("Preguntas") y `#contacto` ("Anotarme"), en español y con el
-mismo vocabulario que los títulos de sección.
+### Requirement: Menú de cuatro enlaces
+El encabezado SHALL enlazar solo a `#grupos` ("Grupos"), `#preguntas`
+("Preguntas"), `#precio` ("Precio") y `#contacto` ("Anotarme"), en ese orden,
+en español y con el mismo vocabulario que los títulos de sección.
 
-#### Scenario: Menú de tres enlaces
+#### Scenario: Menú de cuatro enlaces
 - **WHEN** se lee el `<nav>` del encabezado
-- **THEN** tiene exactamente tres enlaces, a `#grupos`, `#preguntas` y `#contacto`, y el primero dice "Grupos y precio"
+- **THEN** tiene exactamente cuatro enlaces, a `#grupos`, `#preguntas`, `#precio` y `#contacto`, en ese orden
+
+### Requirement: Precio al final, en dos planes
+El costo SHALL vivir en la sección `#precio`, entre `#preguntas` y `#contacto`,
+y no en `#grupos`. SHALL ofrecer dos tarjetas con su botón de correo: "1 mes"
+($200.000: 4 encuentros de $50.000; enero tiene 3, $150.000) y "Plan de 3
+meses" ($500.000: 12 encuentros, ahorro de $100.000 frente a pagar mes a mes,
+a usar dentro de 14 semanas, pago único). La seña de $50.000 se descuenta del
+total en ambos. El hero conserva solo "$200.000 por mes".
+
+#### Scenario: Planes de precio
+- **WHEN** se lee `#precio`
+- **THEN** hay dos tarjetas ("1 mes" con $200.000 y "Plan de 3 meses" con 12 encuentros, $500.000, $100.000 de ahorro y 14 semanas), cada una con un `mailto:` "Quiero anotarme", y `#grupos` no muestra ningún precio
 
 ### Requirement: Reparto de metáforas por sección
 La carpintería SHALL ser la identidad visual y el vocabulario de `#metodo`; el

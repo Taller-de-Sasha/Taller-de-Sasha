@@ -13,11 +13,12 @@ import { CERAMICA, count, first, forbid, matches, need, norm } from "./util.mjs"
 const TITULO = "Taller de oficio con IA";
 const FRASE = "Cambió el material. El oficio sigue.";
 const PROBLEMA = "rehacer lo que salió mal";
-const WANT_IDS = ["metodo", "encuentro", "sobre-mi", "grupos", "preguntas", "contacto", "empresas"];
-const WANT_NAV = ["#grupos", "#preguntas", "#contacto"];
+const WANT_IDS = ["metodo", "encuentro", "sobre-mi", "grupos", "preguntas", "precio", "contacto", "empresas"];
+const WANT_NAV = ["#grupos", "#preguntas", "#precio", "#contacto"];
 const TOOLS = ["regla", "escuadra", "lápiz"];
 const EJEMPLOS = ["planilla", "prompt", "script"];
 const NO_PROGRAMAR = /no hace falta (saber )?programar/i;
+const PLANES = ["1 mes", "$200.000", "Plan de 3 meses", "12 encuentros", "$500.000", "$100.000", "14 semanas"];
 const HERO_CTA = /<a class="cta" href="mailto:taller@saxa\.xyz\?subject=/;
 
 const ctaErrors = (hero) => {
@@ -44,8 +45,8 @@ const heroBlock = () => first(html, /<section[^>]*class="hero[\s\S]*?<\/section>
 const sectionIds = () =>
   [...first(html, /<main[\s\S]*?<\/main>/).matchAll(/<section[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
 const PRESENT = [
-  [() => /id="precio"/.test(section("grupos")), "#precio no está dentro de #grupos"],
-  [() => /id="clinica"/.test(section("grupos")), "#clinica no está dentro de #grupos"],
+  [() => /id="clinica"/.test(section("precio")), "#clinica no está dentro de #precio"],
+  [() => !/\$\d/.test(section("grupos")), "#grupos muestra precios: viven solo en #precio"],
   [() => !/id="programan"/.test(html), "queda la sección aparte #programan"],
   [() => count(section("grupos"), /<article class="slot[ "]/g) === 3, "#grupos no tiene las tres tarjetas juntas"],
   [() => norm(section("grupos")).includes("Para quienes programan todos los días"), "#grupos no etiqueta el grupo de quienes programan"],
@@ -54,7 +55,7 @@ const PRESENT = [
 const navHrefs = () => matches(first(html, /<nav[\s\S]*?<\/nav>/), /href="([^"]+)"/g);
 const navErrors = () => [
   ...forbid(navHrefs().join(",") !== WANT_NAV.map((a) => `href="${a}"`).join(","), `el nav enlaza [${navHrefs()}] y debe enlazar ${WANT_NAV}`),
-  ...need(norm(first(html, /<nav[\s\S]*?<\/nav>/)).includes("Grupos y precio"), "el nav no dice 'Grupos y precio'"),
+  ...need(/Grupos\s+Preguntas\s+Precio\s+Anotarme/.test(norm(first(html, /<nav[\s\S]*?<\/nav>/))), "el nav no dice 'Grupos, Preguntas, Precio, Anotarme' en ese orden"),
 ];
 
 const cards = () => matches(section("metodo"), /<article class="card"[\s\S]*?<\/article>/g);
@@ -73,6 +74,11 @@ export const contentChecks = {
     ...PRESENT.flatMap(([ok, msg]) => need(ok(), msg)),
   ],
   menu: () => navErrors(),
+  planes: () => [
+    ...forbid(count(section("precio"), /<article class="slot"/g) !== 2, "#precio no tiene dos tarjetas (1 mes y plan de 3 meses)"),
+    ...PLANES.flatMap((p) => need(norm(section("precio")).includes(p), `#precio no muestra '${p}'`)),
+    ...forbid(count(section("precio"), /href="mailto:taller@saxa\.xyz\?subject=Quiero%20anotarme/g) !== 2, "cada plan debe tener su botón de correo"),
+  ],
   "sin-ceramica": () => forbid(CERAMICA.test(norm(html)), "la página menciona cerámica/taza: queda una sola metáfora, la carpintería"),
   metodo: () => [
     ...forbid(cards().length !== 3, `#metodo tiene ${cards().length} tarjetas (deben ser 3)`),

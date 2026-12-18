@@ -304,24 +304,28 @@ section[id] {
 }
 
 /* Progreso: --n es cuántos de los 8 cuadrados (2 filas x 4) de .progreso se pintan, por filas.
-   El hero es el bloque 1 (no lleva indicador): las siete secciones pintan de 2 a 8. */
+   Las ocho secciones pintan de 1 a 8; el hero no lleva indicador. */
 main > #metodo {
-  --n: 2;
+  --n: 1;
 }
 
 main > #encuentro {
-  --n: 3;
+  --n: 2;
 }
 
 main > #sobre-mi {
-  --n: 4;
+  --n: 3;
 }
 
 main > #grupos {
-  --n: 5;
+  --n: 4;
 }
 
 main > #preguntas {
+  --n: 5;
+}
+
+main > #precio {
   --n: 6;
 }
 
@@ -416,6 +420,13 @@ main > #empresas {
 
 .slot p + p:not(.cota) {
   margin-top: 0.5rem;
+}
+
+.slot .plan-precio {
+  font-family: var(--mono);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .section p,

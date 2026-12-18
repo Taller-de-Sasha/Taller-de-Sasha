@@ -43,7 +43,7 @@ export const copyChecks = {
   ],
   precio: () => [
     ...need(senaDate() !== "", "la fecha límite para anotarse no está en <time datetime>"),
-    ...need(/<ul class="condiciones"/.test(section("grupos")), "las condiciones de pago no son una lista"),
+    ...need(/<ul class="condiciones"/.test(section("precio")), "las condiciones de pago no son una lista en #precio"),
   ],
   faq: () => [
     ...need(/href="#precio"/.test(section("preguntas")), "el FAQ no remite a #precio"),
