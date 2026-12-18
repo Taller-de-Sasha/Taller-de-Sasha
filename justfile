@@ -40,7 +40,12 @@ check only="":
 lint:
     typos
     vale posts README.md
-    scripts/check-shell.sh
+    just shell
+
+# shellcheck sobre los .sh, las recetas con shebang de este justfile y los run: de los workflows
+# (necesita shellcheck, jq, just y actionlint; --staged revisa el índice en vez del árbol de trabajo)
+shell *args:
+    scripts/check-shell.sh {{args}}
 
 # Instala las dependencias de desarrollo (Hegel, Vitest, Bombadil) si faltan
 deps:
@@ -67,27 +72,28 @@ fuzz time="15s": deps blog
     [ -n "$chrome" ] || { echo "Error: no encuentro Chrome; definí CHROME=/ruta/a/chrome" >&2; exit 1; }
     export CHROME="$chrome"
     out="$(mktemp -d)"
-    if (exec 3<>/dev/tcp/127.0.0.1/{{fuzz_port}}) 2>/dev/null; then
-        echo "Error: el puerto {{fuzz_port}} está ocupado; liberalo (fuzz_port en el justfile)" >&2
+    port="{{fuzz_port}}"
+    if (exec 3<>"/dev/tcp/127.0.0.1/${port}") 2>/dev/null; then
+        echo "Error: el puerto ${port} está ocupado; liberalo (fuzz_port en el justfile)" >&2
         exit 1
     fi
-    python3 -m http.server {{fuzz_port}} >/dev/null 2>&1 &
+    python3 -m http.server "$port" >/dev/null 2>&1 &
     server=$!
     trap 'kill "$server" 2>/dev/null || true' EXIT
     ready=0
     for _ in $(seq 25); do
         kill -0 "$server" 2>/dev/null || break
-        if curl -sf -o /dev/null "http://localhost:{{fuzz_port}}/"; then ready=1; break; fi
+        if curl -sf -o /dev/null "http://localhost:${port}/"; then ready=1; break; fi
         sleep 0.2
     done
-    [ "$ready" = 1 ] || { echo "Error: el servidor local no arrancó en el puerto {{fuzz_port}}" >&2; exit 1; }
+    [ "$ready" = 1 ] || { echo "Error: el servidor local no arrancó en el puerto ${port}" >&2; exit 1; }
     for width in 1024 360; do
         for path in / /blog/; do
             echo "→ ${path} a ${width}px"
             npx --no-install bombadil browser test --headless --width "$width" --height 800 \
                 --time-limit "$1" --exit-on-violation \
                 --output-path "${out}/${width}${path//\//_}.trace" \
-                "http://localhost:{{fuzz_port}}${path}" bombadil/specification.ts
+                "http://localhost:${port}${path}" bombadil/specification.ts
         done
     done
     echo "Sin violaciones. Trazas en ${out}"
@@ -97,4 +103,4 @@ ah:
     ah check --run-tests --changes identidad-visual-taller
 
 # Todo lo que corre en CI local
-ci: blog check props ah
+ci: blog check props shell ah

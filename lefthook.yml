@@ -53,7 +53,7 @@ pre-commit:
     # Not ddl-managed: shellcheck on *.sh, justfile shebang recipes and workflow run: blocks.
     shellcheck:
       glob: "{*.sh,justfile,.github/workflows/*.y*ml}"
-      run: scripts/check-shell.sh
+      run: scripts/check-shell.sh --staged
 
 pre-push:
   commands:

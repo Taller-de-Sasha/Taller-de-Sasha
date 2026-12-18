@@ -55,9 +55,16 @@ desborde horizontal, y las de serie: sin errores en consola ni 4xx/5xx).
 `~/.cache/ms-playwright`). Las dependencias (`package.json`) son solo de
 desarrollo: `just deps` las instala y el sitio y el deploy no usan npm.
 
-`just lint` corre `shellcheck` (`scripts/check-shell.sh`: archivos `.sh`, recetas con
-shebang del `justfile` y bloques `run:` de los workflows; también es un
-comando de pre-commit en `lefthook.yml`), `typos` (código y configs; la prosa en español queda
+`just shell` corre `shellcheck` (`scripts/check-shell.sh`) sobre los archivos
+`.sh`, las recetas con shebang del `justfile` y los bloques `run:` de los
+workflows (con `actionlint`). Las recetas sin shebang quedan afuera: cada línea
+corre en su propio `sh -c`. Necesita `shellcheck`, `jq`, `just` y `actionlint`
+instalados; si falta alguno sale con código 2 y lo nombra. Es un comando de
+pre-commit en `lefthook.yml` (con `--staged`, que revisa el índice en vez del
+árbol de trabajo), corre en `just lint` y en `just ci`, y sus escenarios
+`shell-*` (`just check 'shell-*'`) fijan qué revisa y qué no.
+
+`just lint` corre además `typos` (código y configs; la prosa en español queda
 afuera, ver `_typos.toml`) y `vale` sobre `posts/` y este README. Vale usa
 el diccionario hunspell `es_ES` (`DICPATH`, por defecto
 `~/.local/share/hunspell`); las palabras propias van en

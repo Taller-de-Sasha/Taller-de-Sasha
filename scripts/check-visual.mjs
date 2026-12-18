@@ -1,7 +1,8 @@
 /**
  * Purpose: executable acceptance checks for the "identidad-visual-taller"
  *   OpenSpec change (specs identidad-visual and voz-y-metaforas) and for
- *   the blog build (scripts/visual/checks-blog.mjs).
+ *   the blog build (scripts/visual/checks-blog.mjs) and the shellcheck gate
+ *   (scripts/visual/checks-shell.mjs).
  * Responsibilities: pick the scenarios to run (`--only a,b` or all), run
  *   them, print ✓/✗ with the failing facts, exit non-zero if any fails.
  *   The checks themselves live in scripts/visual/*.mjs.
@@ -16,9 +17,10 @@ import { colorChecks } from "./visual/checks-color.mjs";
 import { contentChecks } from "./visual/checks-content.mjs";
 import { copyChecks } from "./visual/checks-copy.mjs";
 import { marcaChecks } from "./visual/checks-marca.mjs";
+import { shellChecks } from "./visual/checks-shell.mjs";
 import { styleChecks } from "./visual/checks-style.mjs";
 
-const CHECKS = { ...colorChecks, ...assetChecks, ...blogChecks, ...contentChecks, ...copyChecks, ...marcaChecks, ...styleChecks };
+const CHECKS = { ...colorChecks, ...assetChecks, ...blogChecks, ...contentChecks, ...copyChecks, ...marcaChecks, ...shellChecks, ...styleChecks };
 
 // `--only a,b` or a prefix glob (`--only 'blog-*'`); a glob that matches nothing is reported as unknown.
 const expand = (pattern) => {
