@@ -36,6 +36,37 @@ serve: blog
 check only="":
     node scripts/check-visual.mjs {{ if only == "" { "" } else { "--only " + only } }}
 
+# Genera flyer/flyer.png (1080×1350) desde flyer/flyer.svg con Chrome
+# (CHROME=/ruta/a/chrome, o el de ~/.cache/ms-playwright)
+flyer:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    chrome="${CHROME:-}"
+    if [ -z "$chrome" ]; then
+        shopt -s nullglob
+        candidates=("$HOME"/.cache/ms-playwright/chromium-*/chrome-linux64/chrome)
+        [ "${#candidates[@]}" -eq 0 ] || chrome="$(printf '%s\n' "${candidates[@]}" | sort -V | tail -1)"
+    fi
+    [ -n "$chrome" ] || { echo "Error: no encuentro Chrome; definí CHROME=/ruta/a/chrome" >&2; exit 1; }
+    "$chrome" --headless --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+        --window-size=1080,1350 --virtual-time-budget=3000 \
+        --screenshot="$PWD/flyer/flyer.png" "file://$PWD/flyer/flyer.svg"
+
+# Falla si los precios, fechas y mails del flyer y del mensaje dejan de coincidir con index.html
+flyer-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    status=0
+    for archivo in index.html flyer/flyer.svg flyer/mensaje-whatsapp.txt; do
+        # sin la línea <desc> del SVG: repite los valores y taparía una deriva del texto visible
+        texto="$(grep -v '<desc' "$archivo")"
+        # shellcheck disable=SC2016  # los $ son literales: se buscan precios
+        for valor in '$200.000' '$150.000' '$500.000' '6 de enero' '11 de enero' '13 de enero' 'taller@saxa.xyz' 'taller.saxa.xyz'; do
+            grep -qF -- "$valor" <<<"$texto" || { echo "Error: falta '$valor' en $archivo" >&2; status=1; }
+        done
+    done
+    exit "$status"
+
 # Corrector de tipeo (typos), de prosa en español (vale, con diccionario es_ES) y shellcheck
 lint:
     typos
@@ -103,4 +134,4 @@ ah:
     ah check --run-tests --changes identidad-visual-taller
 
 # Todo lo que corre en CI local
-ci: blog check props shell ah
+ci: blog check props shell ah flyer-check
