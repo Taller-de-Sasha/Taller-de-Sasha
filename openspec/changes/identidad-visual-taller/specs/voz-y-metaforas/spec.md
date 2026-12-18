@@ -8,53 +8,64 @@ material. El oficio sigue." y una pregunta que nombre el problema del visitante
 prácticas (definir cómo sabés que está bien, qué le dejás a la IA, anotar qué
 probaste), sin explicar la metáfora madera → melamina, que vive en `#metodo`.
 El sello del hero SHALL decir que no hace falta programar, y la línea de
-horarios SHALL etiquetar el grupo de quienes programan. Debajo de los
-horarios SHALL ofrecer dos enlaces de audiencia: "Uso IA, no programo"
-(`#grupos`) y "Programo todos los días" (`#programan`). SHALL tener un botón
-primario (anotarme) y un enlace secundario (ver grupos), y debajo la
-credencial de quien coordina (física en la Universidad de Buenos Aires, 10
-años en desarrollo de software para sistemas financieros y científicos de I+D).
+horarios SHALL etiquetar el grupo de quienes programan y mostrar el precio
+mensual ($200.000). El hero SHALL ofrecer una sola decisión: un botón primario
+(anotarme) que abre el correo directo, y a su lado la fecha límite de
+inscripción ("Inscripción hasta el 6 de enero") y el correo como texto. SHALL
+no repetir la bio de quien coordina, un selector de audiencia, enlaces a otras
+secciones ni la aclaración de consultoría: cada una vive en una sola sección.
 
 #### Scenario: Hero
 - **WHEN** se lee el hero
-- **THEN** contiene el título, la frase, "rehacer lo que hizo mal", los ejemplos "planilla", "prompt" y "script", los dos enlaces de audiencia a `#grupos` y `#programan`, "no hace falta programar" en el sello y la credencial de quien coordina; no contiene "cerámica" ni "taza", y tiene un solo botón primario `.cta`
+- **THEN** contiene el título, la frase, "rehacer lo que hizo mal", los ejemplos "planilla", "prompt" y "script" y "no hace falta programar" en el sello; no contiene "cerámica", "taza", la credencial de quien coordina ni "consultoría" o "urgencia"; su único enlace es el botón primario `.cta`, que abre un `mailto:` a `taller@saxa.xyz`
 
 #### Scenario: Horario de quienes programan
 - **WHEN** se lee la línea de horarios del hero
-- **THEN** el miércoles 19 hs aparece con "(para quienes programan)"
+- **THEN** el miércoles 19 hs aparece con "(para quienes programan)", el precio "$200.000", "Inscripción hasta el 6 de enero" y "taller@saxa.xyz"
 
 ### Requirement: Estructura de secciones y ids estables
-La página SHALL tener, en este orden, las secciones `#metodo`, `#encuentro`,
-`#sobre-mi`, `#grupos` (que contiene las subsecciones `#precio` y `#clinica`),
-`#programan` (el grupo para quienes programan todos los días),
-`#preguntas`, `#contacto` y `#empresas`. El
-encabezado SHALL enlazar a estas anclas y cada ancla SHALL tener
-`scroll-margin-top` para no quedar tapada por el encabezado fijo.
+La página SHALL tener, tras el hero, en este orden, las secciones `#metodo`,
+`#encuentro`, `#sobre-mi`, `#grupos` (que contiene las tres tarjetas de
+grupos juntas, la del miércoles 19 hs etiquetada "Para quienes programan todos
+los días", y las subsecciones `#precio` y `#clinica`), `#preguntas`,
+`#contacto` y `#empresas`. No SHALL existir una sección aparte para quienes
+programan. Cada ancla SHALL tener `scroll-margin-top` para no quedar tapada por
+el encabezado fijo.
 
 #### Scenario: Orden e ids
 - **WHEN** se listan los `id` de las secciones de `<main>` en orden
-- **THEN** son `metodo`, `encuentro`, `sobre-mi`, `grupos`, `programan`, `preguntas`, `contacto`, `empresas`, y `precio` y `clinica` existen dentro de `grupos`
+- **THEN** son `metodo`, `encuentro`, `sobre-mi`, `grupos`, `preguntas`, `contacto`, `empresas`, `precio` y `clinica` existen dentro de `grupos`, `grupos` tiene tres tarjetas `.slot` y no existe `#programan`
 
 #### Scenario: Anclas visibles
 - **WHEN** se inspecciona `styles.css`
 - **THEN** las secciones ancla definen `scroll-margin-top` mayor o igual a la altura del encabezado
 
+### Requirement: Menú de tres enlaces
+El encabezado SHALL enlazar solo a `#grupos` ("Grupos y precio"),
+`#preguntas` ("Preguntas") y `#contacto` ("Anotarme"), en español y con el
+mismo vocabulario que los títulos de sección.
+
+#### Scenario: Menú de tres enlaces
+- **WHEN** se lee el `<nav>` del encabezado
+- **THEN** tiene exactamente tres enlaces, a `#grupos`, `#preguntas` y `#contacto`, y el primero dice "Grupos y precio"
+
 ### Requirement: Reparto de metáforas por sección
 La carpintería SHALL ser la identidad visual y el vocabulario de `#metodo`; el
 taller literario SHALL describir en `#encuentro` la dinámica de cada
 encuentro (ronda: alguien trae obra, se lee, el grupo devuelve, el coordinador
-propone consignas); la cerámica SHALL aparecer solo en `#grupos`.
+propone consignas). La cerámica SHALL no aparecer: una sola metáfora, la
+carpintería, sostiene la página.
 
-#### Scenario: Cerámica acotada
+#### Scenario: Sin cerámica
 - **WHEN** se buscan "cerámica" y "taza" en `index.html`
-- **THEN** cada aparición está dentro de `#grupos`, y ninguna en el hero, en `#metodo`, en `#encuentro` ni en `#preguntas`
+- **THEN** no aparecen en ninguna parte de la página
 
 #### Scenario: Método como herramientas
 - **WHEN** se lee la sección `#metodo`
 - **THEN** hay exactamente tres tarjetas que nombran regla (lo que medís: datos y resultados), escuadra (procesos: qué es fijo y qué va a la IA) y lápiz (registro de decisiones)
 
 ### Requirement: Anotarse por correo
-Cada grupo, en `#grupos` y en `#programan`, SHALL tener un enlace `mailto:` a `taller@saxa.xyz` con
+Cada grupo, en `#grupos`, SHALL tener un enlace `mailto:` a `taller@saxa.xyz` con
 asunto y cuerpo prellenados y codificados (`encodeURIComponent`), y el correo
 SHALL mostrarse también como texto copiable junto al botón. `#contacto` SHALL
 usar `taller@saxa.xyz`.
@@ -68,15 +79,16 @@ usar `taller@saxa.xyz`.
 - **THEN** la dirección `taller@saxa.xyz` aparece como texto visible
 
 ### Requirement: Filtro y charla de dudas
-El hero SHALL aclarar en una línea que el taller no es consultoría ni resuelve
-urgencias y enlazar `#empresas`. El FAQ SHALL incluir "¿Para quién no es?" y
-"¿Cómo sé si es para mí?". `#contacto` y esa respuesta SHALL ofrecer un
-`mailto:` a `taller@saxa.xyz` con asunto "Quiero una charla de 15 min"
-codificado.
+`#empresas` SHALL aclarar que la consultoría es aparte del taller y que no sirve
+para resolver una urgencia. El FAQ SHALL incluir "¿Cómo sé si es para mí?",
+cuya respuesta dice también para quién no es y enlaza `#empresas`; no SHALL
+existir una pregunta aparte "¿Para quién no es?". `#contacto` y esa respuesta
+SHALL ofrecer un `mailto:` a `taller@saxa.xyz` con asunto "Quiero una charla de
+15 min" codificado.
 
 #### Scenario: Filtro visible
-- **WHEN** se lee el hero y el FAQ
-- **THEN** el hero contiene "consultoría" y "urgencia" y enlaza `#empresas`, y el FAQ tiene "¿Para quién no es?"
+- **WHEN** se lee `#empresas` y el FAQ
+- **THEN** `#empresas` contiene "consultoría" y "urgencia", y el FAQ tiene "¿Cómo sé si es para mí?" con un enlace a `#empresas` y ninguna pregunta "¿Para quién no es?"
 
 #### Scenario: Charla de dudas
 - **WHEN** se inspeccionan `#contacto` y `#preguntas`

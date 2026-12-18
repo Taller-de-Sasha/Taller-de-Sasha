@@ -184,8 +184,8 @@ section[id] {
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--bg);
-  background: var(--ink);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
 }
 
 .hero h1 {
@@ -195,8 +195,8 @@ section[id] {
 
 .lema {
   margin: 0 0 1.25rem;
-  padding: 0.9rem 0;
-  border-block: 3px double var(--ink);
+  padding: 0.9rem 0 0;
+  border-top: 3px double var(--ink);
   font-family: var(--mono);
   font-size: clamp(1.15rem, 3.6vw, 1.6rem);
   font-weight: 600;
@@ -213,24 +213,6 @@ section[id] {
   font-family: var(--mono);
   font-size: 0.95rem;
   color: var(--ink);
-}
-
-.audiencia {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 1.25rem;
-  margin: 0 0 1.25rem;
-  font-family: var(--mono);
-  font-size: 0.9rem;
-  color: var(--strong);
-}
-
-.coordina {
-  margin: 1.25rem 0 0;
-  font-family: var(--mono);
-  font-size: 0.9rem;
-  color: var(--strong);
 }
 
 .lede {
@@ -300,7 +282,7 @@ section[id] {
   gap: 0.75rem;
   margin: 0 0 1.25rem;
   padding-bottom: 0.6rem;
-  border-bottom: 3px double var(--ink);
+  border-bottom: 1.5px solid var(--ink);
   font-size: 1.5rem;
 }
 
@@ -321,24 +303,21 @@ section[id] {
     linear-gradient(var(--fill), var(--fill)) 0 var(--c) / calc(max(var(--n, 0) - 4, 0) * var(--c)) var(--c) no-repeat;
 }
 
-/* Progreso: --n es cuántos de los 8 cuadrados (2 filas x 4) de .progreso se pintan, por filas. */
+/* Progreso: --n es cuántos de los 8 cuadrados (2 filas x 4) de .progreso se pintan, por filas.
+   El hero es el bloque 1 (no lleva indicador): las siete secciones pintan de 2 a 8. */
 main > #metodo {
-  --n: 1;
-}
-
-main > #encuentro {
   --n: 2;
 }
 
-main > #sobre-mi {
+main > #encuentro {
   --n: 3;
 }
 
-main > #grupos {
+main > #sobre-mi {
   --n: 4;
 }
 
-main > #programan {
+main > #grupos {
   --n: 5;
 }
 
@@ -387,6 +366,14 @@ main > #empresas {
   margin-top: 1.25rem;
 }
 
+.schedule {
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.slot-wide {
+  grid-column: 1 / -1;
+}
+
 .card,
 .slot {
   position: relative;
@@ -425,6 +412,10 @@ main > #empresas {
 .slot p {
   margin: 0;
   font-size: 0.98rem;
+}
+
+.slot p + p:not(.cota) {
+  margin-top: 0.5rem;
 }
 
 .section p,
@@ -506,8 +497,11 @@ main > #empresas {
   color: var(--ink);
 }
 
-.mail-line,
-.nota {
+.hero .mail-line {
+  color: var(--strong);
+}
+
+.mail-line {
   font-family: var(--mono);
   font-size: 0.85rem;
   color: var(--muted);
@@ -709,6 +703,21 @@ a.brand {
 @media (max-width: 30rem) {
   .contraste {
     grid-template-columns: 1fr;
+  }
+
+  .hero {
+    padding-block: 1.5rem 2rem;
+  }
+
+  .hero .herramientas {
+    display: none;
+  }
+
+  .hero .cta {
+    display: block;
+    width: 100%;
+    padding-block: 0.9rem;
+    text-align: center;
   }
 
   :root {

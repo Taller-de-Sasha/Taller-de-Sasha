@@ -20,17 +20,16 @@ regla > escuadra > lápiz se ve por peso y tamaño.
 - Línea central en el hero: "Cambió el material. El oficio sigue." (título
   "Taller de oficio con IA", pregunta con el problema del visitante), con dos
   oraciones que explican madera → melamina.
-- Tres imágenes, cada una con su territorio:
+- Dos imágenes, cada una con su territorio (la cerámica se retiró el
+  2026-12-18: una sola metáfora sostiene la página):
   - carpintería/melamina: identidad visual y vocabulario del método (regla,
     escuadra, lápiz);
-  - cerámica: ritmo y promesa del formato ("cuatro clases, una taza"). Hoy
-    aparece en el hero (`index.html:32`) y en la FAQ (`:63`, `:96`): se
-    reescriben; queda solo en `#grupos`;
   - taller literario: dinámica de cada encuentro.
 - Nueva estructura, una pregunta del visitante por sección: hero → `#metodo`
   (qué se trabaja: regla, escuadra, lápiz) → `#encuentro` (cómo es una clase)
-  → `#sobre-mi` → `#grupos` (con `#precio` adentro) →
-  `#preguntas` (FAQ sin repetir el formato) → `#contacto`.
+  → `#sobre-mi` → `#grupos` (tres tarjetas juntas, con `#precio` y `#clinica`
+  adentro) → `#preguntas` (FAQ sin repetir el formato) → `#contacto` →
+  `#empresas`.
 - Las tres tarjetas del método pasan a ser herramientas del banco: regla (lo
   que medís: datos y resultados), escuadra (procesos) y lápiz (registro).
 - Mecánica sin backend: encabezado fijo con anclas (`scroll-margin-top`), un

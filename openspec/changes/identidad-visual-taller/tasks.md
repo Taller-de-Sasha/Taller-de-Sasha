@@ -25,6 +25,8 @@
 
 - [x] 4.9 (2026-12-17) Se quita la veta de fondo (confundía; queda la cuadrícula sola) y los sellos `NN / 08` pasan a un rectángulo de 2×4 cuadrados que se pintan según la sección. Checks `fondo` y `sellos` reemplazados por `progreso` y `contacto-invertido`.
 
+- [x] 4.10 (2026-12-18) Edición frase por frase (estilo Hemingway) y estructura de ocho bloques (hero + siete secciones): hero en una sola decisión (botón que abre el correo, fecha límite y correo al lado; sin bio, selector ni aclaración de consultoría), menú de tres enlaces ("Grupos y precio · Preguntas · Anotarme"), `#programan` pasa a la tercera tarjeta de `#grupos`, FAQ reordenado con "¿Para quién no es?" fusionada en "¿Cómo sé si es para mí?", se retira la cerámica, pie sin enlace a `#empresas`, `#empresas` dice que es aparte del taller y que no resuelve urgencias, progreso 2–8 de 8. Etiqueta del hero en contorno, filete simple en los títulos de sección, botón del hero a ancho completo en móvil. Specs, checks (`hero`, `hero-datos`, `estructura`, `menu`, `sin-ceramica`, `filtro`, `pie`, `enlaces`, `correo`, `progreso`) y contratos de `ah` actualizados.
+
 ## 5. Verificación (REFACTOR)
 - [x] 5.1 `node scripts/check-visual.mjs` en verde; `npm run build`.
 - [x] 5.2 Captura clara y oscura a 360 px y a escritorio; probar «Siguiente» del widget (manual) y anotarlo.

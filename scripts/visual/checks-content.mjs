@@ -1,7 +1,7 @@
 /**
  * Purpose: content and structure checks — hero, sections, metaphors,
  *   mail links, anchors.
- * Responsibilities: scenarios hero, estructura, ceramica, metodo,
+ * Responsibilities: scenarios hero, estructura, menu, sin-ceramica, metodo,
  *   correo, anclas.
  * Rationale: facts about index.html / styles.css expressed as
  *   small composable error lists (see util.mjs need/forbid).
@@ -13,11 +13,12 @@ import { CERAMICA, count, first, forbid, matches, need, norm } from "./util.mjs"
 const TITULO = "Taller de oficio con IA";
 const FRASE = "Cambió el material. El oficio sigue.";
 const PROBLEMA = "rehacer lo que hizo mal";
-const WANT_IDS = ["metodo", "encuentro", "sobre-mi", "grupos", "programan", "preguntas", "contacto", "empresas"];
+const WANT_IDS = ["metodo", "encuentro", "sobre-mi", "grupos", "preguntas", "contacto", "empresas"];
+const WANT_NAV = ["#grupos", "#preguntas", "#contacto"];
 const TOOLS = ["regla", "escuadra", "lápiz"];
 const EJEMPLOS = ["planilla", "prompt", "script"];
 const NO_PROGRAMAR = /no hace falta (saber )?programar/i;
-const CREDENCIAL = ["Universidad de Buenos Aires", "10 años", "sistemas financieros y científicos de I+D"];
+const HERO_CTA = /<a class="cta" href="mailto:taller@saxa\.xyz\?subject=/;
 
 const ctaErrors = (hero) => {
   const n = count(hero, /class="cta"/g);
@@ -32,10 +33,10 @@ const heroErrors = (hero) => [
     NO_PROGRAMAR.test(norm(first(hero, /<p class="sello-hero"[\s\S]*?<\/p>/))),
     "el sello del hero no dice que no hace falta programar",
   ),
-  ...CREDENCIAL.flatMap((w) => need(norm(first(hero, /<p class="coordina"[\s\S]*?<\/p>/)).includes(w), `la credencial del hero no dice '${w}'`)),
   ...forbid(/cer[aá]mica|taza/i.test(norm(hero)), "el hero menciona cerámica/taza"),
-  ...["#grupos", "#programan"].flatMap((a) =>
-    need(first(hero, /<p class="audiencia"[\s\S]*?<\/p>/).includes(`href="${a}"`), `el selector de audiencia del hero no enlaza ${a}`)),
+  ...need(HERO_CTA.test(hero), "el botón del hero no abre el correo directo"),
+  ...forbid(count(hero, /<a /g) !== 1, `el hero ofrece ${count(hero, /<a /g)} enlaces (debe ser solo el botón)`),
+  ...forbid(/Universidad de Buenos Aires|consultor[ií]a|urgencia/.test(norm(hero)), "el hero repite la bio o la aclaración de consultoría"),
   ...ctaErrors(hero),
 ];
 const heroBlock = () => first(html, /<section[^>]*class="hero[\s\S]*?<\/section>/);
@@ -45,12 +46,16 @@ const sectionIds = () =>
 const PRESENT = [
   [() => /id="precio"/.test(section("grupos")), "#precio no está dentro de #grupos"],
   [() => /id="clinica"/.test(section("grupos")), "#clinica no está dentro de #grupos"],
-  [() => /id="programan"/.test(html), "falta la sección #programan"],
+  [() => !/id="programan"/.test(html), "queda la sección aparte #programan"],
+  [() => count(section("grupos"), /<article class="slot[ "]/g) === 3, "#grupos no tiene las tres tarjetas juntas"],
+  [() => norm(section("grupos")).includes("Para quienes programan todos los días"), "#grupos no etiqueta el grupo de quienes programan"],
   [() => !/<script/i.test(html), "la página carga JavaScript (<script>)"],
 ];
-const navErrors = () =>
-  ["metodo", "encuentro", "grupos", "programan", "preguntas", "contacto"].flatMap((id) =>
-    need(first(html, /<nav[\s\S]*?<\/nav>/).includes(`#${id}`), `el nav no enlaza #${id}`));
+const navHrefs = () => matches(first(html, /<nav[\s\S]*?<\/nav>/), /href="([^"]+)"/g);
+const navErrors = () => [
+  ...forbid(navHrefs().join(",") !== WANT_NAV.map((a) => `href="${a}"`).join(","), `el nav enlaza [${navHrefs()}] y debe enlazar ${WANT_NAV}`),
+  ...need(norm(first(html, /<nav[\s\S]*?<\/nav>/)).includes("Grupos y precio"), "el nav no dice 'Grupos y precio'"),
+];
 
 const cards = () => matches(section("metodo"), /<article class="card"[\s\S]*?<\/article>/g);
 const heads = () => cards().map((c) => norm(first(c, /<h3[\s\S]*?<\/h3>/)).toLowerCase());
@@ -59,19 +64,16 @@ const faqItems = () => matches(section("preguntas"), /<details[\s\S]*?<\/details
 const openItems = () => count(section("preguntas"), /<details[^>]*\sopen/g);
 
 const mailtos = () =>
-  matches(section("grupos") + section("programan"), /href="mailto:taller@saxa\.xyz\?subject=[^"]+"/g);
+  matches(section("grupos"), /href="mailto:taller@saxa\.xyz\?subject=[^"]+"/g);
 
 export const contentChecks = {
   hero: () => (heroBlock() ? heroErrors(heroBlock()) : ["no hay hero"]),
   estructura: () => [
     ...forbid(sectionIds().join(",") !== WANT_IDS.join(","), `ids [${sectionIds()}] != [${WANT_IDS}]`),
     ...PRESENT.flatMap(([ok, msg]) => need(ok(), msg)),
-    ...navErrors(),
   ],
-  ceramica: () => [
-    ...forbid(CERAMICA.test(norm(html.replace(section("grupos"), ""))), "cerámica/taza fuera de #grupos"),
-    ...need(CERAMICA.test(norm(section("grupos"))), "#grupos no usa la imagen de la cerámica"),
-  ],
+  menu: () => navErrors(),
+  "sin-ceramica": () => forbid(CERAMICA.test(norm(html)), "la página menciona cerámica/taza: queda una sola metáfora, la carpintería"),
   metodo: () => [
     ...forbid(cards().length !== 3, `#metodo tiene ${cards().length} tarjetas (deben ser 3)`),
     ...TOOLS.flatMap((w) => need(heads().some((h) => h.includes(w)), `falta tarjeta '${w}'`)),
@@ -79,7 +81,7 @@ export const contentChecks = {
   correo: () => [
     ...forbid(/hola@tallerdesasha\.com/.test(html), "queda hola@tallerdesasha.com"),
     ...need(norm(html).includes("taller@saxa.xyz"), "taller@saxa.xyz no aparece como texto"),
-    ...forbid(mailtos().length < 3, `#grupos y #programan tienen ${mailtos().length} mailto con asunto (deben ser >= 3)`),
+    ...forbid(mailtos().length < 3, `#grupos tiene ${mailtos().length} mailto con asunto (deben ser >= 3)`),
     ...mailtos().flatMap((l) => forbid(/ |á|é|í|ó|ú|ñ/.test(l), `mailto sin codificar: ${l.slice(0, 60)}`)),
     ...need(/href="mailto:taller@saxa\.xyz[^"]*"/.test(section("contacto")), "#contacto sin mailto a taller@saxa.xyz"),
   ],
