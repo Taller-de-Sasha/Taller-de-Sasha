@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
       <div class="wrap">
         <span class="brand"><span class="ilus ilus-logo" aria-hidden="true"></span>Taller de Sasha</span>
@@ -33,7 +34,7 @@
       </div>
     </header>
 
-    <main>
+    <main id="contenido">
       <section class="hero wrap">
         <p class="sello-hero">Taller continuo · virtual · grupos chicos · no hace falta programar</p>
         <h1>Taller de oficio con IA</h1>
@@ -42,6 +43,7 @@
           <span class="ilus ilus-regla"></span>
           <span class="ilus ilus-serrucho"></span>
         </div>
+        <!-- Horarios escritos a mano en tres lugares: esta línea, las tarjetas de #grupos y los radios de los dos formularios de #contacto. Si cambia uno, cambiar los tres. -->
         <p class="datos">
           Lun 19&nbsp;hs · Mié 10&nbsp;hs · Mié 19&nbsp;hs (para quienes
           programan) · por videollamada · desde el 11 de enero · $200.000 por mes
@@ -53,9 +55,7 @@
           Un grupo chico se reúne una vez por semana. Traés lo que tengas a
           medio armar: una planilla que hacés a mano todos los meses, un prompt
           que a veces falla, un script para ordenar tus fotos. Lo miramos
-          juntos y lo mejoramos. Practicamos tres cosas: definir cómo sabés que
-          está bien, decidir qué parte del trabajo se automatiza y anotar qué
-          probaste.
+          juntos y lo mejoramos.
         </p>
         <div class="actions">
           <a class="cta" href="#contacto">Anotarme</a>
@@ -177,6 +177,7 @@
           mes. Los dos grupos generales son iguales: elegí el horario que te
           quede cómodo.
         </p>
+        <!-- Horarios escritos a mano: ver el comentario del hero. -->
         <div class="schedule">
           <article class="slot">
             <h3>Lunes · 19&nbsp;hs</h3>
@@ -248,8 +249,7 @@
             <summary>¿Qué pasa si falto a un encuentro?</summary>
             <div class="respuesta">
               Si avisás con 24&nbsp;hs de anticipación, ese encuentro se
-              descuenta del mes siguiente. En el plan de 3 meses lo recuperás
-              dentro de las 14 semanas.
+              descuenta del mes siguiente.
             </div>
           </details>
           <details>
@@ -277,6 +277,17 @@
           <details>
             <summary>¿Se graban los encuentros?</summary>
             <div class="respuesta">No.</div>
+          </details>
+          <details id="clinica">
+            <summary>¿Hay algo 1:1?</summary>
+            <div class="respuesta">
+              Sí: la Clínica de Obra. Son sesiones 1:1 de 1&nbsp;hora, por
+              videollamada, <strong>$65.000</strong> cada una. Trabajamos una
+              obra tuya: la medimos, la escuadramos y te queda anotada. Pueden
+              ser semanales, quincenales o mensuales. El horario se coordina por
+              correo.
+              <a href="mailto:taller@saxa.xyz?subject=Quiero%20una%20Cl%C3%ADnica%20de%20Obra%20(1%3A1)&amp;body=Hola%20Sasha%2C%20me%20interesa%20una%20Cl%C3%ADnica%20de%20Obra%20(1%3A1).%20La%20obra%20que%20quiero%20traer%20es%3A%20%0AFrecuencia%20(semanal%2C%20quincenal%20o%20mensual)%3A%20">Pedir una Clínica de Obra</a>.
+            </div>
           </details>
           <details>
             <summary>¿Puedo anotarme desde otro país o en inglés?</summary>
@@ -311,42 +322,43 @@
           <a class="link-secundario" href="mailto:taller@saxa.xyz?subject=Quiero%20una%20charla%20de%2015%20min&amp;body=Hola%20Sasha%2C%20tengo%20dudas%20sobre%20el%20taller.%20Lo%20que%20quiero%20saber%20es%3A%20">Pedir una charla de 15&nbsp;min</a>
         </div>
         <p class="mail-line">¿No se abre el correo? Escribí a taller@saxa.xyz con el plan y el grupo.</p>
-        <div id="anotarme-1-mes" class="formulario" popover>
+        <!-- Los dos formularios son iguales salvo plan, título y asunto; los horarios de los radios van a mano (ver el comentario del hero). -->
+        <div id="anotarme-1-mes" class="formulario" popover role="dialog" aria-labelledby="titulo-1-mes">
           <form action="mailto:taller@saxa.xyz?subject=Quiero%20anotarme%20%E2%80%94%201%20mes" method="post" enctype="text/plain">
-            <h3>Anotarme · 1 mes · $200.000</h3>
+            <h3 id="titulo-1-mes">Anotarme · 1 mes · $200.000</h3>
             <input type="hidden" name="plan" value="1 mes">
             <fieldset>
               <legend>Grupo</legend>
-              <label><input type="radio" name="grupo" value="Lunes 19 hs" required> Lunes · 19&nbsp;hs</label>
+              <label><input type="radio" name="grupo" value="Lunes 19 hs" required autofocus> Lunes · 19&nbsp;hs</label>
               <label><input type="radio" name="grupo" value="Miércoles 10 hs" required> Miércoles · 10&nbsp;hs</label>
               <label><input type="radio" name="grupo" value="Miércoles 19 hs (para quienes programan)" required> Miércoles · 19&nbsp;hs · para quienes programan</label>
             </fieldset>
-            <label>Tu nombre <input type="text" name="nombre" autocomplete="name" required autofocus></label>
+            <label>Tu nombre <input type="text" name="nombre" autocomplete="name" required></label>
             <label>Qué te gustaría armar o resolver (opcional) <input type="text" name="armar"></label>
             <div class="actions">
               <button class="cta" type="submit">Anotarme</button>
               <button class="cerrar" type="button" popovertarget="anotarme-1-mes" popovertargetaction="hide">Cerrar</button>
             </div>
-            <p class="mail-line">Se abre tu correo con el mensaje armado.</p>
+            <p class="mail-line">Se abre tu correo con el mensaje armado. ¿No se abre? Escribí a taller@saxa.xyz.</p>
           </form>
         </div>
-        <div id="anotarme-3-meses" class="formulario" popover>
+        <div id="anotarme-3-meses" class="formulario" popover role="dialog" aria-labelledby="titulo-3-meses">
           <form action="mailto:taller@saxa.xyz?subject=Quiero%20anotarme%20%E2%80%94%20Plan%20de%203%20meses" method="post" enctype="text/plain">
-            <h3>Anotarme · Plan de 3 meses · $500.000</h3>
+            <h3 id="titulo-3-meses">Anotarme · Plan de 3 meses · $500.000</h3>
             <input type="hidden" name="plan" value="Plan de 3 meses (12 encuentros)">
             <fieldset>
               <legend>Grupo</legend>
-              <label><input type="radio" name="grupo" value="Lunes 19 hs" required> Lunes · 19&nbsp;hs</label>
+              <label><input type="radio" name="grupo" value="Lunes 19 hs" required autofocus> Lunes · 19&nbsp;hs</label>
               <label><input type="radio" name="grupo" value="Miércoles 10 hs" required> Miércoles · 10&nbsp;hs</label>
               <label><input type="radio" name="grupo" value="Miércoles 19 hs (para quienes programan)" required> Miércoles · 19&nbsp;hs · para quienes programan</label>
             </fieldset>
-            <label>Tu nombre <input type="text" name="nombre" autocomplete="name" required autofocus></label>
+            <label>Tu nombre <input type="text" name="nombre" autocomplete="name" required></label>
             <label>Qué te gustaría armar o resolver (opcional) <input type="text" name="armar"></label>
             <div class="actions">
               <button class="cta" type="submit">Anotarme</button>
               <button class="cerrar" type="button" popovertarget="anotarme-3-meses" popovertargetaction="hide">Cerrar</button>
             </div>
-            <p class="mail-line">Se abre tu correo con el mensaje armado.</p>
+            <p class="mail-line">Se abre tu correo con el mensaje armado. ¿No se abre? Escribí a taller@saxa.xyz.</p>
           </form>
         </div>
         <h3>Cómo sigue</h3>
@@ -358,24 +370,16 @@
         </ol>
         <p>
           No pagás nada hasta el paso 3. Los datos de transferencia te llegan
-          solo desde taller@saxa.xyz. No estoy en redes. Te respondo en
-          24&nbsp;hs hábiles.
+          solo desde taller@saxa.xyz. Después del 6 de enero, escribime y te
+          digo si hay lugar. No estoy en redes. Te respondo en 24&nbsp;hs
+          hábiles.
         </p>
         <ul class="condiciones">
           <li>La seña se descuenta del total.</li>
           <li>Si el grupo no llega a 3 personas, te aviso y no pagás nada.</li>
           <li>Si después del primer encuentro decidís no seguir, no pagás el saldo. La seña no se devuelve: es el costo de entrar al grupo.</li>
-          <li>Plan de 3 meses: una vez pagado el saldo, no se devuelve. Si faltás y avisás con 24&nbsp;hs de anticipación, recuperás el encuentro dentro de las 14 semanas.</li>
           <li>Mes a mes: para darte de baja, avisame por correo al menos 2 días antes del primer encuentro del mes siguiente.</li>
         </ul>
-        <h3 id="clinica">Clínica de Obra · 1:1</h3>
-        <p>
-          Además de los grupos: sesiones 1:1 de 1&nbsp;hora, por videollamada,
-          <strong>$65.000</strong> cada una. Trabajamos una obra tuya: la
-          medimos, la escuadramos y te queda anotada. Pueden ser semanales,
-          quincenales o mensuales. El horario se coordina por correo.
-        </p>
-        <a class="link-secundario" href="mailto:taller@saxa.xyz?subject=Quiero%20una%20Cl%C3%ADnica%20de%20Obra%20(1%3A1)&amp;body=Hola%20Sasha%2C%20me%20interesa%20una%20Cl%C3%ADnica%20de%20Obra%20(1%3A1).%20La%20obra%20que%20quiero%20traer%20es%3A%20%0AFrecuencia%20(semanal%2C%20quincenal%20o%20mensual)%3A%20">Pedir una Clínica de Obra</a>
       </section>
 
       <section id="empresas" class="section wrap">

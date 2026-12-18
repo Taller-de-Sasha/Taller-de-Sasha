@@ -145,9 +145,25 @@ section[id] {
   font-size: 0.8rem;
 }
 
+.saltar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  padding: 0.7rem 1rem;
+  font-family: var(--mono);
+  color: var(--bg);
+  background: var(--ink);
+  transform: translateY(-100%);
+}
+
+.saltar:focus {
+  transform: none;
+}
+
 .site-header nav a {
   display: inline-block;
-  padding-block: 0.35rem;
+  padding-block: 0.6rem;
   color: var(--fg);
   text-decoration: none;
 }
@@ -856,7 +872,7 @@ a.brand {
   }
 
   :root {
-    --header-h: 4.75rem;
+    --header-h: 5.6rem;
   }
 
   .site-header .wrap {
@@ -867,15 +883,16 @@ a.brand {
 
   .site-header nav {
     justify-content: center;
-    gap: 0.45rem;
-    font-size: 0.68rem;
+    gap: 0.6rem;
   }
-}
 
-@media (max-width: 23rem) {
-  .site-header nav {
-    gap: 0.3rem;
-    font-size: 0.64rem;
+  .hero .datos {
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+  }
+
+  .lede {
+    font-size: 1rem;
   }
 }
 

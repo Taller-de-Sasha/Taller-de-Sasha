@@ -85,4 +85,4 @@ visual, y la página SHALL NOT cargar JavaScript.
 
 #### Scenario: Estructura intacta
 - **WHEN** se inspecciona `index.html`
-- **THEN** existen `#metodo`, `#encuentro`, `#sobre-mi`, `#grupos`, `#precio`, `#clinica`, `#preguntas`, `#contacto`, `#empresas` y no hay etiquetas `<script>`
+- **THEN** existen `#metodo`, `#encuentro`, `#sobre-mi`, `#grupos`, `#preguntas`, `#contacto`, `#empresas` y no hay etiquetas `<script>`

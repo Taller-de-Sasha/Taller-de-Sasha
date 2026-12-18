@@ -1,8 +1,8 @@
 /**
  * Purpose: content and structure checks — hero, sections, metaphors,
  *   mail links, anchors.
- * Responsibilities: scenarios hero, estructura, menu, sin-ceramica, metodo,
- *   correo, anclas.
+ * Responsibilities: scenarios hero, hero-movil, estructura, menu, saltar,
+ *   planes, sin-ceramica, metodo, correo, anclas.
  * Rationale: facts about index.html / styles.css expressed as
  *   small composable error lists (see util.mjs need/forbid).
  */
@@ -41,11 +41,31 @@ const heroErrors = (hero) => [
   ...ctaErrors(hero),
 ];
 const heroBlock = () => first(html, /<section[^>]*class="hero[\s\S]*?<\/section>/);
+const HERO_PALABRAS = 115;
+const heroWords = () =>
+  heroBlock().replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").split(/\s+/).filter(Boolean).length;
+
+const formularios = () =>
+  matches(section("contacto"), /<div id="anotarme-[^"]+" class="formulario"[^>]*popover[^>]*>[\s\S]*?<\/form>\s*<\/div>/g);
+const sinDiferencias = (f) =>
+  f.replace(/\s+/g, " ").replace(/(anotarme|titulo)-[\w-]+/g, "ID").replace(/action="[^"]*"/, "")
+    .replace(/<h3[^>]*>.*?<\/h3>/, "").replace(/<input type="hidden"[^>]*>/, "");
+const formularioErrors = (f) => [
+  ...need(/role="dialog" aria-labelledby="titulo-[\w-]+"/.test(f), "un formulario no es un diálogo con nombre (role + aria-labelledby)"),
+  ...need(f.replace(/action="[^"]*"/, "").includes("taller@saxa.xyz"), "un formulario no muestra la dirección para quien no puede abrir el correo"),
+  ...need(/<input type="radio"[^>]*autofocus/.test(f), "al abrir un formulario, el foco no va al primer radio"),
+];
+const formulariosErrors = () => [
+  ...forbid(formularios().length !== 2, "#contacto no tiene los dos formularios (popover)"),
+  ...forbid(new Set(formularios().map(sinDiferencias)).size > 1, "los dos formularios difieren en algo más que plan, título y asunto"),
+  ...formularios().flatMap(formularioErrors),
+];
 
 const sectionIds = () =>
   [...first(html, /<main[\s\S]*?<\/main>/).matchAll(/<section[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
 const PRESENT = [
-  [() => /id="clinica"/.test(section("contacto")), "#clinica no está dentro de #contacto"],
+  [() => /<details id="clinica"/.test(section("preguntas")), "la Clínica de Obra no es una pregunta del FAQ (#clinica)"],
+  [() => !/clinica|Clínica/.test(section("contacto")), "la Clínica de Obra está en #contacto: no es una acción de inscripción"],
   [() => !/\$\d/.test(section("grupos")), "#grupos muestra precios: viven solo en #contacto"],
   [() => !/mailto:|<form|<button/.test(section("grupos")), "#grupos tiene acciones: solo informa, se actúa en #contacto"],
   [() => !/id="precio"/.test(html), "queda una sección o ancla #precio aparte"],
@@ -73,10 +93,16 @@ export const contentChecks = {
     ...PRESENT.flatMap(([ok, msg]) => need(ok(), msg)),
   ],
   menu: () => navErrors(),
+  "hero-movil": () => forbid(heroWords() > HERO_PALABRAS, `el hero tiene ${heroWords()} palabras (máx. ${HERO_PALABRAS}): el botón no entra en la primera pantalla de 360×740`),
+  saltar: () => [
+    ...need(/<body>\s*<a class="saltar" href="#contenido">Saltar al contenido<\/a>\s*<header/.test(html), "el primer elemento del <body> no es el enlace 'Saltar al contenido'"),
+    ...need(/<main id="contenido">/.test(html), "<main> no tiene id=\"contenido\""),
+    ...need(/\.saltar:focus\s*\{/.test(css), "el enlace de salto no se muestra al recibir el foco"),
+  ],
   planes: () => [
     ...forbid(count(section("contacto"), /<article class="slot"/g) !== 2, "#contacto no tiene dos tarjetas de plan"),
     ...forbid(count(section("contacto"), /<button class="cta" type="button" popovertarget="/g) !== 2, "cada tarjeta de plan debe tener su botón que abre el formulario"),
-    ...forbid(count(section("contacto"), /<div id="anotarme-[^"]+" class="formulario" popover>/g) !== 2, "#contacto no tiene los dos formularios (popover)"),
+    ...formulariosErrors(),
     ...forbid(count(section("contacto"), /<input type="hidden" name="plan"/g) !== 2, "cada formulario debe llevar su plan"),
     ...forbid(count(section("contacto"), /<input type="radio" name="grupo"/g) !== 6, "cada formulario debe ofrecer los tres grupos"),
     ...forbid(count(section("contacto"), /<form[^>]*action="mailto:taller@saxa\.xyz/g) !== 2, "cada formulario debe abrir el correo a taller@saxa.xyz"),

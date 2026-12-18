@@ -28,14 +28,15 @@ La página SHALL tener, tras el hero, en este orden, las secciones `#metodo`,
 `#encuentro`, `#sobre-mi`, `#grupos` (que contiene las tres tarjetas de
 grupos juntas, la del miércoles 19 hs etiquetada "Para quienes programan todos
 los días", solo informativa: sin precios, botones ni enlaces de correo),
-`#preguntas`, `#contacto` ("Precio y anotarme", que contiene la subsección
-`#clinica`) y `#empresas`. No SHALL existir una sección aparte para quienes
-programan ni una aparte para el precio. Cada ancla SHALL tener
+`#preguntas` (donde la Clínica de Obra 1:1 es una pregunta, `#clinica`),
+`#contacto` ("Precio y anotarme") y `#empresas`. No SHALL existir una sección
+aparte para quienes programan ni una aparte para el precio, y la Clínica de
+Obra SHALL NOT estar en `#contacto`: ahí solo se elige plan y se anota. Cada ancla SHALL tener
 `scroll-margin-top` para no quedar tapada por el encabezado fijo.
 
 #### Scenario: Orden e ids
 - **WHEN** se listan los `id` de las secciones de `<main>` en orden
-- **THEN** son `metodo`, `encuentro`, `sobre-mi`, `grupos`, `preguntas`, `contacto`, `empresas`, `clinica` existe dentro de `contacto`, `grupos` tiene tres tarjetas `.slot` sin precios ni `mailto:`, y no existen `#programan` ni `#precio`
+- **THEN** son `metodo`, `encuentro`, `sobre-mi`, `grupos`, `preguntas`, `contacto`, `empresas`, `#clinica` es una pregunta del FAQ y `contacto` no la menciona, `grupos` tiene tres tarjetas `.slot` sin precios ni `mailto:`, y no existen `#programan` ni `#precio`
 
 #### Scenario: Anclas visibles
 - **WHEN** se inspecciona `styles.css`
@@ -64,7 +65,24 @@ invertido (`--ink`).
 
 #### Scenario: Planes de precio
 - **WHEN** se lee `#contacto`
-- **THEN** hay dos tarjetas ("1 mes" con $200.000 y "Plan de 3 meses" con 12 encuentros, $500.000, $100.000 de ahorro y 14 semanas), cada una con un botón que abre su formulario `popover`; cada formulario lleva su plan oculto, las tres opciones de grupo y un `action` `mailto:taller@saxa.xyz`; `#grupos` no muestra ningún precio
+- **THEN** hay dos tarjetas ("1 mes" con $200.000 y "Plan de 3 meses" con 12 encuentros, $500.000, $100.000 de ahorro y 14 semanas), cada una con un botón que abre su formulario `popover`; los dos formularios son iguales salvo plan, título y asunto, son un diálogo con nombre (`role="dialog"` y `aria-labelledby`), llevan su plan oculto, las tres opciones de grupo con el foco inicial en la primera, el correo `taller@saxa.xyz` como texto y un `action` `mailto:taller@saxa.xyz`; `#grupos` no muestra ningún precio
+
+### Requirement: Botón del hero en la primera pantalla
+El botón principal del hero SHALL verse entero, sin scrollear, en un celular de
+360×740. Para eso el hero SHALL ser corto: como máximo 115 palabras, sin repetir
+lo que explica `#metodo`.
+
+#### Scenario: Hero corto en móvil
+- **WHEN** se cuentan las palabras visibles del hero
+- **THEN** son 115 o menos
+
+### Requirement: Saltar al contenido
+El primer elemento del `<body>` SHALL ser un enlace "Saltar al contenido" que
+lleva a `<main id="contenido">` y se muestra al recibir el foco del teclado.
+
+#### Scenario: Saltar al contenido
+- **WHEN** se inspecciona el comienzo del `<body>`
+- **THEN** el primer elemento es `<a class="saltar" href="#contenido">`, `<main>` tiene `id="contenido"` y el CSS muestra `.saltar` con `:focus`
 
 ### Requirement: Reparto de metáforas por sección
 La carpintería SHALL ser la identidad visual y el vocabulario de `#metodo`; el
