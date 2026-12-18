@@ -1,16 +1,23 @@
 /**
  * Purpose: turn one posts/<name>.md file into a validated post object.
  * Responsibilities: split the front matter (`key: value` lines between
- *   `---`), derive the slug (front matter `slug`, else the file name),
- *   validate title/date/slug, render the body to HTML.
+ *   `---`), derive the slug (front matter `slug`, else the file name) and
+ *   the series (front matter `series`, slugified), validate every field,
+ *   render the body to HTML. A post with `draft: true` is skipped (null)
+ *   unless `drafts` is set, and is skipped before validating, so an
+ *   unfinished draft never breaks the published site.
  * Rationale: failing the build with the file name beats publishing a page
- *   with a broken URL or a missing date.
+ *   with a broken URL or a missing date. Unknown keys fail too: a typo in
+ *   `draft` would otherwise publish the draft.
  */
 
 import { basename } from "node:path";
 import { render } from "./markdown.mjs";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+// /blog/series/ holds the series pages; a post with this slug would share it.
+const RESERVED_SLUG = "series";
+const KEYS = ["title", "date", "slug", "description", "series", "draft"];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 // Rejects impossible dates (2026-02-30), which Date would silently roll over.
@@ -40,10 +47,33 @@ const splitFrontMatter = (src) => {
   return { meta: parseMeta(m[1]), body: m[2] };
 };
 
+// "Taller de introducción" → "taller-de-introduccion".
+const slugify = (s) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+const parseSeries = (title) => (title ? { title, slug: slugify(title) } : null);
+
+const parseDraft = (value = "false") => {
+  if (value !== "true" && value !== "false") throw new Error("`draft` debe ser true o false");
+  return value === "true";
+};
+
+const checkKeys = (meta) => {
+  const unknown = Object.keys(meta).find((k) => !KEYS.includes(k));
+  if (unknown) throw new Error(`clave desconocida \`${unknown}\` (se admiten: ${KEYS.join(", ")})`);
+};
+
 const RULES = [
   [(p) => p.title, "falta `title`"],
   [(p) => isRealDate(p.date ?? ""), "`date` debe ser una fecha real AAAA-MM-DD"],
   [(p) => SLUG.test(p.slug), "`slug` inválido (minúsculas, números y guiones)"],
+  [(p) => p.slug !== RESERVED_SLUG, `\`slug\` ${RESERVED_SLUG} está reservado para las páginas de series`],
+  [(p) => !p.series || p.series.slug, "`series` necesita al menos una letra o un número"],
 ];
 
 const validate = (post) => {
@@ -51,14 +81,19 @@ const validate = (post) => {
   if (errors.length) throw new Error(errors.join("; "));
 };
 
-export const parsePost = (file, src) => {
+export const parsePost = (file, src, { drafts = false } = {}) => {
   try {
     const { meta, body } = splitFrontMatter(src);
+    const draft = parseDraft(meta.draft);
+    if (draft && !drafts) return null;
+    checkKeys(meta);
     const post = {
       slug: meta.slug ?? basename(file, ".md"),
       title: meta.title,
       date: meta.date,
       description: meta.description ?? "",
+      series: parseSeries(meta.series),
+      draft,
       markdown: body.trim(),
       html: render(body),
     };

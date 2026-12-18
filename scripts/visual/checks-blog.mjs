@@ -1,18 +1,30 @@
 /**
  * Purpose: acceptance checks for the blog build (scripts/blog/*).
  * Responsibilities: scenarios blog-escape, blog-front-matter,
- *   blog-markdown-estricto, blog-llms, blog-feed. Each calls the pure
- *   functions with an inline fixture and returns a list of errors.
+ *   blog-markdown-estricto, blog-llms, blog-feed, blog-series and
+ *   blog-borradores. Each calls the pure functions with an inline fixture
+ *   and returns a list of errors; blog-borradores runs the real build in a
+ *   temporary directory, because "a draft never leaks" is a property of the
+ *   whole output, not of one function.
  * Rationale: the build must fail loudly (naming the file) instead of
  *   publishing a broken page, and must never turn post text into live HTML.
  *   Plain function calls keep CI free of a browser, like the other checks.
  */
 
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { rssFeed } from "../blog/feed.mjs";
 import { llmsTxt } from "../blog/llms.mjs";
 import { render } from "../blog/markdown.mjs";
+import { indexPage, postPage, seriesPage } from "../blog/pages.mjs";
 import { parsePost } from "../blog/post.mjs";
+import { groupSeries } from "../blog/series.mjs";
 import { forbid, need } from "./util.mjs";
+
+const BUILD = fileURLToPath(new URL("../build-blog.mjs", import.meta.url));
 
 const SITE = { url: "https://example.test", version: "" };
 const FENCE = "```";
@@ -65,7 +77,110 @@ const frontMatterErrors = () => [
   ...need(ok().slug === "t", "el slug no sale del nombre del archivo"),
   ...need(ok("\nslug: otro").slug === "otro", "`slug:` no pisa el nombre del archivo"),
   ...need(post("title: Hola\ndate: 2026-03-01\ndescription: ").description === "", "una descripción vacía debe aceptarse (es lo que crea `just new`)"),
+  ...fails(() => ok("\ndrfat: true"), /desconocida/, "clave mal escrita (un typo de draft publicaría el borrador)"),
+  ...fails(() => ok("\nslug: series"), /reservad/, "slug series (choca con /blog/series/)"),
 ];
+
+const draftFront = (extra = "") => `title: Hola\ndate: 2026-03-01\ndraft: true${extra}`;
+const withDrafts = { drafts: true };
+
+const draftErrors = () => [
+  ...need(post(draftFront()) === null, "un borrador no se omite del build normal"),
+  ...need(post(draftFront(), "texto") === null && parsePost("t.md", "---\ndraft: true\n---\n") === null, "un borrador incompleto (sin title ni date) rompe el build normal"),
+  ...need(parsePost("t.md", `---\n${draftFront()}\n---\ntexto\n`, withDrafts)?.draft === true, "con drafts:true el borrador no se construye"),
+  ...need(ok().draft === false && post("title: Hola\ndate: 2026-03-01\ndraft: false").draft === false, "un post sin `draft` o con draft: false debe publicarse"),
+  ...fails(() => post("title: Hola\ndate: 2026-03-01\ndraft: si"), /draft/, "draft con valor que no es true/false"),
+  ...fails(() => parsePost("t.md", `---\n${draftFront().replace("title: Hola\n", "")}\n---\ntexto\n`, withDrafts), /title/, "un borrador incompleto debe fallar al previsualizarlo"),
+];
+
+const seriesFixture = (n, extra = "") => ({
+  ...post(`title: Parte ${n}\ndate: 2026-03-0${n}\nseries: Taller de introducción${extra}`),
+  slug: `parte-${n}`,
+});
+
+const seriesErrors = () => {
+  const [p1, p2, p3] = [1, 2, 3].map((n) => seriesFixture(n));
+  const group = groupSeries([p3, p1, p2]).get("taller-de-introduccion");
+  const html2 = postPage(p2, SITE, group);
+  const html1 = postPage(p1, SITE, group);
+  const html3 = postPage(p3, SITE, group);
+  const page = seriesPage(group, SITE);
+  const order = (html) => ["parte-1", "parte-2", "parte-3"].map((s) => html.indexOf(`/blog/${s}/`));
+  return [
+    ...need(post("title: Hola\ndate: 2026-03-01\nseries: Taller de introducción").series?.slug === "taller-de-introduccion", "el slug de la serie no sale del título sin tildes"),
+    ...need(post("title: Hola\ndate: 2026-03-01\nseries: ").series === null, "una serie vacía debe aceptarse como sin serie"),
+    ...fails(() => post("title: Hola\ndate: 2026-03-01\nseries: !!!"), /series/, "serie sin letras ni números"),
+    ...need(group.posts.map((p) => p.slug).join() === "parte-1,parte-2,parte-3", "la serie no se ordena por fecha, de la más vieja a la más nueva"),
+    ...fails(() => groupSeries([p1, { ...p2, series: { title: "taller de introducción", slug: p2.series.slug } }]), /dos formas/, "dos títulos distintos para la misma serie"),
+    ...need(html2.includes("parte 2 de 3"), "el post no dice su lugar en la serie"),
+    ...need(/rel="prev" href="\/blog\/parte-1\/"/.test(html2) && /rel="next" href="\/blog\/parte-3\/"/.test(html2), "el post del medio no enlaza al anterior y al siguiente"),
+    ...forbid(/rel="prev"/.test(html1), "la primera parte enlaza a un anterior"),
+    ...forbid(/rel="next"/.test(html3), "la última parte enlaza a un siguiente"),
+    ...need(html2.includes('href="/blog/series/taller-de-introduccion/"'), "el post no enlaza a la página de la serie"),
+    ...need(page.includes("<h1>Taller de introducción</h1>") && order(page).every((i, k, a) => i > -1 && (k === 0 || i > a[k - 1])), "la página de la serie no lista las partes en orden"),
+    ...need(indexPage([p3, p2, p1], SITE).includes('href="/blog/series/taller-de-introduccion/"'), "el índice no enlaza a la serie"),
+    ...forbid(postPage(ok(), SITE).includes("rel=\"prev\"") || postPage(ok(), SITE).includes("Serie"), "un post sin serie muestra datos de serie"),
+  ];
+};
+
+const PUBLISHED = (n) => `---\ntitle: Publicado ${n}\ndate: 2026-03-0${n}\nseries: Mi serie\n---\ntexto\n`;
+const SECRET = "Secreto";
+const files = {
+  "uno.md": PUBLISHED(1),
+  "dos.md": PUBLISHED(2),
+  "secreto.md": `---\ntitle: ${SECRET}\ndate: 2026-03-03\nseries: Mi serie\ndraft: true\n---\ntexto\n`,
+  "solo-borrador.md": `---\ntitle: Solo borrador\ndate: 2026-03-04\nseries: Serie fantasma\ndraft: true\n---\ntexto\n`,
+};
+// Unfinished: only the normal build may skip it; a preview must fail on it.
+const UNFINISHED = { "a-medias.md": "---\ndraft: true\n---\n" };
+
+// Runs the real build in a scratch directory and returns {path: contents}.
+const buildSite = (args = []) => {
+  const dir = mkdtempSync(join(tmpdir(), "blog-check-"));
+  try {
+    mkdirSync(join(dir, "posts"));
+    writeFileSync(join(dir, "CNAME"), "example.test\n");
+    const posts = args.includes("--drafts") ? files : { ...files, ...UNFINISHED };
+    for (const [name, src] of Object.entries(posts)) writeFileSync(join(dir, "posts", name), src);
+    try {
+      execFileSync(process.execPath, [BUILD, ...args], { cwd: dir, stdio: "pipe" });
+    } catch (error) {
+      throw new Error(`el build ${args.join(" ")} falló: ${error.stderr}`);
+    }
+    const out = join(dir, "blog");
+    return new Map(
+      readdirSync(out, { recursive: true })
+        .filter((f) => statSync(join(out, f)).isFile())
+        .map((f) => [f, readFileSync(join(out, f), "utf8")]),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+const LISTINGS = ["index.html", "feed.xml", "llms.txt", "series/mi-serie/index.html", "uno/index.html", "dos/index.html"];
+const leaks = (site, label) =>
+  LISTINGS.flatMap((f) => [
+    ...need(site.has(f), `${label}: falta ${f}`),
+    ...forbid(/secreto|solo-borrador|Solo borrador|fantasma/i.test(site.get(f) ?? ""), `${label}: ${f} menciona un borrador`),
+  ]);
+
+const draftBuildErrors = () => {
+  const prod = buildSite();
+  const preview = buildSite(["--drafts"]);
+  const page = preview.get("secreto/index.html") ?? "";
+  return [
+    ...leaks(prod, "build normal"),
+    ...forbid([...prod.keys()].some((f) => /secreto|solo-borrador|fantasma|a-medias/.test(f)), "el build normal escribe una página de borrador"),
+    ...leaks(preview, "build con --drafts"),
+    ...need(page.includes('<meta name="robots" content="noindex" />'), "la vista previa de un borrador no lleva noindex"),
+    ...need(page.includes("Borrador"), "la vista previa de un borrador no avisa que es un borrador"),
+    ...forbid(preview.has("secreto/index.md"), "un borrador tiene copia index.md (la lista llms.txt)"),
+    ...forbid(preview.has("series/serie-fantasma/index.html") || (preview.get("solo-borrador/index.html") ?? "").includes("/blog/series/"), "una serie solo de borradores tiene página o enlace"),
+    ...forbid((preview.get("uno/index.html") ?? "").includes("parte 1 de 3"), "la serie cuenta los borradores"),
+    ...need((preview.get("uno/index.html") ?? "").includes("parte 1 de 2"), "la serie publicada no cuenta solo los publicados"),
+  ];
+};
 
 const strictMarkdownErrors = () => [
   ...fails(() => post("title: Hola\ndate: 2026-03-01", "# Otro h1"), /t\.md: .*usá ##/, "# en el cuerpo"),
@@ -102,4 +217,6 @@ export const blogChecks = {
   "blog-markdown-estricto": strictMarkdownErrors,
   "blog-llms": llmsErrors,
   "blog-feed": feedErrors,
+  "blog-borradores": () => [...draftErrors(), ...draftBuildErrors()],
+  "blog-series": seriesErrors,
 };

@@ -15,7 +15,7 @@ default:
 blog:
     node scripts/build-blog.mjs
 
-# Crea un post: just new <slug> (slug en kebab-case; la fecha es hoy)
+# Crea un borrador: just new <slug> (slug en kebab-case; la fecha es hoy)
 new slug:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -24,11 +24,12 @@ new slug:
     [[ "$slug" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "Error: slug inválido '${slug}' (minúsculas, dígitos y guiones)" >&2; exit 1; }
     [ ! -e "$file" ] || { echo "Error: ya existe ${file}" >&2; exit 1; }
     title=$(printf '%s\n' "$slug" | tr '-' ' ' | awk '{$1=toupper(substr($1,1,1)) substr($1,2); print}')
-    printf '%s\n' "---" "title: ${title}" "date: $(date +%Y-%m-%d)" "description: " "---" "" > "$file"
-    echo "Creado: $file"
+    printf '%s\n' "---" "title: ${title}" "date: $(date +%Y-%m-%d)" "description: " "draft: true" "---" "" > "$file"
+    echo "Creado: $file (borrador; just serve → http://localhost:{{port}}/blog/${slug}/)"
 
-# Sirve el sitio en http://localhost:{{port}}
-serve: blog
+# Sirve el sitio en http://localhost:{{port}}, con los borradores de posts/ (sin enlazar)
+serve:
+    node scripts/build-blog.mjs --drafts
     @echo "→ http://localhost:{{port}}/index.html"
     python3 -m http.server {{port}}
 

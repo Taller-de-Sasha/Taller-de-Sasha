@@ -19,8 +19,12 @@ paso de build (Node, sin dependencias):
   front matter). `just blog` las genera en `blog/` (ignorado por git;
   lo arma el workflow al desplegar), junto con `blog/feed.xml` (RSS),
   `blog/llms.txt` y una copia `index.md` de cada post (el `/llms.txt` de
-  la raíz es a mano). `just new <slug>` crea un post con su front matter.
-  Sin dependencias: ver `scripts/build-blog.mjs`.
+  la raíz es a mano). `just new <slug>` crea un borrador con su front
+  matter. Sin dependencias: ver `scripts/build-blog.mjs`.
+- Borradores y series: `draft: true` deja un post fuera del build normal
+  (ni página, ni índice, ni RSS); `just serve` lo arma igual, sin
+  enlazar, en `/blog/<slug>/`. `series: Nombre` agrupa posts en
+  `/blog/series/<nombre>/` con "parte N de M" y anterior/siguiente.
 
 Un post empieza con front matter:
 

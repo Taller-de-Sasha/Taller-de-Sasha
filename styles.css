@@ -824,6 +824,29 @@ a.brand {
   border-top: 1px solid var(--muted);
 }
 
+.post-borrador {
+  margin: 0 0 1.25rem;
+  padding: 0.6rem 0.9rem;
+  border: 1.5px dashed var(--strong);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+.post-serie-nav {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--muted);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+
+.post-serie-nav [rel="next"] {
+  margin-left: auto;
+  text-align: right;
+}
+
 .post-volver {
   margin-top: 2.5rem;
   font-family: var(--mono);
