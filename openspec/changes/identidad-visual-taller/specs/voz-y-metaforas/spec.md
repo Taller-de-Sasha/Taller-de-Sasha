@@ -10,14 +10,14 @@ probaste), sin explicar la metáfora madera → melamina, que vive en `#metodo`.
 El sello del hero SHALL decir que no hace falta programar, y la línea de
 horarios SHALL etiquetar el grupo de quienes programan y mostrar el precio
 mensual ($200.000). El hero SHALL ofrecer una sola decisión: un botón primario
-(anotarme) que abre el correo directo, y a su lado la fecha límite de
+(anotarme) que lleva a `#contacto`, el único lugar donde se actúa, y a su lado la fecha límite de
 inscripción ("Inscripción hasta el 6 de enero") y el correo como texto. SHALL
 no repetir la bio de quien coordina, un selector de audiencia, enlaces a otras
 secciones ni la aclaración de consultoría: cada una vive en una sola sección.
 
 #### Scenario: Hero
 - **WHEN** se lee el hero
-- **THEN** contiene el título, la frase, "rehacer lo que salió mal", los ejemplos "planilla", "prompt" y "script" y "no hace falta programar" en el sello; no contiene "cerámica", "taza", la credencial de quien coordina ni "consultoría" o "urgencia"; su único enlace es el botón primario `.cta`, que abre un `mailto:` a `taller@saxa.xyz`
+- **THEN** contiene el título, la frase, "rehacer lo que salió mal", los ejemplos "planilla", "prompt" y "script" y "no hace falta programar" en el sello; no contiene "cerámica", "taza", la credencial de quien coordina ni "consultoría" o "urgencia"; su único enlace es el botón primario `.cta`, que lleva a `#contacto`
 
 #### Scenario: Horario de quienes programan
 - **WHEN** se lee la línea de horarios del hero
@@ -27,39 +27,43 @@ secciones ni la aclaración de consultoría: cada una vive en una sola sección.
 La página SHALL tener, tras el hero, en este orden, las secciones `#metodo`,
 `#encuentro`, `#sobre-mi`, `#grupos` (que contiene las tres tarjetas de
 grupos juntas, la del miércoles 19 hs etiquetada "Para quienes programan todos
-los días", sin precios), `#preguntas`, `#precio` (que contiene la subsección
-`#clinica`), `#contacto` y `#empresas`. No SHALL existir una sección aparte para quienes
-programan. Cada ancla SHALL tener `scroll-margin-top` para no quedar tapada por
-el encabezado fijo.
+los días", solo informativa: sin precios, botones ni enlaces de correo),
+`#preguntas`, `#contacto` ("Precio y anotarme", que contiene la subsección
+`#clinica`) y `#empresas`. No SHALL existir una sección aparte para quienes
+programan ni una aparte para el precio. Cada ancla SHALL tener
+`scroll-margin-top` para no quedar tapada por el encabezado fijo.
 
 #### Scenario: Orden e ids
 - **WHEN** se listan los `id` de las secciones de `<main>` en orden
-- **THEN** son `metodo`, `encuentro`, `sobre-mi`, `grupos`, `preguntas`, `precio`, `contacto`, `empresas`, `clinica` existe dentro de `precio`, `grupos` tiene tres tarjetas `.slot` sin ningún precio y no existe `#programan`
+- **THEN** son `metodo`, `encuentro`, `sobre-mi`, `grupos`, `preguntas`, `contacto`, `empresas`, `clinica` existe dentro de `contacto`, `grupos` tiene tres tarjetas `.slot` sin precios ni `mailto:`, y no existen `#programan` ni `#precio`
 
 #### Scenario: Anclas visibles
 - **WHEN** se inspecciona `styles.css`
 - **THEN** las secciones ancla definen `scroll-margin-top` mayor o igual a la altura del encabezado
 
-### Requirement: Menú de cuatro enlaces
+### Requirement: Menú de tres enlaces
 El encabezado SHALL enlazar solo a `#grupos` ("Grupos"), `#preguntas`
-("Preguntas"), `#precio` ("Precio") y `#contacto` ("Anotarme"), en ese orden,
-en español y con el mismo vocabulario que los títulos de sección.
+("Preguntas") y `#contacto` ("Precio y anotarme"), en ese orden, en español y
+con el mismo vocabulario que los títulos de sección.
 
-#### Scenario: Menú de cuatro enlaces
+#### Scenario: Menú de tres enlaces
 - **WHEN** se lee el `<nav>` del encabezado
-- **THEN** tiene exactamente cuatro enlaces, a `#grupos`, `#preguntas`, `#precio` y `#contacto`, en ese orden
+- **THEN** tiene exactamente tres enlaces, a `#grupos`, `#preguntas` y `#contacto`, en ese orden
 
-### Requirement: Precio al final, en dos planes
-El costo SHALL vivir en la sección `#precio`, entre `#preguntas` y `#contacto`,
-y no en `#grupos`. SHALL ofrecer dos tarjetas con su botón de correo: "1 mes"
+### Requirement: Precio y anotarse en un solo lugar
+`#contacto` ("Precio y anotarme") SHALL ser el único lugar donde se actúa y
+donde vive el costo. SHALL ofrecer dos tarjetas de plan seleccionables: "1 mes"
 ($200.000: 4 encuentros de $50.000; enero tiene 3, $150.000) y "Plan de 3
 meses" ($500.000: 12 encuentros, ahorro de $100.000 frente a pagar mes a mes,
-a usar dentro de 14 semanas, pago único). La seña de $50.000 se descuenta del
-total en ambos. El hero conserva solo "$200.000 por mes".
+a usar dentro de 14 semanas, pago único); la elección del grupo (lunes 19 hs,
+miércoles 10 hs, miércoles 19 hs para quienes programan) y un solo botón
+"Anotarme" que abre el correo con plan, grupo y nombre armados. La seña de
+$50.000 se descuenta del total en ambos planes. El hero conserva solo
+"$200.000 por mes". Fondo invertido (`--ink`).
 
 #### Scenario: Planes de precio
-- **WHEN** se lee `#precio`
-- **THEN** hay dos tarjetas ("1 mes" con $200.000 y "Plan de 3 meses" con 12 encuentros, $500.000, $100.000 de ahorro y 14 semanas), cada una con un `mailto:` "Quiero anotarme", y `#grupos` no muestra ningún precio
+- **WHEN** se lee `#contacto`
+- **THEN** hay dos opciones de plan (radio `plan`: "1 mes" con $200.000 y "Plan de 3 meses" con 12 encuentros, $500.000, $100.000 de ahorro y 14 semanas), tres opciones de grupo (radio `grupo`) y un `<form>` con `action` `mailto:taller@saxa.xyz`; `#grupos` no muestra ningún precio
 
 ### Requirement: Reparto de metáforas por sección
 La carpintería SHALL ser la identidad visual y el vocabulario de `#metodo`; el
@@ -77,17 +81,17 @@ carpintería, sostiene la página.
 - **THEN** hay exactamente tres tarjetas que nombran regla (lo que medís: datos y resultados), escuadra (procesos: qué es fijo y qué va a la IA) y lápiz (registro de decisiones)
 
 ### Requirement: Anotarse por correo
-Cada grupo, en `#grupos`, SHALL tener un enlace `mailto:` a `taller@saxa.xyz` con
-asunto y cuerpo prellenados y codificados (`encodeURIComponent`), y el correo
-SHALL mostrarse también como texto copiable junto al botón. `#contacto` SHALL
-usar `taller@saxa.xyz`.
+La inscripción SHALL hacerse solo desde el formulario de `#contacto`, que
+envía al correo `taller@saxa.xyz` el plan, el grupo y el nombre. El correo SHALL
+mostrarse también como texto copiable junto al botón, para quien no tenga
+cliente de correo. `#grupos` no SHALL tener botones ni enlaces `mailto:`.
 
-#### Scenario: Mailto por grupo
-- **WHEN** se inspeccionan los enlaces de los grupos
-- **THEN** cada uno es `mailto:taller@saxa.xyz?subject=…` con el horario del grupo en el asunto, y no existe `hola@tallerdesasha.com` en la página
+#### Scenario: Un solo lugar para anotarse
+- **WHEN** se inspecciona la página
+- **THEN** `#contacto` tiene el formulario con `action` `mailto:taller@saxa.xyz`, `#grupos` no contiene ningún `mailto:` y no existe `hola@tallerdesasha.com`
 
 #### Scenario: Correo como texto
-- **WHEN** se lee `#grupos` y `#contacto`
+- **WHEN** se lee `#contacto`
 - **THEN** la dirección `taller@saxa.xyz` aparece como texto visible
 
 ### Requirement: Filtro y charla de dudas

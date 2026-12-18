@@ -230,6 +230,8 @@ section[id] {
 
 .cta {
   display: inline-block;
+  font-size: inherit;
+  cursor: pointer;
   padding: 0.7rem 1.3rem;
   font-family: var(--mono);
   font-weight: 600;
@@ -304,28 +306,24 @@ section[id] {
 }
 
 /* Progreso: --n es cuántos de los 8 cuadrados (2 filas x 4) de .progreso se pintan, por filas.
-   Las ocho secciones pintan de 1 a 8; el hero no lleva indicador. */
+   El hero es el bloque 1 (no lleva indicador): las siete secciones pintan de 2 a 8. */
 main > #metodo {
-  --n: 1;
-}
-
-main > #encuentro {
   --n: 2;
 }
 
-main > #sobre-mi {
+main > #encuentro {
   --n: 3;
 }
 
-main > #grupos {
+main > #sobre-mi {
   --n: 4;
 }
 
-main > #preguntas {
+main > #grupos {
   --n: 5;
 }
 
-main > #precio {
+main > #preguntas {
   --n: 6;
 }
 
@@ -575,6 +573,115 @@ main > .contact::before {
 
 .contact .mail-line {
   color: var(--sel);
+}
+
+.contact h3 {
+  color: var(--bg);
+}
+
+.contact .ronda,
+.contact .condiciones,
+.contact .inscripcion {
+  max-width: 62ch;
+  margin-inline: auto;
+  text-align: left;
+}
+
+.contact .condiciones {
+  background: transparent;
+  border-color: var(--bg);
+}
+
+.inscripcion {
+  margin-top: 1.5rem;
+}
+
+.inscripcion fieldset {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.inscripcion legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.inscripcion label {
+  display: block;
+  padding-block: 0.4rem;
+}
+
+.inscripcion .schedule {
+  margin-top: 0;
+}
+
+.inscripcion input {
+  accent-color: var(--bg);
+}
+
+.inscripcion input[type="text"] {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: var(--bg);
+  background: transparent;
+  border: 1.5px solid var(--bg);
+}
+
+.contact .opcion {
+  padding-right: 2.75rem;
+  cursor: pointer;
+  color: var(--bg);
+  background: transparent;
+  border-color: var(--bg);
+}
+
+.contact .opcion::before {
+  content: none;
+}
+
+.contact .opcion input {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+}
+
+.contact .opcion:has(input:checked) {
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.contact .opcion:has(input:checked) input {
+  accent-color: var(--ink);
+}
+
+.contact .opcion:focus-within {
+  outline: 2px solid var(--sel);
+  outline-offset: 3px;
+}
+
+.opcion .titulo {
+  display: block;
+  font-family: var(--mono);
+  font-size: 1.05rem;
+}
+
+.opcion span {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.contact .opcion .plan-precio {
+  font-size: 1.6rem;
+  color: inherit;
 }
 
 .site-footer {

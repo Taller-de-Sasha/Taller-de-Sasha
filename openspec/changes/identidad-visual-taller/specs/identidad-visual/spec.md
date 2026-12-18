@@ -60,8 +60,8 @@ decorativas SHALL llevar `aria-hidden="true"` y SHALL heredar el color con
 ### Requirement: Progreso y ritmo por secciones
 Cada encabezado de sección SHALL llevar un indicador de progreso: un
 rectángulo de 2 filas por 4 columnas (8 cuadrados), de los que se pintan tantos
-como el número de la sección (1 a 8; el hero no lleva indicador), por filas y de
-izquierda a derecha, solo
+como el número del bloque (el hero es el 1 y no lleva indicador; las siete
+secciones son del 2 al 8), por filas y de izquierda a derecha, solo
 con CSS y la rampa de grises. El fondo SHALL ser la
 cuadrícula sola, sin patrones. `#contacto` SHALL cerrar invertido (fondo
 `--ink`, texto `--bg`). El FAQ SHALL ser desplegable (`<details>`, sin
@@ -69,7 +69,7 @@ JavaScript) con la primera pregunta abierta.
 
 #### Scenario: Progreso por secciones
 - **WHEN** se inspeccionan los encabezados de sección y sus reglas `--n`
-- **THEN** hay 8 indicadores `.progreso` y cada sección pinta tantos cuadrados como su número (`#metodo` 1 … `#empresas` 8), sin sellos de texto "NN / 08"
+- **THEN** hay 7 indicadores `.progreso` y cada sección pinta tantos cuadrados como su número (`#metodo` 2 … `#empresas` 8), sin sellos de texto "NN / 08"
 
 #### Scenario: Contacto invertido
 - **WHEN** se inspecciona `#contacto`

@@ -1,4 +1,4 @@
-id = "mailto-por-grupo"
+id = "menú-de-tres-enlaces"
 description = ""
 archetype = "PF"
 status = "active"
@@ -6,6 +6,6 @@ superseded_by = ""
 authored_with = "0.13.0"
 
 [[tests.shell]]
-command = "node scripts/check-visual.mjs --only correo"
+command = "node scripts/check-visual.mjs --only menu"
 timeout_seconds = 120
 tool_version = "0.13.0"

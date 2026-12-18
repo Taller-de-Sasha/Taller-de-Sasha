@@ -35,7 +35,7 @@ const expired = () => new Date() > new Date(`${senaDate()}T23:59:59-03:00`);
 export const copyChecks = {
   "hero-datos": () => HERO_FACTS.flatMap((f) => need(heroText().includes(f), `el hero no muestra '${f}'`)),
   anotarme: () =>
-    need(/Anotarme/.test(norm(first(section("contacto"), /<h2[\s\S]*?<\/h2>/))), "el h2 de #contacto no dice 'Anotarme'"),
+    need(/Precio y anotarme/.test(norm(first(section("contacto"), /<h2[\s\S]*?<\/h2>/))), "el h2 de #contacto no dice 'Precio y anotarme'"),
   pie: () => [
     ...need(/mailto:taller@saxa\.xyz/.test(footer()), "el pie no tiene el correo"),
     ...forbid(/href="#empresas"/.test(footer()), "el pie repite el enlace a #empresas"),
@@ -43,19 +43,15 @@ export const copyChecks = {
   ],
   precio: () => [
     ...need(senaDate() !== "", "la fecha límite para anotarse no está en <time datetime>"),
-    ...need(/<ul class="condiciones"/.test(section("precio")), "las condiciones de pago no son una lista en #precio"),
+    ...need(/<ul class="condiciones"/.test(section("contacto")), "las condiciones de pago no son una lista en #contacto"),
   ],
   faq: () => [
-    ...need(/href="#precio"/.test(section("preguntas")), "el FAQ no remite a #precio"),
+    ...need(/href="#contacto"/.test(section("preguntas")), "el FAQ no remite a #contacto (precio)"),
     ...forbid(count(norm(html), /no llega a 3 personas/g) !== 1, "la regla de las 3 personas no está exactamente una vez"),
   ],
   enlaces: () => [
-    ...forbid(
-      count(section("grupos"), /class="sr-only"/g) < 3,
-      "los enlaces por grupo no dicen a qué grupo anotan",
-    ),
-    ...need(norm(section("grupos")).includes("taller@saxa.xyz"), "#grupos no muestra el correo como texto"),
     ...need(norm(section("grupos")).includes("UTC-3"), "#grupos no aclara UTC-3"),
+    ...need(/href="#contacto"/.test(section("grupos")), "#grupos no remite a #contacto para anotarse"),
   ],
   filtro: () => [
     ...need(/consultor[ií]a/.test(norm(section("empresas"))) && /urgencia/.test(norm(section("empresas"))), "#empresas no dice que es aparte del taller ni que no resuelve urgencias"),
@@ -76,5 +72,5 @@ export const copyChecks = {
     ...forbid(meta("description").length > MAX_DESCRIPTION, `la description supera ${MAX_DESCRIPTION} caracteres`),
     ...need(/<link rel="icon"/.test(head()), "falta <link rel=icon> (evita el 404 de favicon.ico)"),
   ],
-  vencimiento: () => forbid(expired(), `la fecha límite para anotarse venció el ${senaDate()}: refrescar fechas y precio en #precio y #contacto (ticket 4jl)`),
+  vencimiento: () => forbid(expired(), `la fecha límite para anotarse venció el ${senaDate()}: refrescar fechas y precio en #contacto (ticket 4jl)`),
 };

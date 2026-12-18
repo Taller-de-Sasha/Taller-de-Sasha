@@ -13,13 +13,13 @@ import { CERAMICA, count, first, forbid, matches, need, norm } from "./util.mjs"
 const TITULO = "Taller de oficio con IA";
 const FRASE = "Cambió el material. El oficio sigue.";
 const PROBLEMA = "rehacer lo que salió mal";
-const WANT_IDS = ["metodo", "encuentro", "sobre-mi", "grupos", "preguntas", "precio", "contacto", "empresas"];
-const WANT_NAV = ["#grupos", "#preguntas", "#precio", "#contacto"];
+const WANT_IDS = ["metodo", "encuentro", "sobre-mi", "grupos", "preguntas", "contacto", "empresas"];
+const WANT_NAV = ["#grupos", "#preguntas", "#contacto"];
 const TOOLS = ["regla", "escuadra", "lápiz"];
 const EJEMPLOS = ["planilla", "prompt", "script"];
 const NO_PROGRAMAR = /no hace falta (saber )?programar/i;
 const PLANES = ["1 mes", "$200.000", "Plan de 3 meses", "12 encuentros", "$500.000", "$100.000", "14 semanas"];
-const HERO_CTA = /<a class="cta" href="mailto:taller@saxa\.xyz\?subject=/;
+const HERO_CTA = /<a class="cta" href="#contacto"/;
 
 const ctaErrors = (hero) => {
   const n = count(hero, /class="cta"/g);
@@ -35,7 +35,7 @@ const heroErrors = (hero) => [
     "el sello del hero no dice que no hace falta programar",
   ),
   ...forbid(/cer[aá]mica|taza/i.test(norm(hero)), "el hero menciona cerámica/taza"),
-  ...need(HERO_CTA.test(hero), "el botón del hero no abre el correo directo"),
+  ...need(HERO_CTA.test(hero), "el botón del hero no lleva a #contacto"),
   ...forbid(count(hero, /<a /g) !== 1, `el hero ofrece ${count(hero, /<a /g)} enlaces (debe ser solo el botón)`),
   ...forbid(/Universidad de Buenos Aires|consultor[ií]a|urgencia/.test(norm(hero)), "el hero repite la bio o la aclaración de consultoría"),
   ...ctaErrors(hero),
@@ -45,8 +45,10 @@ const heroBlock = () => first(html, /<section[^>]*class="hero[\s\S]*?<\/section>
 const sectionIds = () =>
   [...first(html, /<main[\s\S]*?<\/main>/).matchAll(/<section[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
 const PRESENT = [
-  [() => /id="clinica"/.test(section("precio")), "#clinica no está dentro de #precio"],
-  [() => !/\$\d/.test(section("grupos")), "#grupos muestra precios: viven solo en #precio"],
+  [() => /id="clinica"/.test(section("contacto")), "#clinica no está dentro de #contacto"],
+  [() => !/\$\d/.test(section("grupos")), "#grupos muestra precios: viven solo en #contacto"],
+  [() => !/mailto:|<form|<button/.test(section("grupos")), "#grupos tiene acciones: solo informa, se actúa en #contacto"],
+  [() => !/id="precio"/.test(html), "queda una sección o ancla #precio aparte"],
   [() => !/id="programan"/.test(html), "queda la sección aparte #programan"],
   [() => count(section("grupos"), /<article class="slot[ "]/g) === 3, "#grupos no tiene las tres tarjetas juntas"],
   [() => norm(section("grupos")).includes("Para quienes programan todos los días"), "#grupos no etiqueta el grupo de quienes programan"],
@@ -55,7 +57,7 @@ const PRESENT = [
 const navHrefs = () => matches(first(html, /<nav[\s\S]*?<\/nav>/), /href="([^"]+)"/g);
 const navErrors = () => [
   ...forbid(navHrefs().join(",") !== WANT_NAV.map((a) => `href="${a}"`).join(","), `el nav enlaza [${navHrefs()}] y debe enlazar ${WANT_NAV}`),
-  ...need(/Grupos\s+Preguntas\s+Precio\s+Anotarme/.test(norm(first(html, /<nav[\s\S]*?<\/nav>/))), "el nav no dice 'Grupos, Preguntas, Precio, Anotarme' en ese orden"),
+  ...need(/Grupos\s+Preguntas\s+Precio y anotarme/.test(norm(first(html, /<nav[\s\S]*?<\/nav>/))), "el nav no dice 'Grupos, Preguntas, Precio y anotarme' en ese orden"),
 ];
 
 const cards = () => matches(section("metodo"), /<article class="card"[\s\S]*?<\/article>/g);
@@ -63,9 +65,6 @@ const heads = () => cards().map((c) => norm(first(c, /<h3[\s\S]*?<\/h3>/)).toLow
 
 const faqItems = () => matches(section("preguntas"), /<details[\s\S]*?<\/details>/g);
 const openItems = () => count(section("preguntas"), /<details[^>]*\sopen/g);
-
-const mailtos = () =>
-  matches(section("grupos"), /href="mailto:taller@saxa\.xyz\?subject=[^"]+"/g);
 
 export const contentChecks = {
   hero: () => (heroBlock() ? heroErrors(heroBlock()) : ["no hay hero"]),
@@ -75,9 +74,10 @@ export const contentChecks = {
   ],
   menu: () => navErrors(),
   planes: () => [
-    ...forbid(count(section("precio"), /<article class="slot"/g) !== 2, "#precio no tiene dos tarjetas (1 mes y plan de 3 meses)"),
-    ...PLANES.flatMap((p) => need(norm(section("precio")).includes(p), `#precio no muestra '${p}'`)),
-    ...forbid(count(section("precio"), /href="mailto:taller@saxa\.xyz\?subject=Quiero%20anotarme/g) !== 2, "cada plan debe tener su botón de correo"),
+    ...forbid(count(section("contacto"), /<input type="radio" name="plan"/g) !== 2, "#contacto no tiene dos planes seleccionables"),
+    ...forbid(count(section("contacto"), /<input type="radio" name="grupo"/g) !== 3, "#contacto no tiene los tres grupos seleccionables"),
+    ...PLANES.flatMap((p) => need(norm(section("contacto")).includes(p), `#contacto no muestra '${p}'`)),
+    ...need(/<form[^>]*action="mailto:taller@saxa\.xyz/.test(section("contacto")), "#contacto no tiene el formulario que abre el correo"),
   ],
   "sin-ceramica": () => forbid(CERAMICA.test(norm(html)), "la página menciona cerámica/taza: queda una sola metáfora, la carpintería"),
   metodo: () => [
@@ -87,9 +87,9 @@ export const contentChecks = {
   correo: () => [
     ...forbid(/hola@tallerdesasha\.com/.test(html), "queda hola@tallerdesasha.com"),
     ...need(norm(html).includes("taller@saxa.xyz"), "taller@saxa.xyz no aparece como texto"),
-    ...forbid(mailtos().length < 3, `#grupos tiene ${mailtos().length} mailto con asunto (deben ser >= 3)`),
-    ...mailtos().flatMap((l) => forbid(/ |á|é|í|ó|ú|ñ/.test(l), `mailto sin codificar: ${l.slice(0, 60)}`)),
-    ...need(/href="mailto:taller@saxa\.xyz[^"]*"/.test(section("contacto")), "#contacto sin mailto a taller@saxa.xyz"),
+    ...need(norm(section("contacto")).includes("taller@saxa.xyz"), "#contacto no muestra el correo como texto"),
+    ...need(/<form[^>]*action="mailto:taller@saxa\.xyz\?subject=[^" ]+"/.test(section("contacto")), "#contacto sin formulario con action mailto codificado"),
+    ...forbid(/mailto:/.test(section("grupos")), "#grupos tiene enlaces mailto: solo se anota desde #contacto"),
   ],
   "faq-desplegable": () => [
     ...forbid(/<dl/.test(section("preguntas")), "el FAQ sigue siendo una lista <dl> plana"),
