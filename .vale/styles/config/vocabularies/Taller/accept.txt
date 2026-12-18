@@ -33,3 +33,5 @@ npm
 [Rr]edimensiona
 [Qq]ueries
 [Ss]hebang
+[Ss]cripts?
+[Pp]rompts?
