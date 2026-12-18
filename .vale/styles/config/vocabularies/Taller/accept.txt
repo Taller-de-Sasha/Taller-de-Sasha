@@ -35,3 +35,7 @@ npm
 [Ss]hebang
 [Ss]cripts?
 [Pp]rompts?
+[Ff]rameworks?
+Geoffrey
+Huntley
+Lisp
