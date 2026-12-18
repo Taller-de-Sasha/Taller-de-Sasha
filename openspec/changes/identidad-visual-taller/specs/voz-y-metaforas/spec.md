@@ -28,15 +28,16 @@ La página SHALL tener, tras el hero, en este orden, las secciones `#metodo`,
 `#encuentro`, `#sobre-mi`, `#grupos` (que contiene las tres tarjetas de
 grupos juntas, la del miércoles 19 hs etiquetada "Para quienes programan todos
 los días", solo informativa: sin precios, botones ni enlaces de correo),
-`#preguntas` (donde la Clínica de Obra 1:1 es una pregunta, `#clinica`),
-`#contacto` ("Precio y anotarme") y `#empresas`. No SHALL existir una sección
-aparte para quienes programan ni una aparte para el precio, y la Clínica de
-Obra SHALL NOT estar en `#contacto`: ahí solo se elige plan y se anota. Cada ancla SHALL tener
+`#preguntas`, `#contacto` ("Precio y anotarme") y `#empresas`. La Clínica de
+Obra 1:1 SHALL describirse al final de `#grupos` (`#clinica`), sin precio,
+botones ni enlaces de correo, y SHALL tener su tarjeta con precio y botón en
+`#contacto`; SHALL NOT estar en el FAQ. No SHALL existir una sección aparte para quienes programan ni una aparte
+para el precio. Cada ancla SHALL tener
 `scroll-margin-top` para no quedar tapada por el encabezado fijo.
 
 #### Scenario: Orden e ids
 - **WHEN** se listan los `id` de las secciones de `<main>` en orden
-- **THEN** son `metodo`, `encuentro`, `sobre-mi`, `grupos`, `preguntas`, `contacto`, `empresas`, `#clinica` es una pregunta del FAQ y `contacto` no la menciona, `grupos` tiene tres tarjetas `.slot` sin precios ni `mailto:`, y no existen `#programan` ni `#precio`
+- **THEN** son `metodo`, `encuentro`, `sobre-mi`, `grupos`, `preguntas`, `contacto`, `empresas`, `#clinica` está al final de `grupos`, `contacto` tiene su tarjeta de Clínica de Obra, `preguntas` no la menciona, `grupos` tiene tres tarjetas `.slot` sin precios ni `mailto:`, y no existen `#programan` ni `#precio`
 
 #### Scenario: Anclas visibles
 - **WHEN** se inspecciona `styles.css`
@@ -56,7 +57,8 @@ con el mismo vocabulario que los títulos de sección.
 donde vive el costo. SHALL ofrecer dos tarjetas de plan: "1 mes" ($200.000: 4
 encuentros de $50.000; enero tiene 3, $150.000) y "Plan de 3 meses" ($500.000:
 12 encuentros, ahorro de $100.000 frente a pagar mes a mes, a usar dentro de 14
-semanas, pago único). El botón de cada tarjeta SHALL abrir, sin JavaScript
+semanas, pago único) y una tarjeta de la Clínica de Obra 1:1 ($65.000 por
+sesión, con enlace de correo). El botón de cada tarjeta SHALL abrir, sin JavaScript
 (atributo `popover`), un formulario con la elección del grupo (lunes 19 hs,
 miércoles 10 hs, miércoles 19 hs para quienes programan) y el nombre, cuyo envío
 abre el correo con plan, grupo y nombre armados. La seña de $50.000 se descuenta

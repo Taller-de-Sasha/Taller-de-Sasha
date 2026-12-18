@@ -64,8 +64,9 @@ const formulariosErrors = () => [
 const sectionIds = () =>
   [...first(html, /<main[\s\S]*?<\/main>/).matchAll(/<section[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
 const PRESENT = [
-  [() => /<details id="clinica"/.test(section("preguntas")), "la Clínica de Obra no es una pregunta del FAQ (#clinica)"],
-  [() => !/clinica|Clínica/.test(section("contacto")), "la Clínica de Obra está en #contacto: no es una acción de inscripción"],
+  [() => /<div class="clinica">\s*<h3 id="clinica">/.test(section("grupos")), "la Clínica de Obra no está en #grupos (#clinica)"],
+  [() => !/clinica|Clínica/.test(section("preguntas")), "la Clínica de Obra está en el FAQ: se describe en #grupos y se pide en #contacto"],
+  [() => /<article class="slot slot-wide">\s*<h3>Clínica de Obra · 1:1<\/h3>\s*<p class="plan-precio">\$65\.000<\/p>[\s\S]*?<a class="cta" href="mailto:taller@saxa\.xyz/.test(section("contacto")), "#contacto no tiene la tarjeta de la Clínica de Obra ($65.000, con enlace de correo)"],
   [() => !/\$\d/.test(section("grupos")), "#grupos muestra precios: viven solo en #contacto"],
   [() => !/mailto:|<form|<button/.test(section("grupos")), "#grupos tiene acciones: solo informa, se actúa en #contacto"],
   [() => !/id="precio"/.test(html), "queda una sección o ancla #precio aparte"],

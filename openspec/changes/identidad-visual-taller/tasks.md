@@ -31,6 +31,8 @@
 
 - [x] 4.12 (2026-12-18) Correcciones de la revisión Rule of 5: el botón del hero entra en la primera pantalla de 360×740 (hero sin la frase que repite `#metodo`, datos y lede más chicos en móvil; check `hero-movil`); se retiran las condiciones del plan de 3 meses que no estaban en las revisiones (no devolución, recuperar faltas) y se agrega "Después del 6 de enero, escribime y te digo si hay lugar"; la Clínica de Obra pasa de `#contacto` a una pregunta del FAQ ("¿Hay algo 1:1?"); los dos formularios son diálogos con nombre (`role`, `aria-labelledby`), muestran el correo, enfocan el primer radio y un check verifica que sean iguales; comentarios HTML sobre los horarios escritos a mano; enlace "Saltar al contenido" (check `saltar`); menú de 12,8 px y 40 px de alto táctil.
 
+- [x] 4.13 (2026-12-18) La Clínica de Obra 1:1 se describe al final de `#grupos` (`#clinica`, sin precio ni enlace de correo) y tiene su tarjeta en `#contacto` ($65.000 por sesión, enlace de correo); sale del FAQ.
+
 ## 5. Verificación (REFACTOR)
 - [x] 5.1 `node scripts/check-visual.mjs` en verde; `npm run build`.
 - [x] 5.2 Captura clara y oscura a 360 px y a escritorio; probar «Siguiente» del widget (manual) y anotarlo.

@@ -655,6 +655,10 @@ main > .contact::before {
   font: inherit;
 }
 
+.clinica {
+  margin-top: 2rem;
+}
+
 .cerrar {
   padding: 0.7rem 1.3rem;
   font-family: var(--mono);

@@ -27,9 +27,8 @@ regla > escuadra > lápiz se ve por peso y tamaño.
   - taller literario: dinámica de cada encuentro.
 - Nueva estructura, una pregunta del visitante por sección: hero → `#metodo`
   (qué se trabaja: regla, escuadra, lápiz) → `#encuentro` (cómo es una clase)
-  → `#sobre-mi` → `#grupos` (tres tarjetas juntas, solo informativas) →
-  `#preguntas` (FAQ sin repetir el formato; la Clínica de Obra es una
-  pregunta) → `#contacto` ("Precio y anotarme": único lugar donde se actúa) →
+  → `#sobre-mi` → `#grupos` (tres tarjetas juntas y la descripción de la Clínica de Obra, solo informativas) →
+  `#preguntas` (FAQ sin repetir el formato) → `#contacto` ("Precio y anotarme": único lugar donde se actúa) →
   `#empresas`.
 - Las tres tarjetas del método pasan a ser herramientas del banco: regla (lo
   que medís: datos y resultados), escuadra (procesos) y lápiz (registro).
