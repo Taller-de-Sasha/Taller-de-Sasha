@@ -2,6 +2,7 @@
 title: Cómo funciona este blog
 date: 2026-12-17
 description: Cada post es un archivo Markdown y cada archivo es una página con su propia dirección.
+draft: true
 ---
 
 Cada post es un archivo en la carpeta `posts/`. El nombre del archivo es la
