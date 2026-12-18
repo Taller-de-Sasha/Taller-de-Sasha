@@ -1,6 +1,6 @@
 # Taller de Sasha
 
-> Taller de oficio con IA: grupos chicos y virtuales, una vez por semana, para armar herramientas y chequear lo que la IA devuelve. No hace falta programar. Lo coordina Sasha.
+> Taller de oficio con IA: grupos chicos y virtuales, una vez por semana, para armar herramientas y chequear resultados de IA. No hace falta programar. Lo coordina Sasha.
 
 ## Sitio
 

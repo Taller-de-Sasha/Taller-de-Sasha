@@ -12,7 +12,7 @@ import { CERAMICA, count, first, forbid, matches, need, norm } from "./util.mjs"
 
 const TITULO = "Taller de oficio con IA";
 const FRASE = "Cambió el material. El oficio sigue.";
-const PROBLEMA = "rehacer lo que hizo mal";
+const PROBLEMA = "rehacer lo que salió mal";
 const WANT_IDS = ["metodo", "encuentro", "sobre-mi", "grupos", "preguntas", "contacto", "empresas"];
 const WANT_NAV = ["#grupos", "#preguntas", "#contacto"];
 const TOOLS = ["regla", "escuadra", "lápiz"];

@@ -3,9 +3,9 @@
 ### Requirement: Línea central: cambió el material, el oficio sigue
 El hero SHALL mostrar el título "Taller de oficio con IA", la frase "Cambió el
 material. El oficio sigue." y una pregunta que nombre el problema del visitante
-("rehacer lo que hizo mal"). SHALL dar ejemplos concretos de lo que se trae
+("rehacer lo que salió mal"). SHALL dar ejemplos concretos de lo que se trae
 (una planilla, un prompt, un script) y nombrar en lenguaje llano las tres
-prácticas (definir cómo sabés que está bien, qué le dejás a la IA, anotar qué
+prácticas (definir cómo sabés que está bien, qué parte del trabajo se automatiza, anotar qué
 probaste), sin explicar la metáfora madera → melamina, que vive en `#metodo`.
 El sello del hero SHALL decir que no hace falta programar, y la línea de
 horarios SHALL etiquetar el grupo de quienes programan y mostrar el precio
@@ -17,7 +17,7 @@ secciones ni la aclaración de consultoría: cada una vive en una sola sección.
 
 #### Scenario: Hero
 - **WHEN** se lee el hero
-- **THEN** contiene el título, la frase, "rehacer lo que hizo mal", los ejemplos "planilla", "prompt" y "script" y "no hace falta programar" en el sello; no contiene "cerámica", "taza", la credencial de quien coordina ni "consultoría" o "urgencia"; su único enlace es el botón primario `.cta`, que abre un `mailto:` a `taller@saxa.xyz`
+- **THEN** contiene el título, la frase, "rehacer lo que salió mal", los ejemplos "planilla", "prompt" y "script" y "no hace falta programar" en el sello; no contiene "cerámica", "taza", la credencial de quien coordina ni "consultoría" o "urgencia"; su único enlace es el botón primario `.cta`, que abre un `mailto:` a `taller@saxa.xyz`
 
 #### Scenario: Horario de quienes programan
 - **WHEN** se lee la línea de horarios del hero
