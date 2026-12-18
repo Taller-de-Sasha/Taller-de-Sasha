@@ -74,10 +74,13 @@ export const contentChecks = {
   ],
   menu: () => navErrors(),
   planes: () => [
-    ...forbid(count(section("contacto"), /<input type="radio" name="plan"/g) !== 2, "#contacto no tiene dos planes seleccionables"),
-    ...forbid(count(section("contacto"), /<input type="radio" name="grupo"/g) !== 3, "#contacto no tiene los tres grupos seleccionables"),
+    ...forbid(count(section("contacto"), /<article class="slot"/g) !== 2, "#contacto no tiene dos tarjetas de plan"),
+    ...forbid(count(section("contacto"), /<button class="cta" type="button" popovertarget="/g) !== 2, "cada tarjeta de plan debe tener su botón que abre el formulario"),
+    ...forbid(count(section("contacto"), /<div id="anotarme-[^"]+" class="formulario" popover>/g) !== 2, "#contacto no tiene los dos formularios (popover)"),
+    ...forbid(count(section("contacto"), /<input type="hidden" name="plan"/g) !== 2, "cada formulario debe llevar su plan"),
+    ...forbid(count(section("contacto"), /<input type="radio" name="grupo"/g) !== 6, "cada formulario debe ofrecer los tres grupos"),
+    ...forbid(count(section("contacto"), /<form[^>]*action="mailto:taller@saxa\.xyz/g) !== 2, "cada formulario debe abrir el correo a taller@saxa.xyz"),
     ...PLANES.flatMap((p) => need(norm(section("contacto")).includes(p), `#contacto no muestra '${p}'`)),
-    ...need(/<form[^>]*action="mailto:taller@saxa\.xyz/.test(section("contacto")), "#contacto no tiene el formulario que abre el correo"),
   ],
   "sin-ceramica": () => forbid(CERAMICA.test(norm(html)), "la página menciona cerámica/taza: queda una sola metáfora, la carpintería"),
   metodo: () => [

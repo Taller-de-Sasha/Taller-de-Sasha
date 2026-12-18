@@ -292,45 +292,66 @@
 
       <section id="contacto" class="section wrap contact">
         <h2><span class="progreso" aria-hidden="true"></span> Precio y anotarme</h2>
-        <p>En pesos argentinos, por persona. Elegí el plan y el grupo, y escribime.</p>
-        <form class="inscripcion" action="mailto:taller@saxa.xyz?subject=Quiero%20anotarme%20al%20taller" method="post" enctype="text/plain">
-          <fieldset>
-            <legend>1. Plan</legend>
-            <div class="schedule">
-              <label class="slot opcion">
-                <input type="radio" name="plan" value="1 mes" required>
-                <strong class="titulo">1 mes</strong>
-                <span class="plan-precio">$200.000</span>
-                <span>4 encuentros de <strong>$50.000</strong>, aunque el mes tenga cinco semanas. Enero tiene 3: <strong>$150.000</strong>. Seguís mes a mes.</span>
-              </label>
-              <label class="slot opcion">
-                <input type="radio" name="plan" value="Plan de 3 meses (12 encuentros)" required>
-                <strong class="titulo">Plan de 3 meses</strong>
-                <span class="plan-precio">$500.000</span>
-                <span>12 encuentros. Ahorrás <strong>$100.000</strong> frente a pagar mes a mes. Los usás dentro de 14 semanas. Pagás una sola vez.</span>
-              </label>
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>2. Grupo</legend>
-            <label><input type="radio" name="grupo" value="Lunes 19 hs" required> Lunes · 19&nbsp;hs</label>
-            <label><input type="radio" name="grupo" value="Miércoles 10 hs" required> Miércoles · 10&nbsp;hs</label>
-            <label><input type="radio" name="grupo" value="Miércoles 19 hs (para quienes programan)" required> Miércoles · 19&nbsp;hs · para quienes programan</label>
-          </fieldset>
-          <fieldset>
-            <legend>3. Tus datos</legend>
-            <label>Tu nombre <input type="text" name="nombre" autocomplete="name" required></label>
+        <p>En pesos argentinos, por persona. Elegí un plan y anotate.</p>
+        <div class="schedule">
+          <article class="slot">
+            <h3>1 mes</h3>
+            <p class="plan-precio">$200.000</p>
+            <p>4 encuentros de <strong>$50.000</strong>, aunque el mes tenga cinco semanas. Enero tiene 3: <strong>$150.000</strong>. Seguís mes a mes.</p>
+            <button class="cta" type="button" popovertarget="anotarme-1-mes">Anotarme por 1 mes</button>
+          </article>
+          <article class="slot">
+            <h3>Plan de 3 meses</h3>
+            <p class="plan-precio">$500.000</p>
+            <p>12 encuentros. Ahorrás <strong>$100.000</strong> frente a pagar mes a mes. Los usás dentro de 14 semanas. Pagás una sola vez.</p>
+            <button class="cta" type="button" popovertarget="anotarme-3-meses">Anotarme al plan de 3 meses</button>
+          </article>
+        </div>
+        <div class="actions">
+          <a class="link-secundario" href="mailto:taller@saxa.xyz?subject=Quiero%20una%20charla%20de%2015%20min&amp;body=Hola%20Sasha%2C%20tengo%20dudas%20sobre%20el%20taller.%20Lo%20que%20quiero%20saber%20es%3A%20">Pedir una charla de 15&nbsp;min</a>
+        </div>
+        <p class="mail-line">¿No se abre el correo? Escribí a taller@saxa.xyz con el plan y el grupo.</p>
+        <div id="anotarme-1-mes" class="formulario" popover>
+          <form action="mailto:taller@saxa.xyz?subject=Quiero%20anotarme%20%E2%80%94%201%20mes" method="post" enctype="text/plain">
+            <h3>Anotarme · 1 mes · $200.000</h3>
+            <input type="hidden" name="plan" value="1 mes">
+            <fieldset>
+              <legend>Grupo</legend>
+              <label><input type="radio" name="grupo" value="Lunes 19 hs" required> Lunes · 19&nbsp;hs</label>
+              <label><input type="radio" name="grupo" value="Miércoles 10 hs" required> Miércoles · 10&nbsp;hs</label>
+              <label><input type="radio" name="grupo" value="Miércoles 19 hs (para quienes programan)" required> Miércoles · 19&nbsp;hs · para quienes programan</label>
+            </fieldset>
+            <label>Tu nombre <input type="text" name="nombre" autocomplete="name" required autofocus></label>
             <label>Qué te gustaría armar o resolver (opcional) <input type="text" name="armar"></label>
-          </fieldset>
-          <div class="actions">
-            <button class="cta" type="submit">Anotarme</button>
-            <a class="link-secundario" href="mailto:taller@saxa.xyz?subject=Quiero%20una%20charla%20de%2015%20min&amp;body=Hola%20Sasha%2C%20tengo%20dudas%20sobre%20el%20taller.%20Lo%20que%20quiero%20saber%20es%3A%20">Pedir una charla de 15&nbsp;min</a>
-          </div>
-          <p class="mail-line">Se abre tu correo con el mensaje armado. ¿No se abre? Escribí a taller@saxa.xyz con el plan y el grupo.</p>
-        </form>
+            <div class="actions">
+              <button class="cta" type="submit">Anotarme</button>
+              <button class="cerrar" type="button" popovertarget="anotarme-1-mes" popovertargetaction="hide">Cerrar</button>
+            </div>
+            <p class="mail-line">Se abre tu correo con el mensaje armado.</p>
+          </form>
+        </div>
+        <div id="anotarme-3-meses" class="formulario" popover>
+          <form action="mailto:taller@saxa.xyz?subject=Quiero%20anotarme%20%E2%80%94%20Plan%20de%203%20meses" method="post" enctype="text/plain">
+            <h3>Anotarme · Plan de 3 meses · $500.000</h3>
+            <input type="hidden" name="plan" value="Plan de 3 meses (12 encuentros)">
+            <fieldset>
+              <legend>Grupo</legend>
+              <label><input type="radio" name="grupo" value="Lunes 19 hs" required> Lunes · 19&nbsp;hs</label>
+              <label><input type="radio" name="grupo" value="Miércoles 10 hs" required> Miércoles · 10&nbsp;hs</label>
+              <label><input type="radio" name="grupo" value="Miércoles 19 hs (para quienes programan)" required> Miércoles · 19&nbsp;hs · para quienes programan</label>
+            </fieldset>
+            <label>Tu nombre <input type="text" name="nombre" autocomplete="name" required autofocus></label>
+            <label>Qué te gustaría armar o resolver (opcional) <input type="text" name="armar"></label>
+            <div class="actions">
+              <button class="cta" type="submit">Anotarme</button>
+              <button class="cerrar" type="button" popovertarget="anotarme-3-meses" popovertargetaction="hide">Cerrar</button>
+            </div>
+            <p class="mail-line">Se abre tu correo con el mensaje armado.</p>
+          </form>
+        </div>
         <h3>Cómo sigue</h3>
         <ol class="ronda">
-          <li>Elegís el plan y el grupo, y mandás el mensaje hasta el <strong>miércoles <time datetime="2027-01-06">6 de enero de 2027</time></strong>.</li>
+          <li>Elegís un plan, completás el formulario y mandás el mensaje hasta el <strong>miércoles <time datetime="2027-01-06">6 de enero de 2027</time></strong>.</li>
           <li>Cuando el grupo llega a 3 personas, te confirmo el lugar.</li>
           <li>Pagás una seña de <strong>$50.000</strong> por transferencia (te paso los datos por correo).</li>
           <li>Pagás el saldo después del primer encuentro: el total menos la seña (<strong>$100.000</strong> si es solo enero, <strong>$450.000</strong> en el plan de 3 meses).</li>

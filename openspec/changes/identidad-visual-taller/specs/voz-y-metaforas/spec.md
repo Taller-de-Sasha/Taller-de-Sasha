@@ -52,18 +52,19 @@ con el mismo vocabulario que los títulos de sección.
 
 ### Requirement: Precio y anotarse en un solo lugar
 `#contacto` ("Precio y anotarme") SHALL ser el único lugar donde se actúa y
-donde vive el costo. SHALL ofrecer dos tarjetas de plan seleccionables: "1 mes"
-($200.000: 4 encuentros de $50.000; enero tiene 3, $150.000) y "Plan de 3
-meses" ($500.000: 12 encuentros, ahorro de $100.000 frente a pagar mes a mes,
-a usar dentro de 14 semanas, pago único); la elección del grupo (lunes 19 hs,
-miércoles 10 hs, miércoles 19 hs para quienes programan) y un solo botón
-"Anotarme" que abre el correo con plan, grupo y nombre armados. La seña de
-$50.000 se descuenta del total en ambos planes. El hero conserva solo
-"$200.000 por mes". Fondo invertido (`--ink`).
+donde vive el costo. SHALL ofrecer dos tarjetas de plan: "1 mes" ($200.000: 4
+encuentros de $50.000; enero tiene 3, $150.000) y "Plan de 3 meses" ($500.000:
+12 encuentros, ahorro de $100.000 frente a pagar mes a mes, a usar dentro de 14
+semanas, pago único). El botón de cada tarjeta SHALL abrir, sin JavaScript
+(atributo `popover`), un formulario con la elección del grupo (lunes 19 hs,
+miércoles 10 hs, miércoles 19 hs para quienes programan) y el nombre, cuyo envío
+abre el correo con plan, grupo y nombre armados. La seña de $50.000 se descuenta
+del total en ambos planes. El hero conserva solo "$200.000 por mes". Fondo
+invertido (`--ink`).
 
 #### Scenario: Planes de precio
 - **WHEN** se lee `#contacto`
-- **THEN** hay dos opciones de plan (radio `plan`: "1 mes" con $200.000 y "Plan de 3 meses" con 12 encuentros, $500.000, $100.000 de ahorro y 14 semanas), tres opciones de grupo (radio `grupo`) y un `<form>` con `action` `mailto:taller@saxa.xyz`; `#grupos` no muestra ningún precio
+- **THEN** hay dos tarjetas ("1 mes" con $200.000 y "Plan de 3 meses" con 12 encuentros, $500.000, $100.000 de ahorro y 14 semanas), cada una con un botón que abre su formulario `popover`; cada formulario lleva su plan oculto, las tres opciones de grupo y un `action` `mailto:taller@saxa.xyz`; `#grupos` no muestra ningún precio
 
 ### Requirement: Reparto de metáforas por sección
 La carpintería SHALL ser la identidad visual y el vocabulario de `#metodo`; el
@@ -81,14 +82,14 @@ carpintería, sostiene la página.
 - **THEN** hay exactamente tres tarjetas que nombran regla (lo que medís: datos y resultados), escuadra (procesos: qué es fijo y qué va a la IA) y lápiz (registro de decisiones)
 
 ### Requirement: Anotarse por correo
-La inscripción SHALL hacerse solo desde el formulario de `#contacto`, que
-envía al correo `taller@saxa.xyz` el plan, el grupo y el nombre. El correo SHALL
+La inscripción SHALL hacerse solo desde los formularios de `#contacto`, que
+envían al correo `taller@saxa.xyz` el plan, el grupo y el nombre. El correo SHALL
 mostrarse también como texto copiable junto al botón, para quien no tenga
 cliente de correo. `#grupos` no SHALL tener botones ni enlaces `mailto:`.
 
 #### Scenario: Un solo lugar para anotarse
 - **WHEN** se inspecciona la página
-- **THEN** `#contacto` tiene el formulario con `action` `mailto:taller@saxa.xyz`, `#grupos` no contiene ningún `mailto:` y no existe `hola@tallerdesasha.com`
+- **THEN** `#contacto` tiene los formularios con `action` `mailto:taller@saxa.xyz`, `#grupos` no contiene ningún `mailto:` y no existe `hola@tallerdesasha.com`
 
 #### Scenario: Correo como texto
 - **WHEN** se lee `#contacto`
