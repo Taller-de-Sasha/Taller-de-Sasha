@@ -4,9 +4,10 @@
  *   blog/llms.txt, plus blog/series/<slug>/index.html for each series.
  * Responsibilities: read the posts, fail on duplicate slugs, sort by date
  *   (newest first), write the pages. Drafts (`draft: true`) are skipped
- *   unless `--drafts` is passed; even then they get a page of their own
- *   but never appear in the index, feed, llms.txt or a series. `ASSET_VERSION`
- *   (set by the deploy workflow) cache-busts the CSS/favicon URLs.
+ *   unless `--drafts` is passed; even then they get a page of their own and
+ *   a tagged entry in the index, but never appear in the feed, llms.txt or
+ *   a series. `ASSET_VERSION` (set by the deploy workflow) cache-busts the
+ *   CSS/favicon URLs.
  * Rationale: one page per post, addressed by its slug, with no runtime JS.
  *   The output (blog/) is generated and git-ignored; posts/ is the source.
  *   Only `just serve` passes `--drafts`, so the deployed site cannot show one.
@@ -62,7 +63,7 @@ const build = () => {
   const published = all.filter((p) => !p.draft);
   const series = groupSeries(published);
   rmSync(OUT_DIR, { recursive: true, force: true });
-  write(join(OUT_DIR, "index.html"), indexPage(published, site));
+  write(join(OUT_DIR, "index.html"), indexPage(all, site));
   write(join(OUT_DIR, "feed.xml"), rssFeed(published, site));
   write(join(OUT_DIR, "llms.txt"), llmsTxt(published, site));
   for (const group of series.values()) write(join(OUT_DIR, "series", group.slug, "index.html"), seriesPage(group, site));

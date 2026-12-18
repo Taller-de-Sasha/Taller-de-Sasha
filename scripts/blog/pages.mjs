@@ -75,8 +75,10 @@ const layout = (page, main, site) => `<!doctype html>
 </html>
 `;
 
+const DRAFT_TAG = '<span class="etiqueta-borrador">Borrador</span>';
+
 const DRAFT_BANNER =
-  '<p class="post-borrador"><strong>Borrador.</strong> Solo se ve en la vista previa local: no está en el índice, el feed ni el sitio publicado.</p>';
+  '<p class="post-borrador"><strong>Borrador.</strong> Solo se ve en la vista previa local: no está en el feed ni en el sitio publicado.</p>';
 
 // `group` holds the published posts of the post's series (undefined when the
 // post has no series, or when it is a draft and no sibling is published).
@@ -121,15 +123,16 @@ export const postPage = (post, site, group) =>
     site,
   );
 
-const indexItem = (post, { showSeries }) => `<li>
-          <p class="post-meta">${timeTag(post.date)}${showSeries && post.series ? ` · Serie ${seriesLink(post.series)}` : ""}</p>
+// A draft's series may have no page (no published sibling), so it gets no link.
+const indexItem = (post, { showSeries }) => `<li${post.draft ? ' class="es-borrador"' : ""}>
+          <p class="post-meta">${timeTag(post.date)}${post.draft ? ` · ${DRAFT_TAG}` : ""}${showSeries && post.series && !post.draft ? ` · Serie ${seriesLink(post.series)}` : ""}</p>
           <h2><a href="/blog/${post.slug}/">${esc(post.title)}</a></h2>
           ${post.description ? `<p>${esc(post.description)}</p>` : ""}
         </li>`;
 
 export const indexPage = (posts, site) =>
   layout(
-    { title: "Blog — Taller de Sasha", description: "", path: "/blog/", type: "website" },
+    { title: "Blog — Taller de Sasha", description: "", path: "/blog/", type: "website", noindex: posts.some((p) => p.draft) },
     `<main id="main" class="wrap post">
       <h1>Blog</h1>
       <ul class="posts">

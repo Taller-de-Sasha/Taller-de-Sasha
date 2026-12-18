@@ -27,7 +27,7 @@ new slug:
     printf '%s\n' "---" "title: ${title}" "date: $(date +%Y-%m-%d)" "description: " "draft: true" "---" "" > "$file"
     echo "Creado: $file (borrador; just serve → http://localhost:{{port}}/blog/${slug}/)"
 
-# Sirve el sitio en http://localhost:{{port}}, con los borradores de posts/ (sin enlazar)
+# Sirve el sitio en http://localhost:{{port}}, con los borradores de posts/ (marcados en el índice)
 serve:
     node scripts/build-blog.mjs --drafts
     @echo "→ http://localhost:{{port}}/index.html"

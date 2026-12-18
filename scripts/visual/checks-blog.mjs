@@ -158,7 +158,10 @@ const buildSite = (args = []) => {
   }
 };
 
-const LISTINGS = ["index.html", "feed.xml", "llms.txt", "series/mi-serie/index.html", "uno/index.html", "dos/index.html"];
+// The <li> (from its attributes on) that links to /blog/<slug>/ in an index page.
+const indexItem = (html, slug) => html.split("<li").find((chunk) => chunk.includes(`href="/blog/${slug}/"`)) ?? "";
+
+const LISTINGS = ["feed.xml", "llms.txt", "series/mi-serie/index.html", "uno/index.html", "dos/index.html"];
 const leaks = (site, label) =>
   LISTINGS.flatMap((f) => [
     ...need(site.has(f), `${label}: falta ${f}`),
@@ -169,10 +172,20 @@ const draftBuildErrors = () => {
   const prod = buildSite();
   const preview = buildSite(["--drafts"]);
   const page = preview.get("secreto/index.html") ?? "";
+  const index = preview.get("index.html") ?? "";
   return [
     ...leaks(prod, "build normal"),
+    ...need(prod.has("index.html"), "build normal: falta index.html"),
+    ...forbid(/secreto|solo-borrador|fantasma|Borrador/i.test(prod.get("index.html") ?? ""), "build normal: el índice menciona un borrador"),
     ...forbid([...prod.keys()].some((f) => /secreto|solo-borrador|fantasma|a-medias/.test(f)), "el build normal escribe una página de borrador"),
     ...leaks(preview, "build con --drafts"),
+    ...["secreto", "solo-borrador"].flatMap((slug) => {
+      const li = indexItem(index, slug);
+      return need(li.startsWith(' class="es-borrador">') && li.includes("etiqueta-borrador"), `la vista previa no lista ${slug} en el índice con fondo y etiqueta de borrador`);
+    }),
+    ...forbid(["uno", "dos"].some((slug) => /es-borrador|etiqueta-borrador/.test(indexItem(index, slug))), "el índice de la vista previa marca un post publicado como borrador"),
+    ...forbid(index.includes("/blog/series/serie-fantasma/"), "el índice de la vista previa enlaza la serie de un borrador, que no tiene página"),
+    ...need(index.includes('name="robots" content="noindex"'), "el índice de la vista previa no lleva noindex"),
     ...need(page.includes('<meta name="robots" content="noindex" />'), "la vista previa de un borrador no lleva noindex"),
     ...need(page.includes("Borrador"), "la vista previa de un borrador no avisa que es un borrador"),
     ...forbid(preview.has("secreto/index.md"), "un borrador tiene copia index.md (la lista llms.txt)"),

@@ -22,8 +22,9 @@ paso de build (Node, sin dependencias):
   la raíz es a mano). `just new <slug>` crea un borrador con su front
   matter. Sin dependencias: ver `scripts/build-blog.mjs`.
 - Borradores y series: `draft: true` deja un post fuera del build normal
-  (ni página, ni índice, ni RSS); `just serve` lo arma igual, sin
-  enlazar, en `/blog/<slug>/`. `series: Nombre` agrupa posts en
+  (ni página, ni índice, ni RSS); `just serve` lo arma igual, en
+  `/blog/<slug>/` y en el índice con fondo distinto y etiqueta
+  "Borrador". `series: Nombre` agrupa posts en
   `/blog/series/<nombre>/` con "parte N de M" y anterior/siguiente.
 
 Un post empieza con front matter:

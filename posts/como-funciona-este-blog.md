@@ -47,8 +47,9 @@ página. Para verlo mientras lo escribís:
 just serve
 ```
 
-Ese comando arma también los borradores y los deja en
-`/blog/mi-post/`, marcados con un aviso. Para publicarlo, borrá la línea
+Ese comando arma también los borradores. Aparecen en el índice con otro fondo
+y la etiqueta "Borrador", y cada uno tiene su página en `/blog/mi-post/` con un
+aviso. Siguen fuera del RSS y de las series. Para publicarlo, borrá la línea
 `draft: true` y revisá la fecha.
 
 ## Series
