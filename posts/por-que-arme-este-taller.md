@@ -13,9 +13,8 @@ Tuve una computadora desde chico. Me gusta resolver problemas. Programar casi
 siempre fue el obstáculo: instalar, configurar, que algo ande en mi
 computadora y en la tuya no.
 
-Con las herramientas de inteligencia artificial (IA) esa parte es más fácil:
-describís lo que necesitás y la herramienta genera el programa. Pero apareció
-otro problema.
+Con las herramientas de inteligencia artificial (IA), escribir el programa es
+más fácil: describís lo que necesitás y la herramienta lo genera.
 
 ## El error que no aparece
 
@@ -34,25 +33,22 @@ nadie leía el programa por dentro y todo seguía funcionando. Dividíamos las
 tareas y comprobábamos cada resultado.
 
 Hay una frase que me gusta: cualquiera puede construir un puente, pero solo un
-ingeniero lo hace con los recursos justos. Quiero esa idea a escala chica:
-herramientas que sirvan, hechas con lo justo.
+ingeniero lo hace con los recursos justos. Quiero esa idea a escala chica.
 
 ## Charly Vibes
 
-A fines de 2025 quise probar los límites de las herramientas de IA, entender
-cómo funcionan y cómo podía usarlas. Para eso creé un personaje, Charly Vibes,
-y durante todo este año armé proyectos con ese nombre:
-[herramientas, aplicaciones y notas](https://charly-vibes.github.io/). Es mi
-campo de pruebas.
+A fines de 2025 creé un personaje, Charly Vibes, para probar las herramientas de
+IA y entender cómo usarlas. Durante todo este año armé proyectos con ese
+nombre: [herramientas, aplicaciones y notas](https://charly-vibes.github.io/).
 
 ## Un día, una página
 
 Una de las primeras cosas que armé fue
 [JAMS](https://charly-vibes.github.io/jams/), donde probaba aplicaciones web
 pequeñas. Cada una es una sola página, se hizo en un día y se abre en el
-navegador. Una herramienta de IA genera el programa. Yo decido qué se construye
-y reviso el resultado. Cada aplicación trae una descripción de lo que hace y
-notas de cómo se armó, y se comparte con un enlace.
+navegador. Yo decido qué se construye y reviso el resultado. Cada aplicación
+trae una descripción de lo que hace y notas de cómo se armó, y se comparte con
+un enlace.
 
 ## Lo que trae la gente
 
