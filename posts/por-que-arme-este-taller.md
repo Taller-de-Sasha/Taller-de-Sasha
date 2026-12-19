@@ -10,12 +10,13 @@ Armé este taller para que la computadora sea una herramienta.
 ## Programar era el obstáculo
 
 Soy bastante nerd y tuve una computadora desde chico. Pero lo digo siempre: no
-me gusta programar. Estudié física y lo que me gusta es resolver problemas.
-Programar casi siempre fue lo que me frenaba: instalar, configurar, que algo
-ande en mi computadora y en la tuya no.
+me gusta programar. Estudié física y lo que me gusta es resolver problemas y
+crear cosas que sirvan en el día a día. Programar casi siempre fue lo que me
+frenaba: instalar, configurar, que algo ande en mi computadora y en la tuya no.
 
 Con las herramientas de inteligencia artificial (IA), escribir el programa es
-más fácil. Describís lo que necesitás y la herramienta lo genera.
+más fácil. Describís lo que necesitás y la herramienta lo genera. Lo difícil
+pasó a ser explicar bien qué querés.
 
 ## El error que no aparece
 
@@ -39,31 +40,30 @@ Cuando apareció el sintetizador, Prince decía que ahora podía probar todas su
 ideas en su casa, de noche, sin molestar a los otros músicos, hasta a las tres
 de la mañana. Yo quería eso con la IA: un laboratorio chico para probar ideas.
 
-A fines de 2025 creé un personaje, Charly Vibes, y durante todo este año armé
-proyectos con ese nombre: [herramientas, aplicaciones y notas](https://charly-vibes.github.io/).
+A fines de 2025 armé un campo de pruebas, Charly Vibes, y durante todo este año
+publiqué ahí [herramientas, aplicaciones y notas](https://charly-vibes.github.io/).
 
 Hay una frase que me gusta: cualquiera puede construir un puente, pero solo un
-ingeniero lo hace con los recursos justos. Una de las primeras cosas que armé
-con esa idea fue [JAMS](https://charly-vibes.github.io/jams/), donde probaba
-aplicaciones web pequeñas.
+ingeniero lo hace en el menor tiempo y con la menor cantidad de recursos. Una
+de las primeras cosas que armé con esa idea fue
+[JAMS](https://charly-vibes.github.io/jams/), donde probaba aplicaciones web
+pequeñas.
 
 Cada una es una sola página, se hizo en un día y se abre en el navegador. Yo
-decido qué se construye y reviso el resultado. Cada aplicación trae una
-descripción de lo que hace y notas de cómo se armó, y se comparte con un
-enlace.
+defino qué quiero, reviso el resultado y lo comparto con un enlace.
 
 ## Lo que trae la gente
 
 Lo que aprendí lo llevo al taller, para que más gente sepa comprobar lo que
 obtiene de la IA.
 
-En cada encuentro, alguien trae una planilla que arma a mano todos los meses.
-Otra persona, unas instrucciones para la herramienta de IA que a veces dan un
-mal resultado. Otra, un programa chico para ordenar sus fotos. Otra, solo una
-idea de algo que quiere resolver. Entre todos miramos qué funciona, qué no se
-entiende y qué falta.
+Para venir no hace falta programar. Podés traer una planilla que armás a mano
+todos los meses. O unas instrucciones para la herramienta de IA que a veces dan
+un mal resultado. O un programa chico para ordenar tus fotos. O solo una idea de
+algo que querés resolver. Entre todos miramos qué funciona, qué no se entiende y
+qué falta.
 
-Podés probar y romper. Si en una tarde se rompe algo, algo te llevás.
+Podés probar y romper. Si algo se rompe, algo te llevás.
 
 Esto es un experimento. No sé hacia dónde va. Si querés probarlo, mirá el
 [taller](https://taller.saxa.xyz/).
