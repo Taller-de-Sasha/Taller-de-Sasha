@@ -33,21 +33,18 @@ aprendí a comprobar. Una vez fuimos 16 personas en un proyecto donde nadie leí
 el programa por dentro, y todo seguía funcionando. Dividíamos las tareas y
 comprobábamos cada resultado.
 
-Soy hijo de un carpintero, y me gusta pensar los programas como artesanía.
-
 ## Un año de pruebas
 
 Cuando apareció el sintetizador, Prince decía que ahora podía probar todas sus
 ideas en su casa, de noche, sin molestar a los otros músicos, hasta a las tres
-de la mañana. Yo quería eso con la IA: un laboratorio chico para probar sin
-miedo a romper nada.
+de la mañana. Yo quería eso con la IA: un laboratorio chico para probar ideas.
 
 A fines de 2025 creé un personaje, Charly Vibes, y durante todo este año armé
 proyectos con ese nombre: [herramientas, aplicaciones y notas](https://charly-vibes.github.io/).
 
 Hay una frase que me gusta: cualquiera puede construir un puente, pero solo un
-ingeniero lo hace con los recursos justos. Quiero esa idea a escala chica. Una
-de las primeras cosas que armé así fue
+ingeniero lo hace con los recursos justos. Una de las primeras cosas que armé
+con esa idea fue
 [JAMS](https://charly-vibes.github.io/jams/), donde probaba aplicaciones web
 pequeñas.
 
@@ -59,8 +56,7 @@ enlace.
 ## Lo que trae la gente
 
 Lo que aprendí lo llevo al taller, para que más gente sepa comprobar lo que
-obtiene de la IA. Quizás no sea la única forma de hacerlo, pero la fui
-probando.
+obtiene de la IA.
 
 En cada encuentro, alguien trae una planilla que arma a mano todos los meses.
 Otra persona, unas instrucciones para la herramienta de IA que a veces dan un
