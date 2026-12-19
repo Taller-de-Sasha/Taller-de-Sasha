@@ -36,3 +36,5 @@ npm
 [Ss]cripts?
 Charly
 Vibes
+[Nn]erd
+Prince
