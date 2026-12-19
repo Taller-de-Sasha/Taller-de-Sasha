@@ -1,7 +1,7 @@
 /**
  * Purpose: acceptance checks for the blog build (scripts/blog/*).
  * Responsibilities: scenarios blog-escape, blog-front-matter,
- *   blog-markdown-estricto, blog-llms, blog-feed, blog-series and
+ *   blog-markdown-estricto, blog-llms, blog-feed, blog-series, blog-orden and
  *   blog-borradores. Each calls the pure functions with an inline fixture
  *   and returns a list of errors; blog-borradores runs the real build in a
  *   temporary directory, because "a draft never leaks" is a property of the
@@ -20,7 +20,7 @@ import { rssFeed } from "../blog/feed.mjs";
 import { llmsTxt } from "../blog/llms.mjs";
 import { render } from "../blog/markdown.mjs";
 import { indexPage, postPage, seriesPage } from "../blog/pages.mjs";
-import { parsePost } from "../blog/post.mjs";
+import { newestFirst, parsePost, slugError } from "../blog/post.mjs";
 import { groupSeries } from "../blog/series.mjs";
 import { forbid, need } from "./util.mjs";
 
@@ -79,7 +79,19 @@ const frontMatterErrors = () => [
   ...need(post("title: Hola\ndate: 2026-03-01\ndescription: ").description === "", "una descripción vacía debe aceptarse (es lo que crea `just new`)"),
   ...fails(() => ok("\ndrfat: true"), /desconocida/, "clave mal escrita (un typo de draft publicaría el borrador)"),
   ...fails(() => ok("\nslug: series"), /reservad/, "slug series (choca con /blog/series/)"),
+  ...need(slugError("series")?.includes("reservado"), "`just new series` no rechaza el slug reservado: slugError('series') debe explicarlo"),
+  ...need(slugError("Mal Slug")?.includes("inválido"), "slugError no rechaza un slug con mayúsculas y espacio"),
+  ...need(slugError("mi-post") === null, "slugError rechaza un slug válido"),
 ];
+
+const orderErrors = () => {
+  const [a, b, c] = [["aa", "2026-03-01"], ["zz", "2026-03-01"], ["mm", "2026-03-02"]].map(([slug, date]) => ({ ...ok(), slug, date }));
+  const order = (list) => [...list].sort(newestFirst).map((p) => p.slug).join();
+  return [
+    ...need(order([b, a, c]) === "mm,aa,zz", `el orden del índice debe ser más nueva primero y, con la misma fecha, por slug; dio ${order([b, a, c])}`),
+    ...need(order([a, b, c]) === order([c, b, a]), "el orden del índice depende del orden en que el sistema de archivos lista los posts"),
+  ];
+};
 
 const draftFront = (extra = "") => `title: Hola\ndate: 2026-03-01\ndraft: true${extra}`;
 const withDrafts = { drafts: true };
@@ -135,12 +147,12 @@ const files = {
 const UNFINISHED = { "a-medias.md": "---\ndraft: true\n---\n" };
 
 // Runs the real build in a scratch directory and returns {path: contents}.
-const buildSite = (args = []) => {
+const buildSite = (args = [], extra = {}) => {
   const dir = mkdtempSync(join(tmpdir(), "blog-check-"));
   try {
     mkdirSync(join(dir, "posts"));
     writeFileSync(join(dir, "CNAME"), "example.test\n");
-    const posts = args.includes("--drafts") ? files : { ...files, ...UNFINISHED };
+    const posts = args.includes("--drafts") ? { ...files, ...extra } : { ...files, ...UNFINISHED, ...extra };
     for (const [name, src] of Object.entries(posts)) writeFileSync(join(dir, "posts", name), src);
     try {
       execFileSync(process.execPath, [BUILD, ...args], { cwd: dir, stdio: "pipe" });
@@ -195,6 +207,13 @@ const draftBuildErrors = () => {
   ];
 };
 
+// A draft that reuses a published slug would overwrite its page in a preview.
+const COLLISION = { "copia.md": "---\ntitle: Copia\ndate: 2026-03-05\nslug: uno\ndraft: true\n---\ntexto\n" };
+const collisionErrors = () => [
+  ...fails(() => buildSite(["--drafts"], COLLISION), /slug repetido: uno/, "un borrador con el slug de un post publicado"),
+  ...need(buildSite([], COLLISION).has("uno/index.html"), "el build normal no publica el post cuando un borrador repite su slug"),
+];
+
 const strictMarkdownErrors = () => [
   ...fails(() => post("title: Hola\ndate: 2026-03-01", "# Otro h1"), /t\.md: .*usá ##/, "# en el cuerpo"),
   ...fails(() => post("title: Hola\ndate: 2026-03-01", `${FENCE}\nsin cerrar\n\ntexto`), /sin cerrar/, "bloque de código sin cerrar"),
@@ -230,6 +249,7 @@ export const blogChecks = {
   "blog-markdown-estricto": strictMarkdownErrors,
   "blog-llms": llmsErrors,
   "blog-feed": feedErrors,
-  "blog-borradores": () => [...draftErrors(), ...draftBuildErrors()],
+  "blog-borradores": () => [...draftErrors(), ...draftBuildErrors(), ...collisionErrors()],
+  "blog-orden": orderErrors,
   "blog-series": seriesErrors,
 };

@@ -18,7 +18,7 @@ import { dirname, join } from "node:path";
 import { rssFeed } from "./blog/feed.mjs";
 import { llmsTxt, postMarkdown } from "./blog/llms.mjs";
 import { indexPage, postPage, seriesPage } from "./blog/pages.mjs";
-import { parsePost } from "./blog/post.mjs";
+import { newestFirst, parsePost } from "./blog/post.mjs";
 import { groupSeries } from "./blog/series.mjs";
 
 const POSTS_DIR = "posts";
@@ -38,7 +38,7 @@ const loadPosts = () =>
     .filter((f) => f.endsWith(".md"))
     .map((f) => parsePost(f, readFileSync(join(POSTS_DIR, f), "utf8"), { drafts }))
     .filter(Boolean)
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .sort(newestFirst);
 
 const assertUniqueSlugs = (posts) => {
   const slugs = posts.map((p) => p.slug);

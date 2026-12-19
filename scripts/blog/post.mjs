@@ -3,9 +3,10 @@
  * Responsibilities: split the front matter (`key: value` lines between
  *   `---`), derive the slug (front matter `slug`, else the file name) and
  *   the series (front matter `series`, slugified), validate every field,
- *   render the body to HTML. A post with `draft: true` is skipped (null)
- *   unless `drafts` is set, and is skipped before validating, so an
- *   unfinished draft never breaks the published site.
+ *   render the body to HTML. `slugError` is the one slug rule, shared with
+ *   `just new`; `newestFirst` is the index order. A post with `draft: true`
+ *   is skipped (null) unless `drafts` is set, and is skipped before
+ *   validating, so an unfinished draft never breaks the published site.
  * Rationale: failing the build with the file name beats publishing a page
  *   with a broken URL or a missing date. Unknown keys fail too: a typo in
  *   `draft` would otherwise publish the draft.
@@ -71,13 +72,20 @@ const checkKeys = (meta) => {
 const RULES = [
   [(p) => p.title, "falta `title`"],
   [(p) => isRealDate(p.date ?? ""), "`date` debe ser una fecha real AAAA-MM-DD"],
-  [(p) => SLUG.test(p.slug), "`slug` inválido (minúsculas, números y guiones)"],
-  [(p) => p.slug !== RESERVED_SLUG, `\`slug\` ${RESERVED_SLUG} está reservado para las páginas de series`],
   [(p) => !p.series || p.series.slug, "`series` necesita al menos una letra o un número"],
 ];
 
+// Why a slug cannot name a post, or null when it can.
+export const slugError = (slug) => {
+  if (!SLUG.test(slug)) return "`slug` inválido (minúsculas, números y guiones)";
+  return slug === RESERVED_SLUG ? `\`slug\` ${RESERVED_SLUG} está reservado para las páginas de series` : null;
+};
+
+// Index order: newest first; the slug breaks ties so the order never depends on how the file system lists posts.
+export const newestFirst = (a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug);
+
 const validate = (post) => {
-  const errors = RULES.filter(([ok]) => !ok(post)).map(([, msg]) => msg);
+  const errors = [slugError(post.slug), ...RULES.filter(([ok]) => !ok(post)).map(([, msg]) => msg)].filter(Boolean);
   if (errors.length) throw new Error(errors.join("; "));
 };
 

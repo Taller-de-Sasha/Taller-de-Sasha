@@ -21,7 +21,7 @@ new slug:
     set -euo pipefail
     slug="$1"
     file="posts/${slug}.md"
-    [[ "$slug" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "Error: slug inválido '${slug}' (minúsculas, dígitos y guiones)" >&2; exit 1; }
+    node --input-type=module -e 'import { slugError } from "./scripts/blog/post.mjs"; const e = slugError(process.argv[1]); if (e) { console.error("Error: " + e); process.exit(1); }' "$slug"
     [ ! -e "$file" ] || { echo "Error: ya existe ${file}" >&2; exit 1; }
     title=$(printf '%s\n' "$slug" | tr '-' ' ' | awk '{$1=toupper(substr($1,1,1)) substr($1,2); print}')
     printf '%s\n' "---" "title: ${title}" "date: $(date +%Y-%m-%d)" "description: " "draft: true" "---" "" > "$file"
