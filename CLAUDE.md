@@ -89,3 +89,16 @@ context before starting research or creating tickets.
 > **Before research or ticket creation**: always run `wai search "<topic>"` to
 > check for known patterns. Do not rediscover what is already documented.
 <!-- WAI:REFLECT:REF:END -->
+
+## Voice: AI is a tool, not a person
+
+Source: Bender & Inie, [How to talk about "AI" without adding to the anthropomorphization](https://buttondown.com/maiht3k/archive/how-to-talk-about-ai-without-adding-to-the/).
+Applies to all public copy: `index.html`, `llms.txt`, `flyer/mensaje-whatsapp.txt` and `posts/*.md` (drafts too).
+
+- Agency goes to people: "usás la herramienta", not "la IA te ayuda".
+- Tool verbs only: genera, produce, da un resultado. Never piensa, entiende, sabe, decide, dice, responde, escribe, se acuerda, aprende, ayuda, "alucina".
+- No pronouns or names for it (ella, él, "Claude te dice"). Name the product or say "la herramienta de IA". Do not address it ("le pedís", "le explicás").
+- No human roles or biological metaphors: agente, asistente, copiloto, tutor, cocreador, chatbot, alucinación.
+- No effort or emotion ("le cuesta", "hay que convencerla").
+- "IA" stays as the audience's word for the category. First mention: "herramientas de inteligencia artificial (IA)". Prefer "instrucciones" to "prompt" in new copy (not enforced).
+- Enforced by `node scripts/check-visual.mjs --only sin-personificar` (`scripts/visual/checks-voz.mjs`, part of `just check`). Spec: `voz-y-metaforas`, requirement "La IA es una herramienta, no una persona".
