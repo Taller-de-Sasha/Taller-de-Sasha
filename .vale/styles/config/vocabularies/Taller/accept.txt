@@ -34,3 +34,5 @@ npm
 [Qq]ueries
 [Ss]hebang
 [Ss]cripts?
+Charly
+Vibes

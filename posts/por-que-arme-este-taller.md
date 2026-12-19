@@ -37,13 +37,22 @@ Hay una frase que me gusta: cualquiera puede construir un puente, pero solo un
 ingeniero lo hace con los recursos justos. Quiero esa idea a escala chica:
 herramientas que sirvan, hechas con lo justo.
 
+## Charly Vibes
+
+A fines de 2025 quise probar los límites de las herramientas de IA, entender
+cómo funcionan y cómo podía usarlas. Para eso creé un personaje, Charly Vibes,
+y durante todo este año armé proyectos con ese nombre:
+[herramientas, aplicaciones y notas](https://charly-vibes.github.io/). Es mi
+campo de pruebas.
+
 ## Un día, una página
 
-Armé [JAMS](https://charly-vibes.github.io/jams/), una colección de
-aplicaciones pequeñas. Cada una es una sola página web, se hizo en un día y se
-abre en el navegador. Una herramienta de IA genera el programa. Yo decido qué
-se construye y reviso el resultado. Cada aplicación trae una descripción de lo
-que hace y notas de cómo se armó, y se comparte con un enlace.
+Una de las primeras cosas que armé fue
+[JAMS](https://charly-vibes.github.io/jams/), donde probaba aplicaciones web
+pequeñas. Cada una es una sola página, se hizo en un día y se abre en el
+navegador. Una herramienta de IA genera el programa. Yo decido qué se construye
+y reviso el resultado. Cada aplicación trae una descripción de lo que hace y
+notas de cómo se armó, y se comparte con un enlace.
 
 ## Lo que trae la gente
 
