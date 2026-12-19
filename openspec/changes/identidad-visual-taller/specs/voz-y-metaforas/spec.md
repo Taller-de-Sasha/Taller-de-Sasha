@@ -101,6 +101,25 @@ carpintería, sostiene la página.
 - **WHEN** se lee la sección `#metodo`
 - **THEN** hay exactamente tres tarjetas que nombran regla (lo que medís: datos y resultados), escuadra (procesos: qué es fijo y qué va a la IA) y lápiz (registro de decisiones)
 
+### Requirement: La IA es una herramienta, no una persona
+El texto público (`index.html`, `llms.txt`, `flyer/mensaje-whatsapp.txt` y los
+posts, borradores incluidos) SHALL describir la IA como una herramienta que las
+personas usan: la agencia va a las personas ("usás", "decidís", "revisás") y la
+herramienta "genera" o "produce" un resultado. El texto SHALL NOT darle a la IA
+un pronombre personal (ella, él) ni un nombre propio; ponerla como sujeto de un
+verbo de pensar, sentir, comunicar, escribir o recordar (piensa, entiende, sabe,
+decide, dice, responde, escribe, se acuerda, aprende, ayuda, propone);
+dirigirse a ella ("le pedís", "le explicás"); ni llamarla con un rol humano o
+una metáfora biológica (agente, asistente, copiloto, tutor, chatbot,
+alucinación). "IA" SHALL seguir siendo el nombre corriente de la categoría, que
+es como la nombra quien lee; la primera mención de un texto SHOULD ser
+"herramientas de inteligencia artificial (IA)". Fuente: Bender e Inie, [How to
+talk about "AI" without adding to the anthropomorphization](https://buttondown.com/maiht3k/archive/how-to-talk-about-ai-without-adding-to-the/).
+
+#### Scenario: Sin personificar la IA
+- **WHEN** se leen `index.html`, `llms.txt`, `flyer/mensaje-whatsapp.txt` y `posts/*.md`
+- **THEN** ninguna oración usa un rol humano para la IA (agente, asistente, copiloto, chatbot, alucinación), ni la pone como sujeto de un verbo de pensar, sentir, comunicar, escribir o recordar, ni se dirige a ella con "ella", "él" o "le pedís"
+
 ### Requirement: Anotarse por correo
 La inscripción SHALL hacerse solo desde los formularios de `#contacto`, que
 envían al correo `taller@saxa.xyz` el plan, el grupo y el nombre. El correo SHALL
