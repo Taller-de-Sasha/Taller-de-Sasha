@@ -1,8 +1,7 @@
 ---
 title: Por qué armé este taller
-date: 2026-12-18
+date: 2026-12-19
 description: Un espacio para compartir lo que sé, probar formas de pensar y ayudar a que la computadora sea una herramienta y no un obstáculo.
-draft: true
 ---
 
 Armé este taller para que la computadora sea una herramienta.
