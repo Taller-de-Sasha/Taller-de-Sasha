@@ -5,54 +5,53 @@ description: Un espacio para compartir lo que sé, probar formas de pensar y ayu
 draft: true
 ---
 
-Armé este taller para tener un espacio donde compartir lo que sé y ayudar a
-otras personas. Trabajé en un proyecto de 16 personas donde nadie leía el
-código y todo seguía funcionando, porque teníamos buenas prácticas para
-dividir las tareas y verificar cada resultado. En el taller las convierto en
-tres hábitos: [medir, escuadrar y anotar](https://taller.saxa.xyz/#metodo).
+Armé este taller para que la computadora sea una herramienta y no un
+obstáculo. Quiero compartir lo que aprendí haciendo que las cosas funcionen, y
+ayudar a otras personas a hacer lo mismo con la inteligencia artificial (IA).
 
-## La computadora como herramienta
+## Programar era el obstáculo
 
-Tuve una computadora desde chico. Me gusta resolver problemas, y programar
-casi siempre fue el obstáculo: instalar, configurar, que algo ande en mi
+Tuve una computadora desde chico. Me gusta resolver problemas. Programar casi
+siempre fue el obstáculo: instalar, configurar, que algo ande en mi
 computadora y en la tuya no.
 
-Con las aplicaciones de siempre, cuando algo falla aparece un error: lo
-encontrás, lo arreglás o seguís. Con IA arrastramos esa costumbre. Pero muchas
-veces no aparece ningún error: el resultado se ve bien y está mal. Por eso
-conviene definir, antes de pedir, cómo vas a saber que está bien. Un caso cuya
-respuesta ya conocés alcanza.
+Con la IA esa parte es mucho más fácil. Le explicás lo que necesitás y ella
+escribe el programa. Pero apareció otro problema.
 
-## Hacer cosas útiles
+## El error que no aparece
 
-Me gusta crear, y para mí crear incluye las herramientas del día a día. Armé
-[JAMS](https://charly-vibes.github.io/jams/): una colección de aplicaciones de
-una sola página, cada una un experimento de un día y sin frameworks. El código
-lo genera un modelo de lenguaje. Yo pongo los requisitos, las decisiones de
-diseño y la revisión.
+Con las aplicaciones de siempre, cuando algo falla aparece un error. Lo
+encontrás, lo arreglás o seguís. Con la IA esperamos lo mismo. Pero a veces no
+aparece ningún error. El resultado se ve bien y está mal.
 
-Busco la solución más simple, y para eso primero pienso qué estoy
-construyendo. Por eso cada aplicación de JAMS trae una especificación de lo
-que hace y notas de cómo se armó.
+Por eso, antes de pedir, definí cómo vas a saber que está bien. Probá tu
+planilla con un cliente cuyo total sabés de memoria.
 
-## Dos formas de mirar
+## De dónde viene esto
 
-Estudié física. Eso me dio la mirada científica: cómo analizar un problema.
-Después aprendí la mirada de la ingeniería: cómo pasa algo en el mundo real y
-qué recursos hay. Hay una frase que lo resume: cualquiera puede construir un
-puente, pero solo un ingeniero lo hace con los recursos justos.
+Estudié física. Después trabajé diez años haciendo programas donde un error
+costaba mucha plata, y ahí aprendí a comprobar. En un proyecto de 16 personas
+nadie leía el programa por dentro y todo seguía funcionando. Dividíamos las
+tareas y comprobábamos cada resultado.
 
-## Un espacio compartido
+Hay una frase que me gusta: cualquiera puede construir un puente, pero solo un
+ingeniero lo hace con los recursos justos. Quiero esa idea a escala chica:
+herramientas que sirvan, hechas con lo justo.
 
-En el taller cada persona trae algo distinto: una planilla que arma a mano
-todos los meses, un prompt que a veces falla, un script para ordenar sus
-fotos o solo una idea de algo que quiere resolver.
+## Un día, una página
 
-Con la IA cada persona puede armarse lo que necesita. Geoffrey Huntley mostró
-[una aplicación en Lisp que crece conversando](https://ghuntley.com/lisp/): le
-pedís una capacidad, el modelo escribe el código y la aplicación la conserva.
-Queda la pregunta de cómo compartir lo que uno se arma. Un camino que uso:
-JAMS está publicado en GitHub Pages y se comparte con un enlace.
+Armé [JAMS](https://charly-vibes.github.io/jams/), una colección de
+aplicaciones pequeñas. Cada una es una sola página web, se hizo en un día y se
+abre en el navegador. La IA escribe el programa. Yo decido qué se construye y
+reviso el resultado. Cada aplicación trae una descripción de lo que hace y
+notas de cómo se armó, y se comparte con un enlace.
+
+## Lo que trae la gente
+
+En el taller, alguien trae una planilla que arma a mano todos los meses. Otra
+persona, un pedido a la IA que a veces sale mal. Otra, un programa chico para
+ordenar sus fotos. Otra, solo una idea de algo que quiere resolver. Entre
+todos miramos qué funciona, qué no se entiende y qué falta.
 
 Esto es un experimento. No sé hacia dónde va. Si querés probarlo, mirá el
 [taller](https://taller.saxa.xyz/).
