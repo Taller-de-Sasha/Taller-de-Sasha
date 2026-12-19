@@ -101,4 +101,4 @@ Applies to all public copy: `index.html`, `llms.txt`, `flyer/mensaje-whatsapp.tx
 - No human roles or biological metaphors: agente, asistente, copiloto, tutor, cocreador, chatbot, alucinación.
 - No effort or emotion ("le cuesta", "hay que convencerla").
 - "IA" stays as the audience's word for the category. First mention: "herramientas de inteligencia artificial (IA)". Prefer "instrucciones" to "prompt" in new copy (not enforced).
-- Enforced by `node scripts/check-visual.mjs --only sin-personificar` (`scripts/visual/checks-voz.mjs`, part of `just check`). Spec: `voz-y-metaforas`, requirement "La IA es una herramienta, no una persona".
+- Enforced for the common phrasings by `node scripts/check-visual.mjs --only sin-personificar` (`scripts/visual/checks-voz.mjs`, part of `just check`; the sentences it must and must not flag are in `scripts/visual/corpus-voz.mjs`). Effort, emotion and biological metaphors beyond the listed verbs, and the first-mention and "prompt" preferences, are reviewed by eye. A new slip found in review goes into the corpus first. Spec: `voz-y-metaforas`, requirement "La IA es una herramienta, no una persona".

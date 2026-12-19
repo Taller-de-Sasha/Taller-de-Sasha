@@ -118,7 +118,7 @@ talk about "AI" without adding to the anthropomorphization](https://buttondown.c
 
 #### Scenario: Sin personificar la IA
 - **WHEN** se leen `index.html`, `llms.txt`, `flyer/mensaje-whatsapp.txt` y `posts/*.md`
-- **THEN** ninguna oración usa un rol humano para la IA (agente, asistente, copiloto, chatbot, alucinación), ni la pone como sujeto de un verbo de pensar, sentir, comunicar, escribir o recordar, ni se dirige a ella con "ella", "él" o "le pedís"
+- **THEN** ninguna oración usa un rol humano para la IA (agente, asistente, copiloto, tutor, chatbot, alucinación), ni la pone, ni a un producto como ChatGPT o Claude, como sujeto de un verbo de pensar, sentir, comunicar, escribir o recordar (antes o después del verbo), ni se dirige a ella con "ella", "él", "le pedís" o "preguntale a la IA"
 
 ### Requirement: Anotarse por correo
 La inscripción SHALL hacerse solo desde los formularios de `#contacto`, que

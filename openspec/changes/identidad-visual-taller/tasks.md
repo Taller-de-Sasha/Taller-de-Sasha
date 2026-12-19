@@ -33,7 +33,7 @@
 
 - [x] 4.13 (2026-12-18) La Clínica de Obra 1:1 se describe al final de `#grupos` (`#clinica`, sin precio ni enlace de correo) y tiene su tarjeta en `#contacto` ($65.000 por sesión, enlace de correo); sale del FAQ.
 
-- [x] 4.14 (2026-12-18) La IA se describe como herramienta (requisito "La IA es una herramienta, no una persona"): sin pronombres, roles humanos ni verbos de pensar o comunicar con la IA como sujeto, en `index.html`, `llms.txt`, el mensaje de WhatsApp y los posts; escenario `sin-personificar` (`scripts/visual/checks-voz.mjs`)
+- [x] 4.14 (2026-12-18) La IA se describe como herramienta (requisito "La IA es una herramienta, no una persona"): sin pronombres, roles humanos ni verbos de pensar o comunicar con la IA como sujeto, en `index.html`, `llms.txt`, el mensaje de WhatsApp y los posts; escenario `sin-personificar` (`scripts/visual/checks-voz.mjs`) con un corpus de frases que debe y no debe marcar (`scripts/visual/corpus-voz.mjs`)
 
 ## 5. Verificación (REFACTOR)
 - [x] 5.1 `node scripts/check-visual.mjs` en verde; `npm run build`.

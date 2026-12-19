@@ -9,6 +9,7 @@ extend-exclude = [
     "*.md",
     "posts/",
     "openspec/",
+    "scripts/visual/corpus-voz.mjs",
     # generado o de terceros
     "blog/",
     "fonts/",
@@ -44,6 +45,7 @@ imposible = "imposible"
 introduccion = "introduccion"
 persecucion = "persecucion"
 responde = "responde"
+creen = "creen"
 ser = "ser"
 serie = "serie"
 Serie = "Serie"
