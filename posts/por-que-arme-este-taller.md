@@ -44,9 +44,8 @@ proyectos con ese nombre: [herramientas, aplicaciones y notas](https://charly-vi
 
 Hay una frase que me gusta: cualquiera puede construir un puente, pero solo un
 ingeniero lo hace con los recursos justos. Una de las primeras cosas que armé
-con esa idea fue
-[JAMS](https://charly-vibes.github.io/jams/), donde probaba aplicaciones web
-pequeñas.
+con esa idea fue [JAMS](https://charly-vibes.github.io/jams/), donde probaba
+aplicaciones web pequeñas.
 
 Cada una es una sola página, se hizo en un día y se abre en el navegador. Yo
 decido qué se construye y reviso el resultado. Cada aplicación trae una
