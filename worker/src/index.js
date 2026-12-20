@@ -1,14 +1,18 @@
 /**
- * Purpose: Stateless Cloudflare Worker that records workshop signups.
- * Responsibilities: receive the no-JS form POST at /api/anotarme, validate it
- *   (plan/grupo catalog, email format, field sizes, honeypot, origin, IP rate
- *   limit), insert the row into D1 (`anotaciones`), send the best-effort
- *   notification email to taller@saxa.xyz, and answer with the workshop's own
+ * Purpose: Stateless Cloudflare Worker that records signups and newsletter
+ *   subscriptions for the taller.
+ * Responsibilities: serve the no-JS form POSTs (/api/anotarme, /api/suscribirme)
+ *   through one shared handler driven by a registry of form kinds; validate
+ *   (catalog, email format, field sizes, honeypot, origin, per-IP rate limit,
+ *   per-row re-submission cap); keep one row per (correo, plan) / (correo) via
+ *   an idempotent upsert that counts attempts; notify taller@saxa.xyz
+ *   (best-effort, first time only); answer with the workshop's own
  *   confirmation/error pages so the site stays HTML+CSS with no JavaScript.
  * Rationale: the mailto: flow only produced a record when the visitor's mail
  *   client actually sent the message; this keeps the same zero-JS form
- *   mechanics while the record moves to the workshop's side. The handler is
- *   pure (env injected with the DB and NOTIFICACIONES bindings) so the vitest
+ *   mechanics while records move to the workshop's side. The handler is pure
+ *   (env injected with the DB and NOTIFICACIONES bindings) and form kinds are
+ *   data, so adding another subscription is one registry entry; the vitest
  *   suite runs against stubs, with no Miniflare and no network.
  */
 
@@ -21,20 +25,208 @@ export const GRUPOS = [
 const HOSTS_PROPIOS = new Set(["taller.saxa.xyz", "saxa.xyz", "localhost:8765"]);
 const CORREO_TALLER = "taller@saxa.xyz";
 const LIMITE_POR_IP = 5;
+const LIMITE_INTENTOS = 10;
 const LIMITES = { nombre: 100, armar: 300, correo: 254 };
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const FECHA = "datetime('now')";
+const LIMITES_SQL = "datetime('now', '-10 minutes')";
+
 /**
- * Registers one signup attempt and answers with the workshop's page.
+ * Form kinds the worker serves. Each entry is self-contained: table, unique
+ * key, field extraction, validation, upsert, notification and success page.
+ * Adding a new subscription kind (another taller product, another list) is a
+ * new entry here plus a route — no new handler.
+ */
+const FORMAS = {
+  "/api/anotarme": {
+    tabla: "anotaciones",
+    tituloExito: "Quedó registrada tu solicitud",
+    campos(datos) {
+      return {
+        plan: texto(datos.get("plan")),
+        grupo: texto(datos.get("grupo")),
+        nombre: texto(datos.get("nombre")),
+        correo: texto(datos.get("correo")).toLowerCase(),
+        armar: texto(datos.get("armar")),
+        trampa: texto(datos.get("empresa")),
+      };
+    },
+    validar(campos) {
+      if (!PLANES.includes(campos.plan)) return "Elegí uno de los planes de la página.";
+      if (!GRUPOS.includes(campos.grupo)) return "Elegí uno de los grupos de la página.";
+      if (campos.nombre === "" || campos.nombre.length > LIMITES.nombre) {
+        return "Falta tu nombre (o es demasiado largo).";
+      }
+      if (!CORREO_VALIDO.test(campos.correo) || campos.correo.length > LIMITES.correo) {
+        return "Revisá tu correo: tiene que ser una dirección donde llegar el aviso.";
+      }
+      if (campos.armar.length > LIMITES.armar) {
+        return "Lo que querés armar es demasiado largo; dejalo en una frase.";
+      }
+      return null;
+    },
+    buscar: {
+      sql: "SELECT intentos FROM anotaciones WHERE correo = ? AND plan = ?",
+      valores: (c) => [c.correo, c.plan],
+    },
+    insertar: {
+      // Único por (correo, plan): reenviar actualiza la fila y suma intentos;
+      // grupo, nombre y armar quedan con lo último enviado (created_at no cambia).
+      sql:
+        "INSERT INTO anotaciones (plan, grupo, nombre, correo, armar, ip, user_agent) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?) " +
+        "ON CONFLICT (correo, plan) DO UPDATE SET " +
+        "intentos = intentos + 1, grupo = excluded.grupo, nombre = excluded.nombre, " +
+        "armar = excluded.armar, ip = excluded.ip, user_agent = excluded.user_agent, " +
+        `updated_at = ${FECHA}`,
+      valores: (c, ip, agente) => [
+        c.plan,
+        c.grupo,
+        c.nombre,
+        c.correo,
+        c.armar === "" ? null : c.armar,
+        ip,
+        agente,
+      ],
+    },
+    aviso(campos) {
+      const lineas = [
+        "Nueva anotación desde taller.saxa.xyz:",
+        "",
+        `Plan: ${campos.plan}`,
+        `Grupo: ${campos.grupo}`,
+        `Nombre: ${campos.nombre}`,
+        `Correo: ${campos.correo}`,
+        campos.armar === "" ? null : `Quiere armar o resolver: ${campos.armar}`,
+        "",
+        `Fecha UTC: ${new Date().toISOString()}`,
+      ].filter((linea) => linea !== null);
+      return {
+        asunto: `Nueva anotación: ${campos.plan} · ${campos.grupo}`,
+        cuerpo: lineas.join("\n"),
+      };
+    },
+    exito(campos, deNuevo) {
+      if (deNuevo) {
+        return `<p>Tu anotación ya estaba registrada: te escribo a ese correo ` +
+          `cuando el grupo llegue a 3 personas. Si querés cambiar algo, escribime ` +
+          `a <a href="mailto:${CORREO_TALLER}">${CORREO_TALLER}</a>.</p>`;
+      }
+      return (
+        `<p>Quedó registrada tu solicitud para el taller.</p>` +
+        `<dl>` +
+        `<dt>Plan</dt><dd>${esc(campos.plan)}</dd>` +
+        `<dt>Grupo</dt><dd>${esc(campos.grupo)}</dd>` +
+        `<dt>Tu correo</dt><dd>${esc(campos.correo)}</dd>` +
+        `</dl>` +
+        `<p>Cuando el grupo llega a 3 personas te escribo a ese correo para ` +
+        `confirmarte el lugar. Si no llega en un par de días, escribime a ` +
+        `<a href="mailto:${CORREO_TALLER}">${CORREO_TALLER}</a>.</p>`
+      );
+    },
+  },
+
+  "/api/suscribirme": {
+    tabla: "suscripciones_boletin",
+    tituloExito: "Quedaste suscripta al boletín",
+    campos(datos) {
+      return {
+        nombre: texto(datos.get("nombre")),
+        correo: texto(datos.get("correo")).toLowerCase(),
+        trampa: texto(datos.get("empresa")),
+      };
+    },
+    validar(campos) {
+      if (campos.nombre.length > LIMITES.nombre) {
+        return "Tu nombre es demasiado largo.";
+      }
+      if (!CORREO_VALIDO.test(campos.correo) || campos.correo.length > LIMITES.correo) {
+        return "Revisá tu correo: tiene que ser una dirección donde llegar el aviso.";
+      }
+      return null;
+    },
+    buscar: {
+      sql: "SELECT intentos FROM suscripciones_boletin WHERE correo = ?",
+      valores: (c) => [c.correo],
+    },
+    insertar: {
+      // Único por (correo): reenviar actualiza la fila y suma intentos.
+      sql:
+        "INSERT INTO suscripciones_boletin (correo, nombre, ip, user_agent) " +
+        "VALUES (?, ?, ?, ?) " +
+        "ON CONFLICT (correo) DO UPDATE SET " +
+        "intentos = intentos + 1, nombre = excluded.nombre, ip = excluded.ip, " +
+        `user_agent = excluded.user_agent, updated_at = ${FECHA}`,
+      valores: (c, ip, agente) => [
+        c.correo,
+        c.nombre === "" ? null : c.nombre,
+        ip,
+        agente,
+      ],
+    },
+    aviso(campos) {
+      const lineas = [
+        "Nueva suscripción al boletín desde taller.saxa.xyz:",
+        "",
+        `Correo: ${campos.correo}`,
+        campos.nombre === "" ? null : `Nombre: ${campos.nombre}`,
+        "",
+        `Fecha UTC: ${new Date().toISOString()}`,
+      ].filter((linea) => linea !== null);
+      return {
+        asunto: "Nueva suscripción al boletín",
+        cuerpo: lineas.join("\n"),
+      };
+    },
+    exito(campos, deNuevo) {
+      if (deNuevo) {
+        return `<p>Tu suscripción ya estaba registrada: te avisamos por correo ` +
+          `cuando hay un post nuevo. Si querés cambiar el correo, escribime a ` +
+          `<a href="mailto:${CORREO_TALLER}">${CORREO_TALLER}</a>.</p>`;
+      }
+      return (
+        `<p>Quedaste suscripta al boletín del taller con el correo ` +
+        `<strong>${esc(campos.correo)}</strong>.</p>` +
+        `<p>Te avisamos por correo cuando hay un post nuevo. Si no llega en un ` +
+        `par de días, escribime a ` +
+        `<a href="mailto:${CORREO_TALLER}">${CORREO_TALLER}</a>.</p>`
+      );
+    },
+  },
+};
+
+export default {
+  fetch(request, env) {
+    return manejarFormulario(request, env);
+  },
+};
+
+/**
+ * Dispatches by route and runs the shared flow for one form kind.
  * @param {Request} request
  * @param {{ DB: D1Database, NOTIFICACIONES: { send(m): Promise<unknown> } }} env
  * @returns {Promise<Response>} HTML page, never a redirect (zero JS on the site).
  */
-export async function handleAnotarme(request, env) {
+export async function manejarFormulario(request, env) {
+  const forma = FORMAS[new URL(request.url).pathname];
+  if (!forma) {
+    if (new URL(request.url).pathname.startsWith("/api/")) {
+      return paginaError(
+        404,
+        "Esta dirección no existe. El formulario está en taller.saxa.xyz.",
+      );
+    }
+    return fetch(request);
+  }
+  return procesar(request, env, forma);
+}
+
+async function procesar(request, env, forma) {
   if (request.method !== "POST") {
     return paginaError(
       405,
-      "Este formulario se completa desde taller.saxa.xyz#contacto.",
+      "Este formulario se completa desde taller.saxa.xyz.",
     );
   }
 
@@ -46,14 +238,7 @@ export async function handleAnotarme(request, env) {
   let campos;
   try {
     const datos = await request.formData();
-    campos = {
-      plan: texto(datos.get("plan")),
-      grupo: texto(datos.get("grupo")),
-      nombre: texto(datos.get("nombre")),
-      correo: texto(datos.get("correo")).toLowerCase(),
-      armar: texto(datos.get("armar")),
-      trampa: texto(datos.get("empresa")),
-    };
+    campos = forma.campos(datos);
   } catch {
     return paginaError(400, "El formulario llegó incompleto. Volvé a enviarlo desde la página.");
   }
@@ -61,19 +246,19 @@ export async function handleAnotarme(request, env) {
   // Honeypot: un robot llena el campo oculto; le mostramos éxito y no
   // registramos nada.
   if (campos.trampa !== "") {
-    return paginaExito(campos);
+    return pagina(forma.tituloExito, forma.exito(campos, false));
   }
 
-  const motivo = validar(campos);
+  const motivo = forma.validar(campos);
   if (motivo !== null) return paginaError(400, motivo);
 
   const ip = request.headers.get("cf-connecting-ip") ?? "desconocida";
   const agente = (request.headers.get("user-agent") ?? "").slice(0, 200);
 
+  let primeraVez = true;
   try {
     const conteo = await env.DB.prepare(
-      "SELECT COUNT(*) AS n FROM anotaciones WHERE ip = ? " +
-        "AND created_at > datetime('now', '-10 minutes')",
+      `SELECT COUNT(*) AS n FROM ${forma.tabla} WHERE ip = ? AND created_at > ${LIMITES_SQL}`,
     )
       .bind(ip)
       .first();
@@ -85,20 +270,32 @@ export async function handleAnotarme(request, env) {
       );
     }
 
-    await env.DB.prepare(
-      "INSERT INTO anotaciones (plan, grupo, nombre, correo, armar, ip, user_agent) " +
-        "VALUES (?, ?, ?, ?, ?, ?, ?)",
-    )
-      .bind(
-        campos.plan,
-        campos.grupo,
-        campos.nombre,
-        campos.correo,
-        campos.armar === "" ? null : campos.armar,
-        ip,
-        agente,
-      )
+    const existente = await env.DB.prepare(forma.buscar.sql)
+      .bind(...forma.buscar.valores(campos))
+      .first();
+    if ((existente?.intentos ?? 0) >= LIMITE_INTENTOS) {
+      return paginaError(
+        429,
+        "Ya registramos tu anotación varias veces. Escribime a " +
+          CORREO_TALLER +
+          " para cambiar algo.",
+      );
+    }
+
+    await env.DB.prepare(forma.insertar.sql)
+      .bind(...forma.insertar.valores(campos, ip, agente))
       .run();
+
+    primeraVez = existente === null;
+    // El aviso sale solo la primera vez: un reenvío no agrega otro correo.
+    if (primeraVez) {
+      try {
+        await env.NOTIFICACIONES.send(armarAviso(forma.aviso(campos)));
+      } catch (error) {
+        // El aviso es best-effort: la fila ya quedó registrada.
+        console.error("anotaciones: aviso:", error);
+      }
+    }
   } catch (error) {
     console.error("anotaciones: registro:", error);
     return paginaError(
@@ -109,29 +306,8 @@ export async function handleAnotarme(request, env) {
     );
   }
 
-  try {
-    await env.NOTIFICACIONES.send(armarAviso(campos));
-  } catch (error) {
-    // El aviso es best-effort: la fila ya quedó registrada.
-    console.error("anotaciones: aviso:", error);
-  }
-
-  return paginaExito(campos);
+  return pagina(forma.tituloExito, forma.exito(campos, !primeraVez));
 }
-
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname === "/api/anotarme") return handleAnotarme(request, env);
-    if (url.pathname.startsWith("/api/")) {
-      return paginaError(
-        404,
-        "Esta dirección no existe. El formulario de anotación está en taller.saxa.xyz#contacto.",
-      );
-    }
-    return fetch(request);
-  },
-};
 
 /** Host of Origin/Referer, or null when neither header is present. */
 function hostOrigen(request) {
@@ -148,39 +324,12 @@ function texto(valor) {
   return typeof valor === "string" ? valor.trim() : "";
 }
 
-/** Rejection reason, or null when the fields are valid. */
-function validar(campos) {
-  if (!PLANES.includes(campos.plan)) return "Elegí uno de los planes de la página.";
-  if (!GRUPOS.includes(campos.grupo)) return "Elegí uno de los grupos de la página.";
-  if (campos.nombre === "" || campos.nombre.length > LIMITES.nombre) {
-    return "Falta tu nombre (o es demasiado largo).";
-  }
-  if (
-    !CORREO_VALIDO.test(campos.correo) ||
-    campos.correo.length > LIMITES.correo
-  ) {
-    return "Revisá tu correo: tiene que ser una dirección donde llegar el aviso.";
-  }
-  if (campos.armar.length > LIMITES.armar) {
-    return "Lo que querés armar es demasiado largo; dejalo en una frase.";
-  }
-  return null;
-}
-
-/** Builds the notification email for the taller's inbox. */
-function armarAviso(campos) {
-  const asunto = `Nueva anotación: ${campos.plan} · ${campos.grupo}`;
-  const lineas = [
-    "Nueva anotación desde taller.saxa.xyz:",
-    "",
-    `Plan: ${campos.plan}`,
-    `Grupo: ${campos.grupo}`,
-    `Nombre: ${campos.nombre}`,
-    `Correo: ${campos.correo}`,
-    campos.armar === "" ? null : `Quiere armar o resolver: ${campos.armar}`,
-    "",
-    `Fecha UTC: ${new Date().toISOString()}`,
-  ].filter((linea) => linea !== null);
+/**
+ * Builds the notification email for the taller's inbox: MIME raw with the
+ * subject as RFC 2047 encoded-words (groups carry accents; each encoded word
+ * stays within the 75-character line limit).
+ */
+function armarAviso({ asunto, cuerpo }) {
   const crudo = [
     `From: Taller de Sasha <${CORREO_TALLER}>`,
     `To: ${CORREO_TALLER}`,
@@ -189,7 +338,7 @@ function armarAviso(campos) {
     "Content-Type: text/plain; charset=utf-8",
     "Content-Transfer-Encoding: 8bit",
     "",
-    lineas.join("\n"),
+    cuerpo,
     "",
   ].join("\r\n");
 
@@ -203,26 +352,13 @@ function armarAviso(campos) {
   return mensaje;
 }
 
-/** Subject as an RFC 2047 UTF-8 encoded-word (groups carry accents). */
+/** Subject as RFC 2047 encoded-words, ≤75 chars per folded line. */
 function rfc2047(textoPlano) {
   const bytes = new TextEncoder().encode(textoPlano);
   let binario = "";
   for (const byte of bytes) binario += String.fromCharCode(byte);
-  return `=?UTF-8?B?${btoa(binario)}?=`;
-}
-
-function paginaExito(campos) {
-  const contenido =
-    `<p>Quedó registrada tu solicitud para el taller.</p>` +
-    `<dl>` +
-    `<dt>Plan</dt><dd>${esc(campos.plan)}</dd>` +
-    `<dt>Grupo</dt><dd>${esc(campos.grupo)}</dd>` +
-    `<dt>Tu correo</dt><dd>${esc(campos.correo)}</dd>` +
-    `</dl>` +
-    `<p>Cuando el grupo llega a 3 personas te escribo a ese correo para ` +
-    `confirmarte el lugar. Si no llega en un par de días, escribime a ` +
-    `<a href="mailto:${CORREO_TALLER}">${CORREO_TALLER}</a>.</p>`;
-  return pagina(200, "Quedó registrada tu solicitud", contenido);
+  const trozos = btoa(binario).match(/.{1,48}/g) ?? [];
+  return trozos.map((trozo) => `=?UTF-8?B?${trozo}?=`).join("\r\n ");
 }
 
 function paginaError(estado, motivo) {
@@ -231,10 +367,10 @@ function paginaError(estado, motivo) {
     `<p>Si sigue sin funcionar, escribime a ` +
     `<a href="mailto:${CORREO_TALLER}">${CORREO_TALLER}</a> con el plan y el ` +
     `grupo.</p>`;
-  return pagina(estado, "No se pudo registrar tu anotación", contenido);
+  return pagina("No se pudo registrar", contenido, estado);
 }
 
-function pagina(estado, titulo, contenido) {
+function pagina(titulo, contenido, estado = 200) {
   return new Response(
     `<!doctype html>
 <html lang="es">

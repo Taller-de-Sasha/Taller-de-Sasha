@@ -1,39 +1,72 @@
 /**
  * Purpose: Contract tests for the signup Worker handler (worker/src/index.js).
  * Responsibilities: pin every behavior of the `anotarse` spec delta — valid
- *   signup (row + email), honeypot, catalog/format/size validation, IP rate
- *   limit, method and origin checks, best-effort notification — against a pure
- *   handler with a D1 stub and an email stub. No Miniflare, no network.
- * Rationale: the handler receives `env` injected (`DB`, `NOTIFICACIONES`), so
- *   the suite stays a one-second vitest run and the Workers-only globals
- *   (EmailMessage) are never needed here.
+ *   signup (row + email), idempotent re-submission (one row, counter, no second
+ *   email), honeypot, catalog/format/size validation, IP rate limit, method and
+ *   origin checks, best-effort notification — and the boletín subscription
+ *   endpoint — against a pure dispatcher with a D1 stub and an email stub.
+ *   No Miniflare, no network.
+ * Rationale: the dispatcher receives `env` injected (`DB`,
+ *   `NOTIFICACIONES`), so the suite stays a one-second vitest run and the
+ *   Workers-only globals (EmailMessage) are never needed here.
  */
 
 import { describe, expect, it } from "vitest";
-import { handleAnotarme, PLANES, GRUPOS } from "../worker/src/index.js";
+import { manejarFormulario, PLANES, GRUPOS } from "../worker/src/index.js";
 
 const PLAN_MES = "1 mes";
 const PLAN_TRES = "Plan de 3 meses (12 encuentros)";
 const GRUPO_LUNES = "Lunes 19 hs";
+const GRUPO_MIERCOLES = "Miércoles 19 hs (para quienes programan)";
 
-/** D1 stub: records run() inserts, lets tests preset the rate-limit count. */
+/**
+ * D1 stub with just enough semantics for the two statements the handler uses:
+ * the rate-limit SELECT COUNT and the INSERT … ON CONFLICT upsert, which this
+ * stub actually folds into one row per unique key (with an intentos counter).
+ */
 class D1Stub {
   inserts: { sql: string; args: unknown[] }[] = [];
+  filas = new Map<string, { args: unknown[]; intentos: number }>();
   cuenta = 0;
   prepare(sql: string) {
-    const stub = this;
+    const db = this;
     return {
       bind(...args: unknown[]) {
         return {
           async first() {
-            return { n: stub.cuenta };
+            if (sql.includes("SELECT COUNT(*)")) return { n: db.cuenta };
+            if (sql.startsWith("SELECT intentos")) {
+              const fila = db.filas.get(db.clave(sql, args));
+              return fila ? { intentos: fila.intentos } : null;
+            }
+            return null;
           },
           async run() {
-            stub.inserts.push({ sql, args });
+            if (!sql.startsWith("INSERT INTO")) return;
+            db.inserts.push({ sql, args });
+            const clave = db.clave(sql, args);
+            const existente = db.filas.get(clave);
+            if (existente) {
+              existente.intentos += 1;
+              existente.args = args;
+            } else {
+              db.filas.set(clave, { args, intentos: 1 });
+            }
           },
         };
       },
     };
+  }
+  /** Unique key of the row an INSERT/SELECT targets, per table shape. */
+  clave(sql: string, args: unknown[]) {
+    const tabla = /(?:INSERT INTO|FROM) (\w+)/.exec(sql)![1];
+    if (tabla === "anotaciones") {
+      // INSERT bind: (plan, grupo, nombre, correo, …) · buscar bind: (correo, plan)
+      return sql.startsWith("INSERT INTO")
+        ? `anotaciones|${args[3]}|${args[0]}`
+        : `anotaciones|${args[0]}|${args[1]}`;
+    }
+    return `${tabla}|${args[0]}`; // correo
   }
 }
 
@@ -47,15 +80,16 @@ class EmailStub {
   }
 }
 
-const form = (campos: Record<string, string>, extra: HeadersInit = {}) =>
-  new Request("https://taller.saxa.xyz/api/anotarme", {
+const post = (ruta: string, campos: Record<string, string>, extra: HeadersInit = {}) =>
+  new Request(`https://taller.saxa.xyz${ruta}`, {
     method: "POST",
     body: new URLSearchParams(campos).toString(),
     headers: { "content-type": "application/x-www-form-urlencoded", ...extra },
   });
 
-const valido = (campos: Record<string, string> = {}, extra: HeadersInit = {}) =>
-  form(
+const anotarme = (campos: Record<string, string> = {}, extra: HeadersInit = {}) =>
+  post(
+    "/api/anotarme",
     {
       plan: PLAN_MES,
       grupo: GRUPO_LUNES,
@@ -68,11 +102,23 @@ const valido = (campos: Record<string, string> = {}, extra: HeadersInit = {}) =>
     extra,
   );
 
-describe("handleAnotarme", () => {
+const boletin = (campos: Record<string, string> = {}, extra: HeadersInit = {}) =>
+  post(
+    "/api/suscribirme",
+    {
+      nombre: "Ada",
+      correo: "ada@example.com",
+      empresa: "",
+      ...campos,
+    },
+    extra,
+  );
+
+describe("/api/anotarme", () => {
   it("registra una inscripción válida: fila, aviso y página de éxito", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
-    const r = await handleAnotarme(valido(), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
     expect(r.status).toBe(200);
     expect(r.headers.get("content-type")?.includes("text/html")).toBe(true);
     const cuerpo = await r.text();
@@ -81,7 +127,7 @@ describe("handleAnotarme", () => {
     expect(cuerpo).toContain(GRUPO_LUNES);
     expect(cuerpo).toContain("ada@example.com");
     expect(cuerpo).not.toMatch(/<script/i);
-    expect(db.inserts).toHaveLength(1);
+    expect(db.filas.size).toBe(1);
     expect(db.inserts[0].args).toEqual([
       PLAN_MES,
       GRUPO_LUNES,
@@ -99,18 +145,77 @@ describe("handleAnotarme", () => {
     expect(aviso.raw).toContain("ada@example.com");
   });
 
-  it("el plan de 3 meses también está en el catálogo", () => {
+  it("el catálogo tiene el plan de 3 meses y los tres grupos", () => {
     expect(PLANES).toContain(PLAN_TRES);
-    expect(GRUPOS).toContain("Miércoles 19 hs (para quienes programan)");
+    expect(GRUPOS).toContain(GRUPO_MIERCOLES);
+    expect(GRUPOS).toContain("Miércoles 10 hs");
+  });
+
+  it("el asunto largo del aviso va trozado en encoded-words (RFC 2047)", async () => {
+    const db = new D1Stub();
+    const email = new EmailStub();
+    await manejarFormulario(
+      anotarme({ plan: PLAN_TRES, grupo: GRUPO_MIERCOLES }),
+      { DB: db, NOTIFICACIONES: email },
+    );
+    const palabras = email.messages[0].raw.match(/=\?UTF-8\?B\?[^?]+\?=/g) ?? [];
+    expect(palabras.length).toBeGreaterThan(1);
+    for (const palabra of palabras) {
+      expect(palabra.length).toBeLessThanOrEqual(75);
+    }
+  });
+
+  it("re-anotación igual: una fila, intentos 2, sin segundo aviso", async () => {
+    const db = new D1Stub();
+    const email = new EmailStub();
+    await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
+    expect(r.status).toBe(200);
+    expect(await r.text()).toContain("ya estaba registrada");
+    expect(db.filas.size).toBe(1);
+    expect([...db.filas.values()][0].intentos).toBe(2);
+    expect(email.messages).toHaveLength(1);
+  });
+
+  it("re-anotación con otro grupo: la fila queda con el último grupo", async () => {
+    const db = new D1Stub();
+    const email = new EmailStub();
+    await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
+    await manejarFormulario(anotarme({ grupo: GRUPO_MIERCOLES }), { DB: db, NOTIFICACIONES: email });
+    expect(db.filas.size).toBe(1);
+    expect([...db.filas.values()][0].args[1]).toBe(GRUPO_MIERCOLES);
+    expect(email.messages).toHaveLength(1);
+  });
+
+  it("misma persona con MAYÚSCULAS en el correo no duplica fila", async () => {
+    const db = new D1Stub();
+    const email = new EmailStub();
+    await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
+    await manejarFormulario(anotarme({ correo: "ADA@EXAMPLE.COM" }), { DB: db, NOTIFICACIONES: email });
+    expect(db.filas.size).toBe(1);
+  });
+
+  it("a los 10 intentos de la misma fila responde 429 y no escribe", async () => {
+    const db = new D1Stub();
+    const email = new EmailStub();
+    await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
+    for (let i = 0; i < 9; i++) {
+      await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
+    }
+    expect([...db.filas.values()][0].intentos).toBe(10);
+    const r = await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
+    expect(r.status).toBe(429);
+    expect([...db.filas.values()][0].intentos).toBe(10);
+    expect(db.inserts).toHaveLength(10);
   });
 
   it("trampa llena: página de éxito sin fila ni aviso", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
-    const r = await handleAnotarme(valido({ empresa: "seo-bot" }), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(anotarme({ empresa: "seo-bot" }), { DB: db, NOTIFICACIONES: email });
     expect(r.status).toBe(200);
     expect(await r.text()).toContain("Quedó registrada tu solicitud");
-    expect(db.inserts).toHaveLength(0);
+    expect(db.filas.size).toBe(0);
     expect(email.messages).toHaveLength(0);
   });
 
@@ -124,11 +229,10 @@ describe("handleAnotarme", () => {
   ])("%s invalida con 400 y sin fila", async (_nombre, campos) => {
     const db = new D1Stub();
     const email = new EmailStub();
-    const r = await handleAnotarme(valido(campos), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(anotarme(campos), { DB: db, NOTIFICACIONES: email });
     expect(r.status).toBe(400);
-    const cuerpo = await r.text();
-    expect(cuerpo).toContain("taller@saxa.xyz");
-    expect(db.inserts).toHaveLength(0);
+    expect(await r.text()).toContain("taller@saxa.xyz");
+    expect(db.filas.size).toBe(0);
     expect(email.messages).toHaveLength(0);
   });
 
@@ -136,46 +240,114 @@ describe("handleAnotarme", () => {
     const db = new D1Stub();
     const email = new EmailStub();
     db.cuenta = 5;
-    const r = await handleAnotarme(valido(), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
     expect(r.status).toBe(429);
-    expect(db.inserts).toHaveLength(0);
+    expect(db.filas.size).toBe(0);
     expect(email.messages).toHaveLength(0);
   });
 
   it("GET responde 405", async () => {
-    const r = await handleAnotarme(
+    const r = await manejarFormulario(
       new Request("https://taller.saxa.xyz/api/anotarme"),
       { DB: new D1Stub(), NOTIFICACIONES: new EmailStub() },
     );
     expect(r.status).toBe(405);
   });
 
-  it("origen ajeno responde 403 sin fila", async () => {
+  it("origen ajeno responde 403 sin fila; origen propio pasa", async () => {
     const db = new D1Stub();
-    const r = await handleAnotarme(
-      valido({}, { origin: "https://mal.example" }),
+    const ajeno = await manejarFormulario(
+      anotarme({}, { origin: "https://mal.example" }),
       { DB: db, NOTIFICACIONES: new EmailStub() },
     );
-    expect(r.status).toBe(403);
-    expect(db.inserts).toHaveLength(0);
-  });
-
-  it("origin propio y referer propio pasan", async () => {
-    const db = new D1Stub();
-    const r = await handleAnotarme(
-      valido({}, { origin: "https://taller.saxa.xyz" }),
+    expect(ajeno.status).toBe(403);
+    expect(db.filas.size).toBe(0);
+    const propio = await manejarFormulario(
+      anotarme({}, { origin: "https://taller.saxa.xyz" }),
       { DB: db, NOTIFICACIONES: new EmailStub() },
     );
-    expect(r.status).toBe(200);
+    expect(propio.status).toBe(200);
   });
 
   it("si el aviso falla, la fila queda y la respuesta es de éxito", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
     email.fallar = true;
-    const r = await handleAnotarme(valido(), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
     expect(r.status).toBe(200);
     expect(await r.text()).toContain("Quedó registrada tu solicitud");
-    expect(db.inserts).toHaveLength(1);
+    expect(db.filas.size).toBe(1);
+  });
+});
+
+describe("/api/suscribirme", () => {
+  it("registra la suscripción: fila, aviso y página de éxito", async () => {
+    const db = new D1Stub();
+    const email = new EmailStub();
+    const r = await manejarFormulario(boletin(), { DB: db, NOTIFICACIONES: email });
+    expect(r.status).toBe(200);
+    const cuerpo = await r.text();
+    expect(cuerpo).toContain("Quedaste suscripta al boletín");
+    expect(cuerpo).toContain("ada@example.com");
+    expect(r.headers.get("content-type")?.includes("text/html")).toBe(true);
+    expect(db.filas.size).toBe(1);
+    expect(db.inserts[0].args).toEqual([
+      "ada@example.com",
+      "Ada",
+      expect.any(String),
+      expect.any(String),
+    ]);
+    expect(email.messages).toHaveLength(1);
+    expect(email.messages[0].subject).toBe("Nueva suscripción al boletín");
+    expect(email.messages[0].raw).toContain("ada@example.com");
+  });
+
+  it("el nombre es opcional", async () => {
+    const db = new D1Stub();
+    const email = new EmailStub();
+    const r = await manejarFormulario(boletin({ nombre: "" }), { DB: db, NOTIFICACIONES: email });
+    expect(r.status).toBe(200);
+    expect(db.inserts[0].args[1]).toBeNull();
+  });
+
+  it("re-suscripción: una fila, intentos 2, sin segundo aviso", async () => {
+    const db = new D1Stub();
+    const email = new EmailStub();
+    await manejarFormulario(boletin(), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(boletin(), { DB: db, NOTIFICACIONES: email });
+    expect(r.status).toBe(200);
+    expect(await r.text()).toContain("ya estaba registrada");
+    expect(db.filas.size).toBe(1);
+    expect([...db.filas.values()][0].intentos).toBe(2);
+    expect(email.messages).toHaveLength(1);
+  });
+
+  it("trampa, correo inválido y origen ajeno no registran nada", async () => {
+    const db = new D1Stub();
+    const email = new EmailStub();
+    const trampa = await manejarFormulario(boletin({ empresa: "bot" }), { DB: db, NOTIFICACIONES: email });
+    expect(trampa.status).toBe(200);
+    const invalido = await manejarFormulario(boletin({ correo: "nope" }), { DB: db, NOTIFICACIONES: email });
+    expect(invalido.status).toBe(400);
+    const ajeno = await manejarFormulario(
+      boletin({}, { origin: "https://mal.example" }),
+      { DB: db, NOTIFICACIONES: email },
+    );
+    expect(ajeno.status).toBe(403);
+    expect(db.filas.size).toBe(0);
+    expect(email.messages).toHaveLength(0);
+  });
+
+  it("límite por IP y método", async () => {
+    const db = new D1Stub();
+    const email = new EmailStub();
+    db.cuenta = 5;
+    const limitado = await manejarFormulario(boletin(), { DB: db, NOTIFICACIONES: email });
+    expect(limitado.status).toBe(429);
+    const get = await manejarFormulario(
+      new Request("https://taller.saxa.xyz/api/suscribirme"),
+      { DB: db, NOTIFICACIONES: email },
+    );
+    expect(get.status).toBe(405);
   });
 });

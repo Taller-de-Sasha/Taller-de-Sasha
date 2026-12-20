@@ -1,9 +1,16 @@
-# Worker de anotaciones — `/api/anotarme`
+# Worker de formularios — `/api/anotarme` y `/api/suscribirme`
 
-POST del formulario "Anotarme" de `index.html` (sin JavaScript en el sitio):
-valida, registra la fila en D1 (`anotaciones`) y avisa a `taller@saxa.xyz` con
-el binding `send_email` de Email Routing. La respuesta es una página HTML del
+POST del formulario "Anotarme" de `index.html` y del formulario "Cada post,
+por correo" del blog (sin JavaScript en el sitio): valida, registra la fila en
+D1 (`anotaciones`, `suscripciones_boletin`) y avisa a `taller@saxa.xyz` con el
+binding `send_email` de Email Routing. La respuesta es una página HTML del
 propio Worker (éxito o error) con enlace de vuelta.
+
+**Idempotencia:** hay una fila por (correo, plan) en `anotaciones` y por
+correo en `suscripciones_boletin` (índices únicos). Un reenvío no duplica:
+actualiza la fila con lo último enviado y suma 1 en `intentos`; el aviso sale
+solo la primera vez. A los 10 intentos de la misma fila responde 429 (acota
+escrituras repetidas).
 
 Espec: `openspec/changes/anotarse-con-registro/specs/anotarse/spec.md`.
 Tests: `tests/anotarme.test.ts` (stubs de D1 y de aviso, sin Miniflare).
@@ -37,8 +44,12 @@ Tests: `tests/anotarme.test.ts` (stubs de D1 y de aviso, sin Miniflare).
 ## Operación
 
 - Leer las anotaciones:
-  `wrangler d1 execute anotaciones --remote --command "select id, created_at, plan, grupo, nombre, correo, armar, estado from anotaciones order by id desc limit 20"`
+  `wrangler d1 execute anotaciones --remote --command "select id, created_at, plan, grupo, nombre, correo, armar, intentos, estado from anotaciones order by id desc limit 20"`
 - Marcar confirmada una anotación:
   `wrangler d1 execute anotaciones --remote --command "update anotaciones set estado = 'confirmada' where id = N"`
+- Leer las suscripciones del boletín:
+  `wrangler d1 execute anotaciones --remote --command "select id, created_at, correo, nombre, intentos, estado from suscripciones_boletin order by id desc limit 50"`
+- Dar de baja una suscripción:
+  `wrangler d1 execute anotaciones --remote --command "update suscripciones_boletin set estado = 'baja' where id = N"`
 - Rollback: `wrangler delete` quita el route y el sitio queda como hoy (el
   `mailto:` como texto de reserva ya está en cada formulario).
