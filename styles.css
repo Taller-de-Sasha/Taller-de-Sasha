@@ -647,12 +647,23 @@ main > .contact::before {
   padding-block: 0.4rem;
 }
 
-.formulario input[type="text"] {
+.formulario input[type="text"],
+.formulario input[type="email"] {
   display: block;
   width: 100%;
   margin-top: 0.3rem;
   padding: 0.6rem 0.75rem;
   font: inherit;
+}
+
+/* Campo trampa contra robots: fuera de pantalla; las personas no lo ven.
+   No es display:none porque los robots cheapos lo buscan. */
+.formulario .trampa {
+  position: absolute;
+  left: -200vw;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 
 .clinica {

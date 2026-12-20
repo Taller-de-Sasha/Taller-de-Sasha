@@ -327,12 +327,13 @@
         <div class="actions">
           <a class="link-secundario" href="mailto:taller@saxa.xyz?subject=Quiero%20una%20charla%20de%2015%20min&amp;body=Hola%20Sasha%2C%20tengo%20dudas%20sobre%20el%20taller.%20Lo%20que%20quiero%20saber%20es%3A%20">Pedir una charla de 15&nbsp;min</a>
         </div>
-        <p class="mail-line">¿No se abre el correo? Escribí a taller@saxa.xyz con el plan y el grupo.</p>
-        <!-- Los dos formularios son iguales salvo plan, título y asunto; los horarios de los radios van a mano (ver el comentario del hero). -->
+        <p class="mail-line">¿No funciona el formulario? Escribí a taller@saxa.xyz con el plan y el grupo.</p>
+        <!-- Los dos formularios son iguales salvo plan y título; los horarios de los radios van a mano (ver el comentario del hero). -->
         <div id="anotarme-1-mes" class="formulario" popover role="dialog" aria-labelledby="titulo-1-mes">
-          <form action="mailto:taller@saxa.xyz?subject=Quiero%20anotarme%20%E2%80%94%201%20mes" method="post" enctype="text/plain">
+          <form action="/api/anotarme" method="post">
             <h3 id="titulo-1-mes">Anotarme · 1 mes · $200.000</h3>
             <input type="hidden" name="plan" value="1 mes">
+            <input type="text" name="empresa" class="trampa" tabindex="-1" autocomplete="off">
             <fieldset>
               <legend>Grupo</legend>
               <label><input type="radio" name="grupo" value="Lunes 19 hs" required autofocus> Lunes · 19&nbsp;hs</label>
@@ -340,18 +341,20 @@
               <label><input type="radio" name="grupo" value="Miércoles 19 hs (para quienes programan)" required> Miércoles · 19&nbsp;hs · para quienes programan</label>
             </fieldset>
             <label>Tu nombre <input type="text" name="nombre" autocomplete="name" required></label>
+            <label>Tu correo <input type="email" name="correo" autocomplete="email" required></label>
             <label>Qué te gustaría armar o resolver (opcional) <input type="text" name="armar"></label>
             <div class="actions">
               <button class="cta" type="submit">Anotarme</button>
               <button class="cerrar" type="button" popovertarget="anotarme-1-mes" popovertargetaction="hide">Cerrar</button>
             </div>
-            <p class="mail-line">Se abre tu correo con el mensaje armado. ¿No se abre? Escribí a taller@saxa.xyz.</p>
+            <p class="mail-line">Al enviar queda registrada tu solicitud y te escribo a ese correo. ¿No funciona? Escribí a taller@saxa.xyz.</p>
           </form>
         </div>
         <div id="anotarme-3-meses" class="formulario" popover role="dialog" aria-labelledby="titulo-3-meses">
-          <form action="mailto:taller@saxa.xyz?subject=Quiero%20anotarme%20%E2%80%94%20Plan%20de%203%20meses" method="post" enctype="text/plain">
+          <form action="/api/anotarme" method="post">
             <h3 id="titulo-3-meses">Anotarme · Plan de 3 meses · $500.000</h3>
             <input type="hidden" name="plan" value="Plan de 3 meses (12 encuentros)">
+            <input type="text" name="empresa" class="trampa" tabindex="-1" autocomplete="off">
             <fieldset>
               <legend>Grupo</legend>
               <label><input type="radio" name="grupo" value="Lunes 19 hs" required autofocus> Lunes · 19&nbsp;hs</label>
@@ -359,18 +362,19 @@
               <label><input type="radio" name="grupo" value="Miércoles 19 hs (para quienes programan)" required> Miércoles · 19&nbsp;hs · para quienes programan</label>
             </fieldset>
             <label>Tu nombre <input type="text" name="nombre" autocomplete="name" required></label>
+            <label>Tu correo <input type="email" name="correo" autocomplete="email" required></label>
             <label>Qué te gustaría armar o resolver (opcional) <input type="text" name="armar"></label>
             <div class="actions">
               <button class="cta" type="submit">Anotarme</button>
               <button class="cerrar" type="button" popovertarget="anotarme-3-meses" popovertargetaction="hide">Cerrar</button>
             </div>
-            <p class="mail-line">Se abre tu correo con el mensaje armado. ¿No se abre? Escribí a taller@saxa.xyz.</p>
+            <p class="mail-line">Al enviar queda registrada tu solicitud y te escribo a ese correo. ¿No funciona? Escribí a taller@saxa.xyz.</p>
           </form>
         </div>
         <h3>Cómo sigue</h3>
         <ol class="ronda">
-          <li>Elegís un plan, completás el formulario y mandás el mensaje hasta el <strong>miércoles <time datetime="2027-01-06">6 de enero de 2027</time></strong>.</li>
-          <li>Cuando el grupo llega a 3 personas, te confirmo el lugar.</li>
+          <li>Elegís un plan y completás el formulario con tu nombre y tu correo hasta el <strong>miércoles <time datetime="2027-01-06">6 de enero de 2027</time></strong>.</li>
+          <li>Cuando el grupo llega a 3 personas, te escribo al correo que dejaste para confirmar el lugar.</li>
           <li>Pagás una seña de <strong>$50.000</strong> por transferencia (te paso los datos por correo).</li>
           <li>Pagás el saldo después del primer encuentro: el total menos la seña (<strong>$100.000</strong> si es solo enero, <strong>$450.000</strong> en el plan de 3 meses).</li>
         </ol>

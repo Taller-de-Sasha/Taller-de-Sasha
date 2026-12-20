@@ -54,6 +54,8 @@ const formularioErrors = (f) => [
   ...need(/role="dialog" aria-labelledby="titulo-[\w-]+"/.test(f), "un formulario no es un diálogo con nombre (role + aria-labelledby)"),
   ...need(f.replace(/action="[^"]*"/, "").includes("taller@saxa.xyz"), "un formulario no muestra la dirección para quien no puede abrir el correo"),
   ...need(/<input type="radio"[^>]*autofocus/.test(f), "al abrir un formulario, el foco no va al primer radio"),
+  ...need(/<input type="email" name="correo" autocomplete="email" required>/.test(f), "un formulario no pide el correo de quien se anota"),
+  ...need(/<input type="text" name="empresa" class="trampa"/.test(f), "un formulario no lleva el campo trampa contra robots"),
 ];
 const formulariosErrors = () => [
   ...forbid(formularios().length !== 2, "#contacto no tiene los dos formularios (popover)"),
@@ -106,7 +108,7 @@ export const contentChecks = {
     ...formulariosErrors(),
     ...forbid(count(section("contacto"), /<input type="hidden" name="plan"/g) !== 2, "cada formulario debe llevar su plan"),
     ...forbid(count(section("contacto"), /<input type="radio" name="grupo"/g) !== 6, "cada formulario debe ofrecer los tres grupos"),
-    ...forbid(count(section("contacto"), /<form[^>]*action="mailto:taller@saxa\.xyz/g) !== 2, "cada formulario debe abrir el correo a taller@saxa.xyz"),
+    ...forbid(count(section("contacto"), /<form[^>]*action="\/api\/anotarme"/g) !== 2, "cada formulario debe enviar por POST a /api/anotarme"),
     ...PLANES.flatMap((p) => need(norm(section("contacto")).includes(p), `#contacto no muestra '${p}'`)),
   ],
   "sin-ceramica": () => forbid(CERAMICA.test(norm(html)), "la página menciona cerámica/taza: queda una sola metáfora, la carpintería"),
@@ -118,7 +120,7 @@ export const contentChecks = {
     ...forbid(/hola@tallerdesasha\.com/.test(html), "queda hola@tallerdesasha.com"),
     ...need(norm(html).includes("taller@saxa.xyz"), "taller@saxa.xyz no aparece como texto"),
     ...need(norm(section("contacto")).includes("taller@saxa.xyz"), "#contacto no muestra el correo como texto"),
-    ...need(/<form[^>]*action="mailto:taller@saxa\.xyz\?subject=[^" ]+"/.test(section("contacto")), "#contacto sin formulario con action mailto codificado"),
+    ...need(/<form[^>]*action="\/api\/anotarme" method="post">/.test(section("contacto")), "#contacto sin formulario que envíe por POST a /api/anotarme"),
     ...forbid(/mailto:/.test(section("grupos")), "#grupos tiene enlaces mailto: solo se anota desde #contacto"),
   ],
   "faq-desplegable": () => [
