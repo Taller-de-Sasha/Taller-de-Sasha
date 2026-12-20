@@ -108,6 +108,30 @@ llega a 10 intentos, un nuevo envío SHALL responder 429 sin actualizarla.
 - **WHEN** una fila ya acumula 10 intentos y llega otro envío igual
 - **THEN** responde 429 con la página de error y la fila no cambia
 
+### Requirement: Confirmación al visitante
+En el primer registro de una persona, el Worker SHALL enviarle a su correo,
+por SMTP de OCI Email Delivery (465 TLS), un correo desde `taller@saxa.xyz`
+en multipart/alternative: texto plano y HTML responsive (plantilla MJML
+precompilada). El asunto SHALL ser "Recibimos tu anotación: <plan> ·
+<grupo>", en encoded-words RFC 2047 de a lo sumo 75 caracteres por línea. El
+cuerpo SHALL repetir plan y grupo, decir que se escribe cuando el grupo
+llega a 3 personas y ofrecer `taller@saxa.xyz`.
+
+#### Scenario: Confirmación al visitante
+- **WHEN** la primera inscripción de una persona queda registrada
+- **THEN** le llega un correo desde `taller@saxa.xyz` con el asunto
+  "Recibimos tu anotación: <plan> · <grupo>" y el texto con plan y grupo
+
+### Requirement: Confirmación best-effort e idempotente
+El envío de la confirmación SHALL ser best-effort: si falla, la fila queda y
+la página de éxito no cambia. Un reenvío idempotente SHALL NOT mandar una
+segunda confirmación.
+
+#### Scenario: Confirmación best-effort
+- **WHEN** el envío SMTP falla en una primera inscripción válida
+- **THEN** la fila queda registrada y la respuesta sigue siendo la página
+  de éxito, sin cambios visibles
+
 ### Requirement: Páginas de confirmación y de error
 La respuesta del Worker SHALL ser una página HTML propia del taller, en la
 voz del sitio y sin JavaScript, con enlace de vuelta al inicio. La página de

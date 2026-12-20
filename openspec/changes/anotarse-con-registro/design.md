@@ -79,6 +79,22 @@ con deploy posterior autorizado aparte.
 - **Boletín en el blog:** el formulario vive en las plantillas
   (`scripts/blog/pages.mjs`, post e índice), reusando el patrón sin JS;
   check `blog-boletin` en `scripts/visual/checks-blog.mjs`.
+- **Confirmación al visitante por SMTP de OCI:** el binding `send_email`
+  solo llega a destinos verificados, no a visitantes. La API REST de OCI
+  Email Delivery quedó bloqueada por IAM del tenancy (la policy con
+  `email-family` sobre `'Default'/'All Domain Users'` no alcanzó al usuario
+  de la clave; probado: senders/suppressions/sendEmail → 404
+  NotAuthorizedOrNotFound). Se usa el camino ya probado de la sesión
+  2026-12-11: credenciales SMTP de nivel usuario (sin IAM), TLS directo al
+  465 con `cloudflare:sockets` (`worker/src/smtp.mjs`, diálogo testeado
+  contra un socket falso de Web streams). Secrets: `OCI_SMTP_USER`,
+  `OCI_SMTP_PASS` vía `wrangler secret put`.
+- **MJML solo en build:** las confirmaciones van en multipart/alternative
+  (texto + HTML responsive). El HTML sale de plantillas MJML
+  (`worker/plantillas/*.mjml`) precompiladas a `worker/src/correos.mjs` con
+  `npm run correos` (mjml como devDependency; el runtime del worker sigue
+  sin dependencias). Los `{{placeholders}}` sobreviven la compilación y se
+  interpolan con valores escapados (`esc()`); el texto plano nunca se escapa.
 - **Entrega del boletín, fuera de alcance:** el binding `send_email` llega
   solo al destino verificado (`taller@saxa.xyz`), no a N suscriptores: los
   avisos de post nuevo los manda Sasha a mano (bcc) mientras no haya un

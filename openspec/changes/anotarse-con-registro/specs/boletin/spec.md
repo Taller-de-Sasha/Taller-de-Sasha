@@ -51,6 +51,28 @@ responder 429 sin actualizar.
   POST con origen ajeno
 - **THEN** responde 429, 405 y 403 respectivamente, sin registrar fila
 
+### Requirement: Confirmación al suscriptor
+En la primera suscripción, el Worker SHALL enviarle al suscriptor un correo
+desde `taller@saxa.xyz` (SMTP de OCI Email Delivery, 465 TLS) en
+multipart/alternative (texto plano más versión HTML responsive, plantilla
+MJML precompilada) con asunto "Recibimos tu suscripción al boletín", el
+correo repetido y un camino de baja (escribir a `taller@saxa.xyz`). SHALL
+NOT prometer envío automático de posts.
+
+#### Scenario: Confirmación al suscriptor
+- **WHEN** la primera suscripción de un correo queda registrada
+- **THEN** le llega desde `taller@saxa.xyz` el correo "Recibimos tu
+  suscripción al boletín" con el correo repetido y el camino de baja
+
+### Requirement: Confirmación del boletín best-effort e idempotente
+El envío SHALL ser best-effort: si falla, la fila queda y la página de éxito
+no cambia. Una re-suscripción SHALL NOT mandar una segunda confirmación.
+
+#### Scenario: Confirmación del boletín best-effort
+- **WHEN** el envío SMTP falla en una primera suscripción válida
+- **THEN** la fila queda registrada y la respuesta sigue siendo la página
+  de éxito
+
 ### Requirement: Páginas del boletín
 La página de éxito del boletín SHALL decir "Quedaste suscripta al boletín"
 (repetir el correo) o, si ya estaba registrada, "Tu suscripción ya estaba

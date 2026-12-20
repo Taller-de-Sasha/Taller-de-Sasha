@@ -25,8 +25,16 @@
 - [x] 4.4 Formulario del boletín en `scripts/blog/pages.mjs` (post e índice) + CSS en `styles.css` + escenario `blog-boletin` en `scripts/visual/checks-blog.mjs`.
 - [x] 4.5 Spec delta `boletin` + requisito "Re-anotación idempotente" en `anotarse`; design (FORMAS, idempotencia, entrega manual del boletín); contratos de `ah` nuevos; README con dedup y dos tablas.
 
-## 5. Verificación (REFACTOR)
+## 6. Confirmación al visitante (RED→GREEN)
 
-- [x] 5.1 `vitest run` y `node scripts/check-visual.mjs` en verde.
-- [x] 5.2 `ah check` (y con el overlay del cambio) y `openspec validate anotarse-con-registro --strict` en verde.
-- [x] 5.3 Issue en `bd` para el deploy HITL (D1 + route + Email Routing), commit local; push y deploy con autorización explícita.
+- [x] 6.1 RED: tests del diálogo SMTP (EHLO/AUTH PLAIN/MAIL/RCPT/DATA, RFC 2047, dot-stuffing) contra socket falso y de la confirmación (solo primer registro, best-effort) en `tests/smtp.test.ts`.
+- [x] 6.2 `worker/src/smtp.mjs`: cliente SMTP sobre Web streams + adaptador `cloudflare:sockets` (import lazy); `rfc2047` se muda ahí y `index.js` lo reutiliza; multipart/alternative con HTML base64.
+- [x] 6.3 `worker/src/index.js`: `confirmacion(campos)` en las dos formas con HTML de plantillas MJML (placeholders escapados); envío best-effort en la primera inserción si hay `env.SMTP`.
+- [ ] 6.4 Secrets `OCI_SMTP_USER`/`OCI_SMTP_PASS` (de chezmoi `[data.oci_email]`, sin pasar por el transcript), deploy y probe de producción.
+- [ ] 6.5 Spec deltas (`anotarse` + `boletin`): requisito de confirmación con escenarios (texto + HTML responsive); design con las decisiones (SMTP vs API bloqueada por IAM; MJML solo en build); README con los secrets y `npm run correos`; contratos de `ah`.
+
+## 7. Verificación (REFACTOR)
+
+- [x] 7.1 `vitest run` y `node scripts/check-visual.mjs` en verde.
+- [x] 7.2 `ah check` (y con el overlay del cambio) y `openspec validate anotarse-con-registro --strict` en verde.
+- [x] 7.3 Issue en `bd` para el deploy HITL (D1 + route + Email Routing), commit local; push y deploy con autorización explícita.

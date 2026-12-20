@@ -1,0 +1,11 @@
+id = "confirmación-del-boletín-best-effort"
+description = ""
+archetype = "PF"
+status = "active"
+superseded_by = ""
+authored_with = "0.13.0"
+
+[[tests.shell]]
+command = "npx vitest run tests/smtp.test.ts"
+timeout_seconds = 120
+tool_version = "0.13.0"
