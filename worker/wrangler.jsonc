@@ -8,8 +8,7 @@
     {
       "binding": "DB",
       "database_name": "anotaciones",
-      // HITL: reemplazar por el database_id que imprime `wrangler d1 create anotaciones`.
-      "database_id": "POR-COMPLETAR"
+      "database_id": "ba554aad-abb4-422b-a71e-98fb90734dd1"
     }
   ],
   "send_email": [
