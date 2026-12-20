@@ -29,4 +29,4 @@
 
 - [x] 5.1 `vitest run` y `node scripts/check-visual.mjs` en verde.
 - [x] 5.2 `ah check` (y con el overlay del cambio) y `openspec validate anotarse-con-registro --strict` en verde.
-- [ ] 5.3 Issue en `bd` para el deploy HITL (D1 + route + Email Routing), commit local; push y deploy con autorización explícita.
+- [x] 5.3 Issue en `bd` para el deploy HITL (D1 + route + Email Routing), commit local; push y deploy con autorización explícita.
