@@ -1,46 +1,65 @@
 <!--
 Purpose: MJML source of the visitor confirmation for /api/anotarme.
-Responsibilities: responsive HTML email; {{placeholders}} ({{saludo}},
-{{plan}}, {{grupo}}, {{taller}}) survive compilation and are interpolated at
-runtime by worker/src/index.js with HTML-escaped values.
-Rationale: keep the compiled HTML out of the worker source — regenerate with
-`npm run correos` after editing; never edit worker/src/correos.mjs by hand.
+Responsibilities: responsive HTML email that mirrors the site's identity —
+  palette #F5F5F5/#070707/#505050, serif Georgia body (line-height 1.65),
+  IBM Plex Mono labels uppercase with 0.08em tracking, the 3px double rule
+  of .lema, square .cta button — via inline spans (MJML attributes are too
+  coarse for letter-spacing/uppercase).
+Rationale: {{placeholders}} ({{saludo}}, {{plan}}, {{grupo}}, {{taller}})
+  survive compilation and are interpolated at runtime with HTML-escaped
+  values. Regenerate with `npm run correos`; never edit correos.mjs by hand.
 -->
 <mjml>
-  <mj-body background-color="#f5f5f5">
-    <mj-section background-color="#f5f5f5" padding="24px 0">
+  <mj-body background-color="#F5F5F5">
+    <mj-section background-color="#F5F5F5" padding="28px 0 10px">
       <mj-column>
-        <mj-text font-family="ui-monospace, Consolas, monospace" font-size="15px" letter-spacing="2px" align="center" padding="8px 24px">
-          TALLER DE SASHA
+        <mj-text font-family="Georgia, 'Iowan Old Style', serif" font-size="17px" font-weight="600" color="#070707" align="left" padding="0 24px 4px">
+          Taller de Sasha
+        </mj-text>
+        <mj-text font-family="'IBM Plex Mono', ui-monospace, Consolas, monospace" font-size="11px" color="#707070" align="left" padding="0 24px">
+          <span style="font-family:'IBM Plex Mono',ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;">Taller continuo · virtual · grupos chicos</span>
         </mj-text>
       </mj-column>
     </mj-section>
-    <mj-section background-color="#ffffff" border="1px solid #111111" padding="28px 8px">
+    <mj-section background-color="#F5F5F5" padding="0 0 10px">
       <mj-column>
-        <mj-text font-family="Georgia, serif" font-size="16px" line-height="1.5" color="#111111">
+        <mj-divider border-color="#070707" border-width="3px" border-style="double" padding="0 0 14px"/>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#F5F5F5" padding="0 0 8px">
+      <mj-column border="1px solid #070707" background-color="#F5F5F5">
+        <mj-text font-family="Georgia, 'Iowan Old Style', serif" font-size="16px" line-height="1.65" color="#505050" padding="20px 22px 10px">
           {{saludo}}
         </mj-text>
-        <mj-text font-family="Georgia, serif" font-size="16px" line-height="1.5" color="#111111">
+        <mj-text font-family="Georgia, 'Iowan Old Style', serif" font-size="16px" line-height="1.65" color="#505050" padding="0 22px 12px">
           Quedó registrada tu anotación desde taller.saxa.xyz.
         </mj-text>
-        <mj-text font-family="Georgia, serif" font-size="16px" line-height="1.5" color="#111111">
-          <strong>Plan:</strong> {{plan}}<br>
-          <strong>Grupo:</strong> {{grupo}}
+        <mj-text font-family="'IBM Plex Mono', ui-monospace, Consolas, monospace" font-size="11px" color="#070707" padding="0 22px 2px">
+          <span style="font-family:'IBM Plex Mono',ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;">Plan</span>
         </mj-text>
-        <mj-text font-family="Georgia, serif" font-size="16px" line-height="1.5" color="#111111">
+        <mj-text font-family="Georgia, 'Iowan Old Style', serif" font-size="16px" line-height="1.5" color="#070707" padding="0 22px 10px">
+          {{plan}}
+        </mj-text>
+        <mj-text font-family="'IBM Plex Mono', ui-monospace, Consolas, monospace" font-size="11px" color="#070707" padding="0 22px 2px">
+          <span style="font-family:'IBM Plex Mono',ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;">Grupo</span>
+        </mj-text>
+        <mj-text font-family="Georgia, 'Iowan Old Style', serif" font-size="16px" line-height="1.5" color="#070707" padding="0 22px 12px">
+          {{grupo}}
+        </mj-text>
+        <mj-text font-family="Georgia, 'Iowan Old Style', serif" font-size="16px" line-height="1.65" color="#505050" padding="0 22px 6px">
           Cuando el grupo llega a 3 personas te escribimos a este correo para
           confirmarte el lugar. Si no llega en un par de días, escribí a
           {{taller}}.
         </mj-text>
-        <mj-button background-color="#111111" color="#f5f5f5" font-family="ui-monospace, Consolas, monospace" font-size="14px" href="https://taller.saxa.xyz/">
+        <mj-button background-color="#070707" color="#F5F5F5" font-family="'IBM Plex Mono', ui-monospace, Consolas, monospace" font-weight="600" font-size="15px" border="1px solid #070707" border-radius="0" inner-padding="11px 21px" href="https://taller.saxa.xyz/" padding="10px 22px 20px">
           Volver al taller
         </mj-button>
       </mj-column>
     </mj-section>
-    <mj-section padding="12px 0">
+    <mj-section background-color="#F5F5F5" padding="12px 0 24px">
       <mj-column>
-        <mj-text font-size="12px" color="#666666" align="center" font-family="Georgia, serif">
-          taller.saxa.xyz · {{taller}}
+        <mj-text font-size="11px" color="#707070" align="left" padding="0 24px">
+          <span style="font-family:'IBM Plex Mono',ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.08em;">taller.saxa.xyz · {{taller}}</span>
         </mj-text>
       </mj-column>
     </mj-section>
