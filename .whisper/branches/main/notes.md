@@ -327,3 +327,66 @@
   - Only one post exists (posts/como-funciona-este-blog.md).
   
   Next action: `wai close` (and bd export if the user wants the tracker committed); otherwise write more posts with `just new <slug>`.
+- 2026-12-18T18:28:56Z [id:f0f6a2ade01d6d8adeb6f84df037104a3aca66025f96ee48cca42c33664dac84] (#revision-taller-estructura) Format: 1
+  Timestamp: 2026-12-18T18:30:00Z
+  Repo: github.com/Taller-de-Sasha/Taller-de-Sasha
+  Branch: main
+  HEAD: d3846b6 (pushed; origin/main = HEAD)
+  Session ID: unknown
+  Task: aplicar REVISION-frases.md y REVISION-taller.md al sitio taller.saxa.xyz + pedidos posteriores
+  Previous entry: none
+  
+  Objective: sitio estático (sin JS) con un solo lugar para actuar. Hecho y publicado: Hemingway, estructura de 8 bloques, voz sin personificar la IA, "Precio y anotarme" (#contacto, fondo invertido) con tarjetas 1 mes ($200.000), plan 3 meses ($500.000, 12 encuentros, 14 semanas) y Clínica de Obra 1:1 ($65.000), cada plan abre un popover (sin JS) con formulario mailto; #grupos informativo (incluye descripción de la Clínica); Rule of 5 aplicada y corregida.
+  Phase: commit/push completo. Verificado: just ci verde (ah check 26/26), just lint ok.
+  
+  Next action: decisiones del dueño aún pendientes:
+  - Política de ingreso después del 6 de enero (hoy: "escribime y te digo si hay lugar", redacción mía).
+  - Condiciones del plan de 3 meses: retiré no devolución y recuperar faltas (las había inventado); agregar solo si las aprueba.
+  - Fecha "7 de enero" de confirmación: omitida.
+  - "IA" -> "automatización probabilística" y "prompt" -> "texto de entrada": sin decidir (no aplicado).
+  Luego: pruebas manuales de REVISION-taller §10.4 (teclado completo, zoom 200%, lector de pantalla, celular real), PageSpeed, probar el popover en Firefox<125/Safari<17 (fallback sin soporte, UNVERIFIED), probar el mailto del formulario en un cliente de correo real (en Chromium el URL sale con asunto+cuerpo; no se abrió un cliente). Revisar taller.saxa.xyz tras el deploy.
+  
+  Constraints: TDD/Tidy First, YAGNI, sin JavaScript, paleta en grises, español con voseo, pretender (ciclomática<=3, cognitiva<=5). Commits con eval commit.draft(); push solo con autorización explícita (ya dada para d3846b6).
+  Refs: openspec/changes/identidad-visual-taller/{tasks.md 4.10-4.13,specs/}; scripts/visual/checks-{content,copy,style}.mjs; .espectacular/changes/identidad-visual-taller/. Artefactos de revisión en catitas data/raw/_conversations/claude/5fe25f41-.../artifacts/.
+  Known: typos marcaba "clientes" en index.html (preexistente, fuera de just lint). Hero bottom del botón a 360x740 = 719px; a 360x640 no entra.
+- 2026-12-18T19:20:24Z [id:f4dfb3c3964202e684674e46cfc0e5d8b1bb204eec22acf614d57c74cd47ac3c] (#flyer-whatsapp) Format: 1
+  Saved: 2026-12-18T19:20:24Z
+  Repo: github.com/Taller-de-Sasha/Taller-de-Sasha
+  Branch: main
+  HEAD: 7ae0cd2 (pushed; origin/main == HEAD)
+  Session: unknown
+  Task: flyer-whatsapp — flyer SVG/PNG + mensaje para promocionar el taller por WhatsApp
+  Previous entry: none
+  Status: done, commiteado y pusheado (7ae0cd2). Rule of 5 aplicado (2 HIGH verificados con TypeSafe) y los 8 hallazgos arreglados.
+  Done:
+  - flyer/flyer.svg (1080x1350, fuentes embebidas base64), flyer/flyer.png (just flyer, Chrome de ~/.cache/ms-playwright), flyer/mensaje-whatsapp.txt
+  - just flyer-check (en just ci): 8 valores ($200.000, $150.000, $500.000, 6/11/13 de enero, mails) deben estar en index.html, flyer.svg (sin la línea <desc>) y el mensaje
+  Decisions:
+  - Enero cuesta $150.000 (3 encuentros): va en flyer y mensaje; lunes arranca el 11, miércoles el 13
+  - "No hace falta programar" en el flyer; sin número de WhatsApp ni QR porque no está en el repo
+  - Texto mínimo 26 px (en el chat ~9 px): más chico que eso no se lee; para más hay que sacar contenido
+  Next:
+  - Si cambian horarios/precios/fechas en index.html: actualizar flyer.svg y mensaje, correr just flyer y just flyer-check
+  - Opcional: agregar QR o wa.me si Sasha pasa su número
+  - Pendiente de proceso: bd export y wai close (no hechos)
+  Unrelated: .whisper/branches/main/notes.md modificado por otros, sin commitear
+- 2026-12-19T15:32:35Z [id:5f8ffa9f45cf17976909c29d7273ece048789a6e4a547c9cbd38d1ba767e135b] (#blog-taller) Format: 1
+  Timestamp: 2026-12-19T15:32:35Z
+  Repo: github.com/Taller-de-Sasha/Taller-de-Sasha
+  Branch: main
+  HEAD: 9b102f8 (local, 1 commit ahead of origin/main: 9b102f8)
+  Task: blog-taller (post de motivación + revisión multi-agente)
+  Previous entry: none (no supersede)
+  
+  Objective: publicar y enlazar el post "Por qué armé este taller".
+  Phase: commit. El post está EN LÍNEA (push de 50e7ea4 hecho y desplegado; /blog/por-que-arme-este-taller/ da 200).
+  State:
+  - Sin draft, fecha 2026-12-19, sin títulos (texto corrido), ~470 palabras.
+  - 9b102f8 (NO pusheado): enlace en index.html:163-165 "Acá cuento por qué lo armé" junto a "El taller es el método que fui armando para usarla bien".
+  - Revisión multi-agente + Rule of 5 aplicada: build (orden estable, slugError compartido con just new), regla sin-personificar ampliada (scripts/visual/corpus-voz.mjs, 20 deben marcarse / 12 no), flyer corregido, post corregido.
+  Exact next action: pedir/recibir OK y hacer git pull --rebase && git push para desplegar 9b102f8.
+  Constraints: push solo con autorización explícita del usuario. Commits solo vía eval commit namespace. NUNCA commitear .whisper/branches/main/notes.md (modificado por otro). Voz: voseo, la IA es herramienta, sin pronombres ni verbos humanos.
+  Open decisions (usuario): posts/como-funciona-este-blog.md sigue draft:true y su URL da 404 en producción; la frase del enlace "Acá cuento por qué lo armé" es mía.
+  Not applied (faltan datos del usuario): origen del nombre JAMS, contexto de estudios de grabación (Prince), enganche privado→grupal, humor de la charla; "prompt" en landing y 1ª mención "inteligencia artificial (IA)" fuera del post.
+  Validation: just lint 0 warnings; just ci verde (check-visual completo, vitest 4/4, ah check 27/27) tras el último cambio. Auditoría anti-slop no re-corrida sobre la versión final.
+  bd: tickets del bloque cerrados; no se exportó .beads/issues.jsonl ni se corrió wai close.
