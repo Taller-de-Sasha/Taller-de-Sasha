@@ -153,6 +153,9 @@ describe("/api/anotarme", () => {
     const confirmacion = email.mensajes[1];
     expect(confirmacion.para).toBe("ada@example.com");
     expect(confirmacion.html).toContain(PLAN_MES);
+    // Cabeceras List-* para Gmail (la primera vez que un destino externo
+    // recibe estos correos, conviene toda la señal posible).
+    expect(confirmacion.lista).toBe("Taller de Sasha <taller.saxa.xyz>");
   });
 
   it("el catálogo tiene el plan de 3 meses y los tres grupos", () => {

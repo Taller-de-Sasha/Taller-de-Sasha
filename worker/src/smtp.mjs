@@ -33,13 +33,22 @@ export function rfc2047(textoPlano) {
   return trozos.map((trozo) => `=?UTF-8?B?${trozo}?=`).join("\r\n ");
 }
 
-/** Body of the DATA payload: text/plain, or multipart/alternative with HTML. */
+/**
+ * Body of the DATA payload: text/plain, or multipart/alternative with HTML.
+ * `mensaje.lista` (id de lista) agrega List-Id y List-Unsubscribe: Gmail las
+ * premia en los correos que un servicio manda a sus suscriptores.
+ */
 function armarCuerpo(mensaje) {
   const cabeceras =
     `From: Taller de Sasha <${mensaje.de}>\r\n` +
     `To: ${mensaje.para}\r\n` +
     `Subject: ${rfc2047(mensaje.asunto)}\r\n` +
     `Date: ${new Date().toUTCString()}\r\n` +
+    `Message-ID: <${crypto.randomUUID().replaceAll("-", "")}@saxa.xyz>\r\n` +
+    (mensaje.lista
+      ? `List-Id: ${mensaje.lista}\r\n` +
+        `List-Unsubscribe: <mailto:taller@saxa.xyz?subject=baja>\r\n`
+      : "") +
     `MIME-Version: 1.0\r\n`;
   if (mensaje.html === undefined) {
     return (
@@ -77,7 +86,7 @@ function armarCuerpo(mensaje) {
 
 /**
  * Runs one SMTP send over `abrir()` (returns {readable, writable, close}).
- * @param {{ de: string, para: string, asunto: string, texto: string, html?: string }} mensaje
+ * @param {{ de: string, para: string, asunto: string, texto: string, html?: string, lista?: string }} mensaje
  * @param {() => Promise<{readable: ReadableStream, writable: WritableStream, close(): void}>} abrir
  * @param {{ host?: string, puerto?: number, usuario: string, clave: string }} conexion
  * @returns {Promise<{ ok: boolean, detalle: string }>}

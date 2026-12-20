@@ -85,6 +85,7 @@ describe("smtpEnviar", () => {
     expect(escrito).toContain("DATA\r\n");
     expect(escrito).toContain("From: Taller de Sasha <taller@saxa.xyz>\r\n");
     expect(escrito).toContain("To: ada@example.com\r\n");
+    expect(escrito).toMatch(/^Message-ID: <[0-9a-f]{32}@saxa\.xyz>\r\n/m);
     expect(escrito).toContain("Subject: =?UTF-8?B?");
     expect(escrito).toContain("Gracias por anotarte.");
     expect(escrito).toContain("\r\n.\r\n");
@@ -102,13 +103,15 @@ describe("smtpEnviar", () => {
     const socket = new SocketFalso();
     socket.guion(["220 ok", "250 ok", "235 ok", "250 ok", "250 ok", "354 ok", "250 ok", "221 ok"]);
     const r = await smtpEnviar(
-      { ...MENSAJE, html: "<html><body><p>hola</p></body></html>" },
+      { ...MENSAJE, html: "<html><body><p>hola</p></body></html>", lista: "Boletín <boletin.taller.saxa.xyz>" },
       socket.abrir.bind(socket),
       CONEXION,
     );
     expect(r.ok).toBe(true);
     const escrito = socket.contenido();
     expect(escrito).toContain('Content-Type: multipart/alternative; boundary="=_');
+    expect(escrito).toContain("List-Id: Boletín <boletin.taller.saxa.xyz>\r\n");
+    expect(escrito).toContain("List-Unsubscribe: <mailto:taller@saxa.xyz?subject=baja>\r\n");
     expect(escrito).toContain("Content-Type: text/plain; charset=utf-8");
     expect(escrito).toContain("Content-Type: text/html; charset=utf-8");
     expect(escrito).toContain("Content-Transfer-Encoding: base64");

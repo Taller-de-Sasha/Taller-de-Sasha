@@ -122,9 +122,11 @@ const FORMAS = {
     // Confirmación al que se anota: SMTP de OCI (credenciales de nivel
     // usuario; la API con clave quedó bloqueada por IAM del tenancy).
     // HTML responsive precompilado desde worker/plantillas/anotarme.mjml.
+    // lista: cabeceras List-* para la reputación ante Gmail.
     confirmacion(campos) {
       return {
         para: campos.correo,
+        lista: "Taller de Sasha <taller.saxa.xyz>",
         asunto: `Recibimos tu anotación: ${campos.plan} · ${campos.grupo}`,
         texto:
           `Hola ${campos.nombre}:\r\n\r\n` +
@@ -206,6 +208,7 @@ const FORMAS = {
     confirmacion(campos) {
       return {
         para: campos.correo,
+        lista: "Boletín del Taller de Sasha <boletin.taller.saxa.xyz>",
         asunto: "Recibimos tu suscripción al boletín",
         texto:
           (campos.nombre === "" ? "Hola:" : `Hola ${campos.nombre}:`) +
