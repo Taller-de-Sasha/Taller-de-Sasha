@@ -12,21 +12,23 @@ actualiza la fila con lo último enviado y suma 1 en `intentos`; el aviso y
 la confirmación salen solo la primera vez. A los 10 intentos de la misma
 fila responde 429 (acota escrituras repetidas).
 
-**Confirmación al visitante (SMTP de OCI):** en el primer registro, el
-worker le manda un correo al visitante desde `taller@saxa.xyz` por SMTP
-directo a `smtp.email.us-ashburn-1.oci.oraclecloud.com:465` (TLS, con
-`cloudflare:sockets`; `worker/src/smtp.mjs`). Usa credenciales SMTP de nivel
-usuario — la API REST con clave quedó bloqueada por IAM del tenancy (404
-NotAuthorizedOrNotFound aun con policy `email-family`; ver design.md).
-Secrets (best-effort: si faltan o fallan, el registro queda igual):
+**Correo por relay en la VM de OCI:** en el primer registro, el worker
+envía dos correos (aviso a `taller@saxa.xyz` y confirmación al visitante)
+a través de `relay.saxa.xyz` — un túnel de Cloudflare hacia la VM
+`oracle-stream`, donde un servicio mínimo (python3 puro,
+`/opt/correo-relay/relay.py` + `correo-relay.service`) hace la sumisión
+SMTP a OCI desde la red de Oracle.
 
-```bash
-chezmoi data | jq -r '.oci_email.smtp_username' | npx wrangler secret put OCI_SMTP_USER
-chezmoi data | jq -r '.oci_email.smtp_password' | npx wrangler secret put OCI_SMTP_PASS
-```
+Motivo: OCI acepta (SMTP 250) las submissions desde la red de Cloudflare
+pero las pierde en la entrega, mientras que desde la VM llegan (A/B por
+minuto, 2026-12-20). Las credenciales SMTP viven en
+`/etc/correo-relay/env` de la VM; el worker solo conoce el endpoint y el
+secreto compartido (`RELAY_URL` en vars, `RELAY_SECRET` como secret).
+Best-effort: si el relay falla, el registro queda igual.
 
 Las confirmaciones van en multipart/alternative (texto plano + HTML
-responsive). El HTML sale de plantillas MJML en `worker/plantillas/*.mjml`,
+responsive); los asuntos van cortos y sin plegado (Gmail descarta
+encoded words plegadas). El HTML sale de plantillas MJML en `worker/plantillas/*.mjml`,
 precompiladas a `worker/src/correos.mjs`:
 
 ```bash

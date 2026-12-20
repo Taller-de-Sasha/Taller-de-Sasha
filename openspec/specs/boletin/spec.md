@@ -52,7 +52,7 @@ responder 429 sin actualizar.
 
 ### Requirement: Confirmación al suscriptor
 En la primera suscripción, el Worker SHALL enviarle al suscriptor un correo
-desde `taller@saxa.xyz` (SMTP de OCI Email Delivery, 465 TLS) en
+desde `taller@saxa.xyz`, vía el relay de la VM del taller, en
 multipart/alternative (texto plano más versión HTML responsive, plantilla
 MJML precompilada) con asunto "Recibimos tu suscripción al boletín" (sin
 plegado: un único encoded-word), el correo repetido y un camino de baja

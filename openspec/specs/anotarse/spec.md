@@ -109,7 +109,8 @@ llega a 10 intentos, un nuevo envío SHALL responder 429 sin actualizarla.
 
 ### Requirement: Confirmación al visitante
 En el primer registro de una persona, el Worker SHALL enviarle a su correo,
-por SMTP de OCI Email Delivery (465 TLS), un correo desde `taller@saxa.xyz`
+a través del relay de correo de la VM del taller (oracle-stream → OCI
+SMTP), un correo desde `taller@saxa.xyz`
 en multipart/alternative: texto plano y HTML responsive (plantilla MJML
 precompilada). El asunto SHALL ser "Recibimos tu anotación", en un único
 encoded-word RFC 2047 sin plegado (Gmail descarta asuntos con encoded words

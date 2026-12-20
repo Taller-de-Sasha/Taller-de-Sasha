@@ -2,6 +2,10 @@
   // Worker de anotaciones (POST /api/anotarme). Checklist de deploy HITL: worker/README.md
   "name": "taller-anotarme",
   "main": "src/index.js",
+  "vars": {
+    // Endpoint del relay (VM oracle-stream tras túnel de Cloudflare).
+    "RELAY_URL": "https://relay.saxa.xyz/correo"
+  },
   "compatibility_date": "2026-12-20",
   "routes": [{ "pattern": "taller.saxa.xyz/api/*", "zone_name": "saxa.xyz" }],
   "d1_databases": [

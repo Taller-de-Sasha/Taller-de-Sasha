@@ -6,15 +6,15 @@
  *   (catalog, email format, field sizes, honeypot, origin, per-IP rate limit,
  *   per-row re-submission cap); keep one row per (correo, plan) / (correo) via
  *   an idempotent upsert that counts attempts; notify taller@saxa.xyz and
- *   confirm to the visitor by SMTP of OCI Email Delivery (best-effort, first
+ *   confirm to the visitor through the mail relay VM (best-effort, first
  *   time only); answer with the workshop's own confirmation/error pages so
  *   the site stays HTML+CSS with no JavaScript.
  * Rationale: the mailto: flow only produced a record when the visitor's mail
  *   client actually sent the message; this keeps the same zero-JS form
  *   mechanics while records move to the workshop's side. The handler is pure
- *   (env injected with the DB and the SMTP client) and form kinds are data,
- *   so adding another subscription is one registry entry; the vitest suite
- *   runs against stubs, with no Miniflare and no network.
+ *   (env injected with the DB and the CORREO client) and form kinds are
+ *   data, so adding another subscription is one registry entry; the vitest
+ *   suite runs against stubs, with no Miniflare and no network.
  */
 
 export const PLANES = ["1 mes", "Plan de 3 meses (12 encuentros)"];
@@ -30,8 +30,8 @@ const LIMITE_INTENTOS = 10;
 const LIMITES = { nombre: 100, armar: 300, correo: 254 };
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-import { rfc2047 } from "./smtp.mjs";
 import { ANOTARME_HTML, BOLETIN_HTML } from "./correos.mjs";
+import { crearRelay } from "./relay.mjs";
 
 /**
  * Reemplaza {{clave}} en el HTML compilado de las plantillas MJML con
@@ -115,7 +115,8 @@ const FORMAS = {
         `Fecha UTC: ${new Date().toISOString()}`,
       ].filter((linea) => linea !== null);
       return {
-        asunto: `Nueva anotación: ${campos.plan} · ${campos.grupo}`,
+        // Asunto corto: encoded word único (Gmail descarta plegados).
+        asunto: "Nueva anotación",
         cuerpo: lineas.join("\n"),
       };
     },
@@ -261,17 +262,21 @@ const FORMAS = {
 
 export default {
   fetch(request, env) {
-    return manejarFormulario(request, env);
+    // Transporte de correo: relay en la VM de OCI (smtp directo desde la red
+    // de Cloudflare es aceptado por OCI y dropeado en la entrega).
+    const correo =
+      env.RELAY_URL && env.RELAY_SECRET ? crearRelay(env.RELAY_URL, env.RELAY_SECRET) : undefined;
+    return manejarFormulario(request, env, { ...env, CORREO: correo });
   },
 };
 
 /**
  * Dispatches by route and runs the shared flow for one form kind.
  * @param {Request} request
- * @param {{ DB: D1Database, SMTP?: { enviar(m): Promise<unknown> } }} env
+ * @param {{ DB: D1Database, CORREO?: { enviar(m): Promise<unknown> } }} env
  * @returns {Promise<Response>} HTML page, never a redirect (zero JS on the site).
  */
-export async function manejarFormulario(request, env) {
+export async function manejarFormulario(request, env, extra = {}) {
   const forma = FORMAS[new URL(request.url).pathname];
   if (!forma) {
     if (new URL(request.url).pathname.startsWith("/api/")) {
@@ -282,7 +287,7 @@ export async function manejarFormulario(request, env) {
     }
     return fetch(request);
   }
-  return procesar(request, env, forma);
+  return procesar(request, { ...env, ...extra }, forma);
 }
 
 async function procesar(request, env, forma) {
@@ -350,18 +355,18 @@ async function procesar(request, env, forma) {
       .run();
 
     primeraVez = existente === null;
-    // El aviso interno y la confirmación al visitante salen por el mismo
-    // SMTP de OCI, solo la primera vez: un reenvío no agrega otro correo.
-    if (primeraVez && env.SMTP) {
+    // El aviso interno y la confirmación al visitante salen por el relay
+    // (VM de OCI), solo la primera vez: un reenvío no agrega otro correo.
+    if (primeraVez && env.CORREO) {
       const aviso = forma.aviso(campos);
       try {
-        await env.SMTP.enviar({ para: CORREO_TALLER, asunto: aviso.asunto, texto: aviso.cuerpo });
+        await env.CORREO.enviar({ para: CORREO_TALLER, asunto: aviso.asunto, texto: aviso.cuerpo });
       } catch (error) {
         // El aviso es best-effort: la fila ya quedó registrada.
         console.error("anotaciones: aviso:", error);
       }
       try {
-        await env.SMTP.enviar(forma.confirmacion(campos));
+        await env.CORREO.enviar(forma.confirmacion(campos));
       } catch (error) {
         // La confirmación es best-effort: el registro ya quedó.
         console.error("anotaciones: confirmación:", error);
