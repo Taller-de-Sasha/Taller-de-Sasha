@@ -1,0 +1,11 @@
+id = "página-de-error"
+description = ""
+archetype = "PF"
+status = "active"
+superseded_by = ""
+authored_with = "0.13.0"
+
+[[tests.shell]]
+command = "npx vitest run tests/anotarme.test.ts"
+timeout_seconds = 120
+tool_version = "0.13.0"
