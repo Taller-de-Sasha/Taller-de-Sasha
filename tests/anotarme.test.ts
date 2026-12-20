@@ -155,7 +155,8 @@ describe("/api/anotarme", () => {
     expect(confirmacion.html).toContain(PLAN_MES);
     // Cabeceras List-* para Gmail (la primera vez que un destino externo
     // recibe estos correos, conviene toda la señal posible).
-    expect(confirmacion.lista).toBe("Taller de Sasha <taller.saxa.xyz>");
+    // ASCII puro: los headers no llevan UTF-8 crudo (RFC 5322).
+    expect(confirmacion.lista).toBe("<taller.saxa.xyz>");
   });
 
   it("el catálogo tiene el plan de 3 meses y los tres grupos", () => {

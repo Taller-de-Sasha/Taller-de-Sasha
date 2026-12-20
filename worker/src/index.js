@@ -126,7 +126,7 @@ const FORMAS = {
     confirmacion(campos) {
       return {
         para: campos.correo,
-        lista: "Taller de Sasha <taller.saxa.xyz>",
+        lista: "<taller.saxa.xyz>",
         asunto: `Recibimos tu anotación: ${campos.plan} · ${campos.grupo}`,
         texto:
           `Hola ${campos.nombre}:\r\n\r\n` +
@@ -208,7 +208,7 @@ const FORMAS = {
     confirmacion(campos) {
       return {
         para: campos.correo,
-        lista: "Boletín del Taller de Sasha <boletin.taller.saxa.xyz>",
+        lista: "<boletin.taller.saxa.xyz>",
         asunto: "Recibimos tu suscripción al boletín",
         texto:
           (campos.nombre === "" ? "Hola:" : `Hola ${campos.nombre}:`) +
