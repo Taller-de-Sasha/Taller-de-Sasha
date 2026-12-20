@@ -181,18 +181,19 @@ describe("confirmación al visitante", () => {
     const smtp = smtpFalso();
     await manejarFormulario(
       post("/api/anotarme", { plan: "1 mes", grupo: "Lunes 19 hs", nombre: "Ada", correo: "ada@example.com", armar: "" }),
-      { DB: db, NOTIFICACIONES: new EmailStub(), SMTP: smtp },
+      { DB: db, SMTP: smtp },
     );
     const segunda = await manejarFormulario(
       post("/api/anotarme", { plan: "1 mes", grupo: "Lunes 19 hs", nombre: "Ada", correo: "ada@example.com", armar: "" }),
-      { DB: db, NOTIFICACIONES: new EmailStub(), SMTP: smtp },
+      { DB: db, SMTP: smtp },
     );
-    expect(smtp.mensajes).toHaveLength(1);
-    expect(smtp.mensajes[0].para).toBe("ada@example.com");
-    expect(smtp.mensajes[0].asunto).toContain("Recibimos tu anotación");
-    expect(smtp.mensajes[0].texto).toContain("taller@saxa.xyz");
-    expect(smtp.mensajes[0].html).toContain("Quedó registrada tu anotación");
-    expect(smtp.mensajes[0].html).toContain("1 mes");
+    // aviso interno + confirmación al visitante
+    expect(smtp.mensajes).toHaveLength(2);
+    expect(smtp.mensajes[1].para).toBe("ada@example.com");
+    expect(smtp.mensajes[1].asunto).toContain("Recibimos tu anotación");
+    expect(smtp.mensajes[1].texto).toContain("taller@saxa.xyz");
+    expect(smtp.mensajes[1].html).toContain("Quedó registrada tu anotación");
+    expect(smtp.mensajes[1].html).toContain("1 mes");
     expect(segunda.status).toBe(200);
   });
 
@@ -201,10 +202,10 @@ describe("confirmación al visitante", () => {
     const smtp = smtpFalso();
     const r = await manejarFormulario(
       post("/api/suscribirme", { nombre: "Ada", correo: "ada@example.com" }),
-      { DB: db, NOTIFICACIONES: new EmailStub(), SMTP: smtp },
+      { DB: db, SMTP: smtp },
     );
     expect(r.status).toBe(200);
-    expect(smtp.mensajes[0].asunto).toContain("boletín");
+    expect(smtp.mensajes[1].asunto).toContain("boletín");
   });
 
   it("los valores del formulario van escapados en el HTML", async () => {
@@ -212,11 +213,11 @@ describe("confirmación al visitante", () => {
     const smtp = smtpFalso();
     await manejarFormulario(
       post("/api/anotarme", { plan: "1 mes", grupo: "Lunes 19 hs", nombre: 'Ada <script>alert(1)</script>', correo: "ada@example.com", armar: "" }),
-      { DB: db, NOTIFICACIONES: new EmailStub(), SMTP: smtp },
+      { DB: db, SMTP: smtp },
     );
-    expect(smtp.mensajes[0].html).not.toContain("<script>");
-    expect(smtp.mensajes[0].html).toContain("&lt;script&gt;");
-    expect(smtp.mensajes[0].texto).toContain("<script>"); // el texto plano va sin escapar
+    expect(smtp.mensajes[1].html).not.toContain("<script>");
+    expect(smtp.mensajes[1].html).toContain("&lt;script&gt;");
+    expect(smtp.mensajes[1].texto).toContain("<script>"); // el texto plano va sin escapar
   });
 
   it("si el SMTP falla, la página de éxito no cambia", async () => {
@@ -224,7 +225,7 @@ describe("confirmación al visitante", () => {
     const smtp = { ...smtpFalso(), fallar: true };
     const r = await manejarFormulario(
       post("/api/anotarme", { plan: "1 mes", grupo: "Lunes 19 hs", nombre: "Ada", correo: "ada@example.com", armar: "" }),
-      { DB: db, NOTIFICACIONES: new EmailStub(), SMTP: smtp },
+      { DB: db, SMTP: smtp },
     );
     expect(r.status).toBe(200);
     expect(await r.text()).toContain("Quedó registrada tu solicitud");

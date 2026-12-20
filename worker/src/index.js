@@ -5,15 +5,16 @@
  *   through one shared handler driven by a registry of form kinds; validate
  *   (catalog, email format, field sizes, honeypot, origin, per-IP rate limit,
  *   per-row re-submission cap); keep one row per (correo, plan) / (correo) via
- *   an idempotent upsert that counts attempts; notify taller@saxa.xyz
- *   (best-effort, first time only); answer with the workshop's own
- *   confirmation/error pages so the site stays HTML+CSS with no JavaScript.
+ *   an idempotent upsert that counts attempts; notify taller@saxa.xyz and
+ *   confirm to the visitor by SMTP of OCI Email Delivery (best-effort, first
+ *   time only); answer with the workshop's own confirmation/error pages so
+ *   the site stays HTML+CSS with no JavaScript.
  * Rationale: the mailto: flow only produced a record when the visitor's mail
  *   client actually sent the message; this keeps the same zero-JS form
  *   mechanics while records move to the workshop's side. The handler is pure
- *   (env injected with the DB and NOTIFICACIONES bindings) and form kinds are
- *   data, so adding another subscription is one registry entry; the vitest
- *   suite runs against stubs, with no Miniflare and no network.
+ *   (env injected with the DB and the SMTP client) and form kinds are data,
+ *   so adding another subscription is one registry entry; the vitest suite
+ *   runs against stubs, with no Miniflare and no network.
  */
 
 export const PLANES = ["1 mes", "Plan de 3 meses (12 encuentros)"];
@@ -261,7 +262,7 @@ export default {
 /**
  * Dispatches by route and runs the shared flow for one form kind.
  * @param {Request} request
- * @param {{ DB: D1Database, NOTIFICACIONES: { send(m): Promise<unknown> } }} env
+ * @param {{ DB: D1Database, SMTP?: { enviar(m): Promise<unknown> } }} env
  * @returns {Promise<Response>} HTML page, never a redirect (zero JS on the site).
  */
 export async function manejarFormulario(request, env) {
@@ -343,22 +344,21 @@ async function procesar(request, env, forma) {
       .run();
 
     primeraVez = existente === null;
-    // El aviso interno y la confirmación al visitante salen solo la primera
-    // vez: un reenvío no agrega otro correo.
-    if (primeraVez) {
+    // El aviso interno y la confirmación al visitante salen por el mismo
+    // SMTP de OCI, solo la primera vez: un reenvío no agrega otro correo.
+    if (primeraVez && env.SMTP) {
+      const aviso = forma.aviso(campos);
       try {
-        await env.NOTIFICACIONES.send(armarAviso(forma.aviso(campos)));
+        await env.SMTP.enviar({ para: CORREO_TALLER, asunto: aviso.asunto, texto: aviso.cuerpo });
       } catch (error) {
         // El aviso es best-effort: la fila ya quedó registrada.
         console.error("anotaciones: aviso:", error);
       }
-      if (env.SMTP) {
-        try {
-          await env.SMTP.enviar(forma.confirmacion(campos));
-        } catch (error) {
-          // La confirmación es best-effort: el registro ya quedó.
-          console.error("anotaciones: confirmación:", error);
-        }
+      try {
+        await env.SMTP.enviar(forma.confirmacion(campos));
+      } catch (error) {
+        // La confirmación es best-effort: el registro ya quedó.
+        console.error("anotaciones: confirmación:", error);
       }
     }
   } catch (error) {
@@ -387,34 +387,6 @@ function hostOrigen(request) {
 
 function texto(valor) {
   return typeof valor === "string" ? valor.trim() : "";
-}
-
-/**
- * Builds the notification email for the taller's inbox: MIME raw with the
- * subject as RFC 2047 encoded-words (groups carry accents; each encoded word
- * stays within the 75-character line limit).
- */
-function armarAviso({ asunto, cuerpo }) {
-  const crudo = [
-    `From: Taller de Sasha <${CORREO_TALLER}>`,
-    `To: ${CORREO_TALLER}`,
-    `Subject: ${rfc2047(asunto)}`,
-    "MIME-Version: 1.0",
-    "Content-Type: text/plain; charset=utf-8",
-    "Content-Transfer-Encoding: 8bit",
-    "",
-    cuerpo,
-    "",
-  ].join("\r\n");
-
-  // EmailMessage existe solo en el runtime de Workers; los tests usan stubs y
-  // reciben el descriptor.
-  if (typeof EmailMessage === "undefined") {
-    return { from: CORREO_TALLER, to: CORREO_TALLER, subject: asunto, raw: crudo };
-  }
-  const mensaje = new EmailMessage(CORREO_TALLER, CORREO_TALLER);
-  mensaje.setRaw(crudo);
-  return mensaje;
 }
 
 function paginaError(estado, motivo) {

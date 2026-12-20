@@ -10,9 +10,5 @@
       "database_name": "anotaciones",
       "database_id": "ba554aad-abb4-422b-a71e-98fb90734dd1"
     }
-  ],
-  "send_email": [
-    // Requiere Email Routing activo en la zona y taller@saxa.xyz como destino verificado.
-    { "name": "NOTIFICACIONES", "destination_address": "taller@saxa.xyz" }
   ]
 }

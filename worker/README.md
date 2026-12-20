@@ -2,9 +2,9 @@
 
 POST del formulario "Anotarme" de `index.html` y del formulario "Cada post,
 por correo" del blog (sin JavaScript en el sitio): valida, registra la fila en
-D1 (`anotaciones`, `suscripciones_boletin`) y avisa a `taller@saxa.xyz` con el
-binding `send_email` de Email Routing. La respuesta es una página HTML del
-propio Worker (éxito o error) con enlace de vuelta.
+D1 (`anotaciones`, `suscripciones_boletin`) y avisa a `taller@saxa.xyz` por
+SMTP de OCI (la ruta de la sesión 2026-12-11). La respuesta es una página
+HTML del propio Worker (éxito o error) con enlace de vuelta.
 
 **Idempotencia:** hay una fila por (correo, plan) en `anotaciones` y por
 correo en `suscripciones_boletin` (índices únicos). Un reenvío no duplica:
@@ -44,7 +44,7 @@ Tests: `tests/anotarme.test.ts` (stubs de D1 y de aviso, sin Miniflare).
 3. `wrangler d1 execute anotaciones --remote --file schema.sql`
 4. Cloudflare → Email Routing: que `taller@saxa.xyz` esté como destino
    verificado (lo está: los MX de la zona ya son `route*.mx.cloudflare.net`).
-   El binding `NOTIFICACIONES` manda solo a ese destino.
+   El aviso sale por el mismo SMTP de OCI (fila en D1 = registro duro).
 5. `wrangler deploy` — publica el route `taller.saxa.xyz/api/*` sobre la zona
    `saxa.xyz` (el host ya está proxyado; verificado por DNS el 2026-12-20).
 6. Prueba real:

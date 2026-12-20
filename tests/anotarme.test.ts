@@ -7,7 +7,7 @@
  *   endpoint — against a pure dispatcher with a D1 stub and an email stub.
  *   No Miniflare, no network.
  * Rationale: the dispatcher receives `env` injected (`DB`,
- *   `NOTIFICACIONES`), so the suite stays a one-second vitest run and the
+ *   the SMTP client), so the suite stays a one-second vitest run and the
  *   Workers-only globals (EmailMessage) are never needed here.
  */
 
@@ -70,13 +70,16 @@ class D1Stub {
   }
 }
 
-/** Email stub: records what the handler tried to send. */
+/**
+ * SMTP stub: records every send (aviso interno y confirmación al visitante
+ * salen por el mismo cliente).
+ */
 class EmailStub {
-  messages: { from: string; to: string; subject: string; raw: string }[] = [];
+  mensajes: { para: string; asunto: string; texto: string; html?: string }[] = [];
   fallar = false;
-  async send(message: { from: string; to: string; subject: string; raw: string }) {
-    if (this.fallar) throw new Error("send falló");
-    this.messages.push(message);
+  async enviar(m: { para: string; asunto: string; texto: string; html?: string }) {
+    if (this.fallar) throw new Error("smtp falló");
+    this.mensajes.push(m);
   }
 }
 
@@ -86,6 +89,8 @@ const post = (ruta: string, campos: Record<string, string>, extra: HeadersInit =
     body: new URLSearchParams(campos).toString(),
     headers: { "content-type": "application/x-www-form-urlencoded", ...extra },
   });
+
+type Env = { DB: D1Stub; SMTP?: EmailStub };
 
 const anotarme = (campos: Record<string, string> = {}, extra: HeadersInit = {}) =>
   post(
@@ -118,7 +123,7 @@ describe("/api/anotarme", () => {
   it("registra una inscripción válida: fila, aviso y página de éxito", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
-    const r = await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(anotarme(), { DB: db, SMTP: email });
     expect(r.status).toBe(200);
     expect(r.headers.get("content-type")?.includes("text/html")).toBe(true);
     const cuerpo = await r.text();
@@ -137,12 +142,17 @@ describe("/api/anotarme", () => {
       expect.any(String),
       expect.any(String),
     ]);
-    expect(email.messages).toHaveLength(1);
-    const aviso = email.messages[0];
-    expect(aviso.to).toBe("taller@saxa.xyz");
-    expect(aviso.subject).toBe(`Nueva anotación: ${PLAN_MES} · ${GRUPO_LUNES}`);
-    expect(aviso.raw).toContain("Ada");
-    expect(aviso.raw).toContain("ada@example.com");
+    // Dos correos: primero el aviso a taller@saxa.xyz, luego la confirmación
+    // al visitante.
+    expect(email.mensajes).toHaveLength(2);
+    const aviso = email.mensajes[0];
+    expect(aviso.para).toBe("taller@saxa.xyz");
+    expect(aviso.asunto).toBe(`Nueva anotación: ${PLAN_MES} · ${GRUPO_LUNES}`);
+    expect(aviso.texto).toContain("Ada");
+    expect(aviso.texto).toContain("ada@example.com");
+    const confirmacion = email.mensajes[1];
+    expect(confirmacion.para).toBe("ada@example.com");
+    expect(confirmacion.html).toContain(PLAN_MES);
   });
 
   it("el catálogo tiene el plan de 3 meses y los tres grupos", () => {
@@ -151,59 +161,45 @@ describe("/api/anotarme", () => {
     expect(GRUPOS).toContain("Miércoles 10 hs");
   });
 
-  it("el asunto largo del aviso va trozado en encoded-words (RFC 2047)", async () => {
+  it("re-anotación igual: una fila, intentos 2, sin segundo aviso ni confirmación", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
-    await manejarFormulario(
-      anotarme({ plan: PLAN_TRES, grupo: GRUPO_MIERCOLES }),
-      { DB: db, NOTIFICACIONES: email },
-    );
-    const palabras = email.messages[0].raw.match(/=\?UTF-8\?B\?[^?]+\?=/g) ?? [];
-    expect(palabras.length).toBeGreaterThan(1);
-    for (const palabra of palabras) {
-      expect(palabra.length).toBeLessThanOrEqual(75);
-    }
-  });
-
-  it("re-anotación igual: una fila, intentos 2, sin segundo aviso", async () => {
-    const db = new D1Stub();
-    const email = new EmailStub();
-    await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
-    const r = await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
+    await manejarFormulario(anotarme(), { DB: db, SMTP: email });
+    const r = await manejarFormulario(anotarme(), { DB: db, SMTP: email });
     expect(r.status).toBe(200);
     expect(await r.text()).toContain("ya estaba registrada");
     expect(db.filas.size).toBe(1);
     expect([...db.filas.values()][0].intentos).toBe(2);
-    expect(email.messages).toHaveLength(1);
+    expect(email.mensajes).toHaveLength(2);
   });
 
   it("re-anotación con otro grupo: la fila queda con el último grupo", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
-    await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
-    await manejarFormulario(anotarme({ grupo: GRUPO_MIERCOLES }), { DB: db, NOTIFICACIONES: email });
+    await manejarFormulario(anotarme(), { DB: db, SMTP: email });
+    await manejarFormulario(anotarme({ grupo: GRUPO_MIERCOLES }), { DB: db, SMTP: email });
     expect(db.filas.size).toBe(1);
     expect([...db.filas.values()][0].args[1]).toBe(GRUPO_MIERCOLES);
-    expect(email.messages).toHaveLength(1);
+    expect(email.mensajes).toHaveLength(2);
   });
 
   it("misma persona con MAYÚSCULAS en el correo no duplica fila", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
-    await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
-    await manejarFormulario(anotarme({ correo: "ADA@EXAMPLE.COM" }), { DB: db, NOTIFICACIONES: email });
+    await manejarFormulario(anotarme(), { DB: db, SMTP: email });
+    await manejarFormulario(anotarme({ correo: "ADA@EXAMPLE.COM" }), { DB: db, SMTP: email });
     expect(db.filas.size).toBe(1);
   });
 
   it("a los 10 intentos de la misma fila responde 429 y no escribe", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
-    await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
+    await manejarFormulario(anotarme(), { DB: db, SMTP: email });
     for (let i = 0; i < 9; i++) {
-      await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
+      await manejarFormulario(anotarme(), { DB: db, SMTP: email });
     }
     expect([...db.filas.values()][0].intentos).toBe(10);
-    const r = await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(anotarme(), { DB: db, SMTP: email });
     expect(r.status).toBe(429);
     expect([...db.filas.values()][0].intentos).toBe(10);
     expect(db.inserts).toHaveLength(10);
@@ -212,11 +208,11 @@ describe("/api/anotarme", () => {
   it("trampa llena: página de éxito sin fila ni aviso", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
-    const r = await manejarFormulario(anotarme({ empresa: "seo-bot" }), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(anotarme({ empresa: "seo-bot" }), { DB: db, SMTP: email });
     expect(r.status).toBe(200);
     expect(await r.text()).toContain("Quedó registrada tu solicitud");
     expect(db.filas.size).toBe(0);
-    expect(email.messages).toHaveLength(0);
+    expect(email.mensajes).toHaveLength(0);
   });
 
   it.each([
@@ -229,27 +225,27 @@ describe("/api/anotarme", () => {
   ])("%s invalida con 400 y sin fila", async (_nombre, campos) => {
     const db = new D1Stub();
     const email = new EmailStub();
-    const r = await manejarFormulario(anotarme(campos), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(anotarme(campos), { DB: db, SMTP: email });
     expect(r.status).toBe(400);
     expect(await r.text()).toContain("taller@saxa.xyz");
     expect(db.filas.size).toBe(0);
-    expect(email.messages).toHaveLength(0);
+    expect(email.mensajes).toHaveLength(0);
   });
 
   it("quinta inscripción en la ventana: 429 sin fila", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
     db.cuenta = 5;
-    const r = await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(anotarme(), { DB: db, SMTP: email });
     expect(r.status).toBe(429);
     expect(db.filas.size).toBe(0);
-    expect(email.messages).toHaveLength(0);
+    expect(email.mensajes).toHaveLength(0);
   });
 
   it("GET responde 405", async () => {
     const r = await manejarFormulario(
       new Request("https://taller.saxa.xyz/api/anotarme"),
-      { DB: new D1Stub(), NOTIFICACIONES: new EmailStub() },
+      { DB: new D1Stub(), SMTP: new EmailStub() },
     );
     expect(r.status).toBe(405);
   });
@@ -258,13 +254,13 @@ describe("/api/anotarme", () => {
     const db = new D1Stub();
     const ajeno = await manejarFormulario(
       anotarme({}, { origin: "https://mal.example" }),
-      { DB: db, NOTIFICACIONES: new EmailStub() },
+      { DB: db, SMTP: new EmailStub() },
     );
     expect(ajeno.status).toBe(403);
     expect(db.filas.size).toBe(0);
     const propio = await manejarFormulario(
       anotarme({}, { origin: "https://taller.saxa.xyz" }),
-      { DB: db, NOTIFICACIONES: new EmailStub() },
+      { DB: db, SMTP: new EmailStub() },
     );
     expect(propio.status).toBe(200);
   });
@@ -273,7 +269,15 @@ describe("/api/anotarme", () => {
     const db = new D1Stub();
     const email = new EmailStub();
     email.fallar = true;
-    const r = await manejarFormulario(anotarme(), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(anotarme(), { DB: db, SMTP: email });
+    expect(r.status).toBe(200);
+    expect(await r.text()).toContain("Quedó registrada tu solicitud");
+    expect(db.filas.size).toBe(1);
+  });
+
+  it("sin env.SMTP: la fila queda y la página es de éxito, sin correos", async () => {
+    const db = new D1Stub();
+    const r = await manejarFormulario(anotarme(), { DB: db } as Env);
     expect(r.status).toBe(200);
     expect(await r.text()).toContain("Quedó registrada tu solicitud");
     expect(db.filas.size).toBe(1);
@@ -284,7 +288,7 @@ describe("/api/suscribirme", () => {
   it("registra la suscripción: fila, aviso y página de éxito", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
-    const r = await manejarFormulario(boletin(), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(boletin(), { DB: db, SMTP: email });
     expect(r.status).toBe(200);
     const cuerpo = await r.text();
     expect(cuerpo).toContain("Quedaste suscripta al boletín");
@@ -297,15 +301,17 @@ describe("/api/suscribirme", () => {
       expect.any(String),
       expect.any(String),
     ]);
-    expect(email.messages).toHaveLength(1);
-    expect(email.messages[0].subject).toBe("Nueva suscripción al boletín");
-    expect(email.messages[0].raw).toContain("ada@example.com");
+    expect(email.mensajes).toHaveLength(2);
+    expect(email.mensajes[0].para).toBe("taller@saxa.xyz");
+    expect(email.mensajes[0].asunto).toBe("Nueva suscripción al boletín");
+    expect(email.mensajes[0].texto).toContain("ada@example.com");
+    expect(email.mensajes[1].para).toBe("ada@example.com");
   });
 
   it("el nombre es opcional", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
-    const r = await manejarFormulario(boletin({ nombre: "" }), { DB: db, NOTIFICACIONES: email });
+    const r = await manejarFormulario(boletin({ nombre: "" }), { DB: db, SMTP: email });
     expect(r.status).toBe(200);
     expect(db.inserts[0].args[1]).toBeNull();
   });
@@ -313,40 +319,40 @@ describe("/api/suscribirme", () => {
   it("re-suscripción: una fila, intentos 2, sin segundo aviso", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
-    await manejarFormulario(boletin(), { DB: db, NOTIFICACIONES: email });
-    const r = await manejarFormulario(boletin(), { DB: db, NOTIFICACIONES: email });
+    await manejarFormulario(boletin(), { DB: db, SMTP: email });
+    const r = await manejarFormulario(boletin(), { DB: db, SMTP: email });
     expect(r.status).toBe(200);
     expect(await r.text()).toContain("ya estaba registrada");
     expect(db.filas.size).toBe(1);
     expect([...db.filas.values()][0].intentos).toBe(2);
-    expect(email.messages).toHaveLength(1);
+    expect(email.mensajes).toHaveLength(2);
   });
 
   it("trampa, correo inválido y origen ajeno no registran nada", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
-    const trampa = await manejarFormulario(boletin({ empresa: "bot" }), { DB: db, NOTIFICACIONES: email });
+    const trampa = await manejarFormulario(boletin({ empresa: "bot" }), { DB: db, SMTP: email });
     expect(trampa.status).toBe(200);
-    const invalido = await manejarFormulario(boletin({ correo: "nope" }), { DB: db, NOTIFICACIONES: email });
+    const invalido = await manejarFormulario(boletin({ correo: "nope" }), { DB: db, SMTP: email });
     expect(invalido.status).toBe(400);
     const ajeno = await manejarFormulario(
       boletin({}, { origin: "https://mal.example" }),
-      { DB: db, NOTIFICACIONES: email },
+      { DB: db, SMTP: email },
     );
     expect(ajeno.status).toBe(403);
     expect(db.filas.size).toBe(0);
-    expect(email.messages).toHaveLength(0);
+    expect(email.mensajes).toHaveLength(0);
   });
 
   it("límite por IP y método", async () => {
     const db = new D1Stub();
     const email = new EmailStub();
     db.cuenta = 5;
-    const limitado = await manejarFormulario(boletin(), { DB: db, NOTIFICACIONES: email });
+    const limitado = await manejarFormulario(boletin(), { DB: db, SMTP: email });
     expect(limitado.status).toBe(429);
     const get = await manejarFormulario(
       new Request("https://taller.saxa.xyz/api/suscribirme"),
-      { DB: db, NOTIFICACIONES: email },
+      { DB: db, SMTP: email },
     );
     expect(get.status).toBe(405);
   });

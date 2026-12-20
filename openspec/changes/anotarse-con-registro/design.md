@@ -43,7 +43,10 @@ con deploy posterior autorizado aparte.
   `wrangler d1 execute anotaciones --remote --command "select ..."` o
   dashboard. Descartado KV (listar y leer es incómodo) y "solo correo"
   (quedaría sin archivo consultable).
-- **Aviso con binding `send_email`** de Email Routing
+- **Aviso por SMTP de OCI** (la misma ruta que la confirmación; el binding
+  `send_email` quedó fuera: acoplado a Email Routing y con parseo MIME
+  inestable — "text or html must have content" en producción con el mismo
+  raw que antes funcionó; SMTP probado dos veces hoy)
   (`destination_address: taller@saxa.xyz`), gratis y ya activo en la zona.
   El aviso es best-effort: si falla, la fila ya quedó registrada y la
   respuesta no cambia.
@@ -58,8 +61,8 @@ con deploy posterior autorizado aparte.
   contando filas en D1. Orígenes propios: `taller.saxa.xyz`, `saxa.xyz`,
   `localhost:8765` (para `just serve`).
 - **Handler puro inyectable:** `worker/src/index.js` exporta `handleAnotarme`
-  (recibe `request` y `env` con `DB` y `NOTIFICACIONES`) y el `fetch` por
-  defecto. Los tests llaman al handler con stubs de D1 y de `send_email`;
+  (recibe `request` y `env` con `DB` y `SMTP`) y el `fetch` por
+  defecto. Los tests llaman al handler con stubs de D1 y de SMTP;
   no hay Miniflare ni red en la suite.
 - **JS simple, sin build:** módulo ES plano como el resto del repo (el
   runtime de Workers no necesita transpilar); cabeceras
@@ -95,8 +98,9 @@ con deploy posterior autorizado aparte.
   `npm run correos` (mjml como devDependency; el runtime del worker sigue
   sin dependencias). Los `{{placeholders}}` sobreviven la compilación y se
   interpolan con valores escapados (`esc()`); el texto plano nunca se escapa.
-- **Entrega del boletín, fuera de alcance:** el binding `send_email` llega
-  solo al destino verificado (`taller@saxa.xyz`), no a N suscriptores: los
+- **Entrega del boletín, fuera de alcance:** el envío directo a N
+  suscriptores no existe (`send_email` solo llegaba al destino verificado y
+  salió del worker; SMTP va correo por correo): los
   avisos de post nuevo los manda Sasha a mano (bcc) mientras no haya un
   servicio de envío. El formulario no promete envío automático del post.
 
