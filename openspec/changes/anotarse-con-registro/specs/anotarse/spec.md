@@ -80,6 +80,34 @@ fila.
 - **THEN** el GET responde 405 y el POST con origen ajeno responde 403, sin
   registrar fila
 
+### Requirement: Re-anotación idempotente
+Reenviar el formulario con el mismo correo y plan SHALL actualizar la fila
+existente en vez de duplicarla: SHALL aumentar `intentos` en 1 y SHALL dejar
+grupo, nombre y armar con lo último enviado. SHALL responder la página de
+éxito indicando que ya estaba registrada, sin mandar un segundo aviso.
+
+#### Scenario: Re-anotación igual
+- **WHEN** la misma persona envía dos veces el mismo plan y grupo
+- **THEN** queda una sola fila con `intentos` 2 y la fecha original, sale un
+  solo aviso y la segunda respuesta dice que ya estaba registrada
+
+#### Scenario: Cambio de grupo al re-anotarse
+- **WHEN** la misma persona reenvía el mismo plan con otro grupo
+- **THEN** la fila única queda con el último grupo y no se duplica
+
+### Requirement: Límite de re-anotaciones
+El correo SHALL normalizarse a minúsculas: la misma dirección con distinta
+escritura (mayúsculas o minúsculas) SHALL ser la misma fila. Cuando la fila
+llega a 10 intentos, un nuevo envío SHALL responder 429 sin actualizarla.
+
+#### Scenario: Mismas mayúsculas, misma fila
+- **WHEN** la misma persona reenvía con el correo en MAYÚSCULAS
+- **THEN** queda una sola fila y la respuesta dice que ya estaba registrada
+
+#### Scenario: Límite de re-anotaciones
+- **WHEN** una fila ya acumula 10 intentos y llega otro envío igual
+- **THEN** responde 429 con la página de error y la fila no cambia
+
 ### Requirement: Páginas de confirmación y de error
 La respuesta del Worker SHALL ser una página HTML propia del taller, en la
 voz del sitio y sin JavaScript, con enlace de vuelta al inicio. La página de

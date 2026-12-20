@@ -65,6 +65,25 @@ con deploy posterior autorizado aparte.
   runtime de Workers no necesita transpilar); cabeceras
   Purpose/Responsibilities/Rationale como en el resto de los archivos.
 
+- **Idempotencia con contador:** índice único por (correo, plan) en
+  `anotaciones` y por correo en `suscripciones_boletin`; el INSERT usa
+  `ON CONFLICT DO UPDATE` que suma 1 en `intentos` y deja lo último enviado.
+  Un pre-chequeo decide si sale aviso (solo la primera vez). El cap de 10
+  intentos por fila acota la escritura repetida que el límite por IP (basado
+  en filas) no ve una vez que existe la fila.
+- **Generalización (FORMAS):** el worker lleva un registro de formas — ruta,
+  tabla, campos, validación, upsert, aviso y página de éxito por forma — y un
+  solo handler común. `/api/anotarme` y `/api/suscribirme` son dos entradas;
+  agregar otra suscripción es una entrada nueva y una ruta, no un fork del
+  handler.
+- **Boletín en el blog:** el formulario vive en las plantillas
+  (`scripts/blog/pages.mjs`, post e índice), reusando el patrón sin JS;
+  check `blog-boletin` en `scripts/visual/checks-blog.mjs`.
+- **Entrega del boletín, fuera de alcance:** el binding `send_email` llega
+  solo al destino verificado (`taller@saxa.xyz`), no a N suscriptores: los
+  avisos de post nuevo los manda Sasha a mano (bcc) mientras no haya un
+  servicio de envío. El formulario no promete envío automático del post.
+
 ## Risks / Trade-offs
 
 - El route exige la zona proxyando el host (verificado por DNS) y que el
@@ -78,6 +97,11 @@ con deploy posterior autorizado aparte.
   alcance acá.
 - El honeypot filtra el spam básico; un ataque dirigido pide Turnstile, que
   requiere JS en el sitio — decisión para otro cambio si aparece.
+- Dos envíos simultáneos con el mismo correo: ambos pasan el pre-chequeo y
+  salen dos avisos para una fila (el índice único garantiza una sola fila).
+  Raro y benigno; se acepta.
+- El `Subject` del aviso se trocea en encoded-words de a 48 bytes de base64
+  (RFC 2047): ningún encoded word supera los 75 caracteres de la línea.
 - Los dos cambios (`identidad-visual-taller` y este) conviven abiertos; el
   requisito viejo "Anotarse por correo" queda reemplazado de facto y su
   archivo ya tiene tarea (`omb.18`).

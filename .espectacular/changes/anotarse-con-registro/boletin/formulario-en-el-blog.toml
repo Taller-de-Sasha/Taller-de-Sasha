@@ -1,0 +1,11 @@
+id = "formulario-en-el-blog"
+description = ""
+archetype = "PF"
+status = "active"
+superseded_by = ""
+authored_with = "0.13.0"
+
+[[tests.shell]]
+command = "node scripts/check-visual.mjs --only blog-boletin"
+timeout_seconds = 120
+tool_version = "0.13.0"
