@@ -1,0 +1,19 @@
+{
+  // Worker de anotaciones (POST /api/anotarme). Checklist de deploy HITL: worker/README.md
+  "name": "taller-anotarme",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-20",
+  "routes": [{ "pattern": "taller.saxa.xyz/api/*", "zone_name": "saxa.xyz" }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "anotaciones",
+      // HITL: reemplazar por el database_id que imprime `wrangler d1 create anotaciones`.
+      "database_id": "POR-COMPLETAR"
+    }
+  ],
+  "send_email": [
+    // Requiere Email Routing activo en la zona y taller@saxa.xyz como destino verificado.
+    { "name": "NOTIFICACIONES", "destination_address": "taller@saxa.xyz" }
+  ]
+}
