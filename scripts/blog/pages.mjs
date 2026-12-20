@@ -102,6 +102,21 @@ const seriesNav = (post, group) => {
   return links ? `<nav class="post-serie-nav" aria-label="Serie ${esc(post.series.title)}">${links}</nav>` : "";
 };
 
+// Suscripción al boletín: el mismo formulario sin JS que anotarme (POST a
+// /api/suscribirme, campo trampa, taller@saxa.xyz como texto de reserva).
+const BOLETIN = `
+      <section class="boletin">
+        <h2>Cada post, por correo</h2>
+        <p>Te avisamos cuando hay uno nuevo.</p>
+        <form action="/api/suscribirme" method="post">
+          <label>Tu correo <input type="email" name="correo" autocomplete="email" required></label>
+          <label>Tu nombre (opcional) <input type="text" name="nombre" autocomplete="name"></label>
+          <input type="text" name="empresa" class="trampa" tabindex="-1" autocomplete="off">
+          <button class="cta" type="submit">Suscribirme</button>
+          <p class="mail-line">Al enviar queda registrada tu suscripción. ¿No funciona? Escribí a taller@saxa.xyz.</p>
+        </form>
+      </section>`;
+
 export const postPage = (post, site, group) =>
   layout(
     {
@@ -118,6 +133,7 @@ export const postPage = (post, site, group) =>
       <h1>${esc(post.title)}</h1>
       ${post.html}
       ${seriesNav(post, group)}
+      ${BOLETIN}
       <p class="post-volver"><a href="/blog/">← Todos los posts</a></p>
     </main>`,
     site,
@@ -138,6 +154,7 @@ export const indexPage = (posts, site) =>
       <ul class="posts">
         ${posts.map((p) => indexItem(p, { showSeries: true })).join("\n        ")}
       </ul>
+      ${BOLETIN}
     </main>`,
     site,
   );

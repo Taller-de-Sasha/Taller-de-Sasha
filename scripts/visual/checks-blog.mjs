@@ -20,6 +20,7 @@ import { rssFeed } from "../blog/feed.mjs";
 import { llmsTxt } from "../blog/llms.mjs";
 import { render } from "../blog/markdown.mjs";
 import { indexPage, postPage, seriesPage } from "../blog/pages.mjs";
+// (postPage e indexPage renderizan el formulario del boletín; ver boletinErrors)
 import { newestFirst, parsePost, slugError } from "../blog/post.mjs";
 import { groupSeries } from "../blog/series.mjs";
 import { forbid, need } from "./util.mjs";
@@ -243,8 +244,23 @@ const feedErrors = () => {
   ];
 };
 
+const boletinErrors = () => {
+  // Sin group: el post del fixture no tiene serie, así seriesNav queda vacío.
+  const postPublico = postPage(ok(), SITE);
+  const indice = indexPage([ok()], SITE);
+  return [postPublico, indice].flatMap((html) => [
+    ...need(html.includes('action="/api/suscribirme"'), "el blog no ofrece el formulario del boletín (POST a /api/suscribirme)"),
+    ...need(/<input type="email" name="correo" autocomplete="email" required>/.test(html), "el boletín no pide el correo"),
+    ...need(html.includes('name="empresa" class="trampa"'), "el boletín no lleva el campo trampa contra robots"),
+    ...need(html.includes("taller@saxa.xyz"), "el boletín no muestra el correo como texto de reserva"),
+  ]).concat([
+    ...forbid(/<script/i.test(postPublico), "el formulario del boletín agrega JS al blog"),
+  ]);
+};
+
 export const blogChecks = {
   "blog-escape": escapeErrors,
+  "blog-boletin": boletinErrors,
   "blog-front-matter": frontMatterErrors,
   "blog-markdown-estricto": strictMarkdownErrors,
   "blog-llms": llmsErrors,
