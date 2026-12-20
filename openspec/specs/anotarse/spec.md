@@ -111,15 +111,16 @@ llega a 10 intentos, un nuevo envío SHALL responder 429 sin actualizarla.
 En el primer registro de una persona, el Worker SHALL enviarle a su correo,
 por SMTP de OCI Email Delivery (465 TLS), un correo desde `taller@saxa.xyz`
 en multipart/alternative: texto plano y HTML responsive (plantilla MJML
-precompilada). El asunto SHALL ser "Recibimos tu anotación: <plan> ·
-<grupo>", en encoded-words RFC 2047 de a lo sumo 75 caracteres por línea. El
-cuerpo SHALL repetir plan y grupo, decir que se escribe cuando el grupo
-llega a 3 personas y ofrecer `taller@saxa.xyz`.
+precompilada). El asunto SHALL ser "Recibimos tu anotación", en un único
+encoded-word RFC 2047 sin plegado (Gmail descarta asuntos con encoded words
+plegadas; los caracteres que excedan la línea van en el cuerpo). El cuerpo
+SHALL repetir plan y grupo, decir que se escribe cuando el grupo llega a 3
+personas y ofrecer `taller@saxa.xyz`.
 
 #### Scenario: Confirmación al visitante
 - **WHEN** la primera inscripción de una persona queda registrada
 - **THEN** le llega un correo desde `taller@saxa.xyz` con el asunto
-  "Recibimos tu anotación: <plan> · <grupo>" y el texto con plan y grupo
+  "Recibimos tu anotación" y el texto con plan y grupo
 
 ### Requirement: Confirmación best-effort e idempotente
 El envío de la confirmación SHALL ser best-effort: si falla, la fila queda y

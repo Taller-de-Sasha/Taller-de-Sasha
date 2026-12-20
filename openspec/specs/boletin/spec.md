@@ -54,9 +54,9 @@ responder 429 sin actualizar.
 En la primera suscripción, el Worker SHALL enviarle al suscriptor un correo
 desde `taller@saxa.xyz` (SMTP de OCI Email Delivery, 465 TLS) en
 multipart/alternative (texto plano más versión HTML responsive, plantilla
-MJML precompilada) con asunto "Recibimos tu suscripción al boletín", el
-correo repetido y un camino de baja (escribir a `taller@saxa.xyz`). SHALL
-NOT prometer envío automático de posts.
+MJML precompilada) con asunto "Recibimos tu suscripción al boletín" (sin
+plegado: un único encoded-word), el correo repetido y un camino de baja
+(escribir a `taller@saxa.xyz`). SHALL NOT prometer envío automático de posts.
 
 #### Scenario: Confirmación al suscriptor
 - **WHEN** la primera suscripción de un correo queda registrada

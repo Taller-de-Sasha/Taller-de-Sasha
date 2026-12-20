@@ -308,6 +308,8 @@ describe("/api/suscribirme", () => {
     expect(email.mensajes).toHaveLength(2);
     expect(email.mensajes[0].para).toBe("taller@saxa.xyz");
     expect(email.mensajes[0].asunto).toBe("Nueva suscripción al boletín");
+    // Confirmación con asunto corto (sin plegado): un único encoded word.
+    expect(email.mensajes[1].asunto).toBe("Recibimos tu suscripción al boletín");
     expect(email.mensajes[0].texto).toContain("ada@example.com");
     expect(email.mensajes[1].para).toBe("ada@example.com");
   });
