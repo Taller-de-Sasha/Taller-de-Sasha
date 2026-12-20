@@ -127,7 +127,10 @@ const FORMAS = {
       return {
         para: campos.correo,
         lista: "<taller.saxa.xyz>",
-        asunto: `Recibimos tu anotación: ${campos.plan} · ${campos.grupo}`,
+        // Asunto corto a propósito: encoded word único, sin plegado (Gmail
+        // descarta asuntos con encoded words plegadas; plan y grupo van en
+        // el cuerpo).
+        asunto: "Recibimos tu anotación",
         texto:
           `Hola ${campos.nombre}:\r\n\r\n` +
           `Quedó registrada tu anotación desde taller.saxa.xyz.\r\n\r\n` +
