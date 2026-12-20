@@ -29,6 +29,17 @@ const LIMITE_INTENTOS = 10;
 const LIMITES = { nombre: 100, armar: 300, correo: 254 };
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+import { rfc2047 } from "./smtp.mjs";
+import { ANOTARME_HTML, BOLETIN_HTML } from "./correos.mjs";
+
+/**
+ * Reemplaza {{clave}} en el HTML compilado de las plantillas MJML con
+ * valores YA escapados (los que vienen del formulario pasan por esc()).
+ */
+function interpolar(plantilla, valores) {
+  return plantilla.replace(/\{\{(\w+)\}\}/g, (_, clave) => valores[clave] ?? "");
+}
+
 const FECHA = "datetime('now')";
 const LIMITES_SQL = "datetime('now', '-10 minutes')";
 
@@ -107,6 +118,30 @@ const FORMAS = {
         cuerpo: lineas.join("\n"),
       };
     },
+    // Confirmación al que se anota: SMTP de OCI (credenciales de nivel
+    // usuario; la API con clave quedó bloqueada por IAM del tenancy).
+    // HTML responsive precompilado desde worker/plantillas/anotarme.mjml.
+    confirmacion(campos) {
+      return {
+        para: campos.correo,
+        asunto: `Recibimos tu anotación: ${campos.plan} · ${campos.grupo}`,
+        texto:
+          `Hola ${campos.nombre}:\r\n\r\n` +
+          `Quedó registrada tu anotación desde taller.saxa.xyz.\r\n\r\n` +
+          `Plan: ${campos.plan}\r\n` +
+          `Grupo: ${campos.grupo}\r\n\r\n` +
+          `Cuando el grupo llega a 3 personas te escribimos a este correo\r\n` +
+          `para confirmarte el lugar. Si no llega en un par de días, escribí\r\n` +
+          `a ${CORREO_TALLER}.\r\n\r\n` +
+          `Taller de Sasha`,
+        html: interpolar(ANOTARME_HTML, {
+          saludo: campos.nombre === "" ? "Hola:" : `Hola ${esc(campos.nombre)}:`,
+          plan: esc(campos.plan),
+          grupo: esc(campos.grupo),
+          taller: CORREO_TALLER,
+        }),
+      };
+    },
     exito(campos, deNuevo) {
       if (deNuevo) {
         return `<p>Tu anotación ya estaba registrada: te escribo a ese correo ` +
@@ -164,6 +199,27 @@ const FORMAS = {
         ip,
         agente,
       ],
+    },
+    // Confirmación al que se suscribe (SMTP de OCI, best-effort). HTML
+    // responsive precompilado desde worker/plantillas/boletin.mjml.
+    confirmacion(campos) {
+      return {
+        para: campos.correo,
+        asunto: "Recibimos tu suscripción al boletín",
+        texto:
+          (campos.nombre === "" ? "Hola:" : `Hola ${campos.nombre}:`) +
+          `\r\n\r\n` +
+          `Quedaste suscripta al boletín del taller con el correo\r\n` +
+          `${campos.correo}. Te avisamos cuando hay un post nuevo.\r\n\r\n` +
+          `Si esto no lo hiciste vos, escribí a ${CORREO_TALLER} y te damos\r\n` +
+          `de baja.\r\n\r\n` +
+          `Taller de Sasha`,
+        html: interpolar(BOLETIN_HTML, {
+          saludo: campos.nombre === "" ? "Hola:" : `Hola ${esc(campos.nombre)}:`,
+          correo: esc(campos.correo),
+          taller: CORREO_TALLER,
+        }),
+      };
     },
     aviso(campos) {
       const lineas = [
@@ -287,13 +343,22 @@ async function procesar(request, env, forma) {
       .run();
 
     primeraVez = existente === null;
-    // El aviso sale solo la primera vez: un reenvío no agrega otro correo.
+    // El aviso interno y la confirmación al visitante salen solo la primera
+    // vez: un reenvío no agrega otro correo.
     if (primeraVez) {
       try {
         await env.NOTIFICACIONES.send(armarAviso(forma.aviso(campos)));
       } catch (error) {
         // El aviso es best-effort: la fila ya quedó registrada.
         console.error("anotaciones: aviso:", error);
+      }
+      if (env.SMTP) {
+        try {
+          await env.SMTP.enviar(forma.confirmacion(campos));
+        } catch (error) {
+          // La confirmación es best-effort: el registro ya quedó.
+          console.error("anotaciones: confirmación:", error);
+        }
       }
     }
   } catch (error) {
@@ -350,15 +415,6 @@ function armarAviso({ asunto, cuerpo }) {
   const mensaje = new EmailMessage(CORREO_TALLER, CORREO_TALLER);
   mensaje.setRaw(crudo);
   return mensaje;
-}
-
-/** Subject as RFC 2047 encoded-words, ≤75 chars per folded line. */
-function rfc2047(textoPlano) {
-  const bytes = new TextEncoder().encode(textoPlano);
-  let binario = "";
-  for (const byte of bytes) binario += String.fromCharCode(byte);
-  const trozos = btoa(binario).match(/.{1,48}/g) ?? [];
-  return trozos.map((trozo) => `=?UTF-8?B?${trozo}?=`).join("\r\n ");
 }
 
 function paginaError(estado, motivo) {

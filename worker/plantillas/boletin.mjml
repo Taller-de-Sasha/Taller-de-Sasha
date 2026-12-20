@@ -1,0 +1,43 @@
+<!--
+Purpose: MJML source of the visitor confirmation for /api/suscribirme.
+Responsibilities: responsive HTML email; {{placeholders}} ({{saludo}},
+{{correo}}, {{taller}}) survive compilation and are interpolated at runtime
+by worker/src/index.js with HTML-escaped values.
+Rationale: keep the compiled HTML out of the worker source — regenerate with
+`npm run correos`; never edit worker/src/correos.mjs by hand.
+-->
+<mjml>
+  <mj-body background-color="#f5f5f5">
+    <mj-section background-color="#f5f5f5" padding="24px 0">
+      <mj-column>
+        <mj-text font-family="ui-monospace, Consolas, monospace" font-size="15px" letter-spacing="2px" align="center" padding="8px 24px">
+          TALLER DE SASHA
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#ffffff" border="1px solid #111111" padding="28px 8px">
+      <mj-column>
+        <mj-text font-family="Georgia, serif" font-size="16px" line-height="1.5" color="#111111">
+          {{saludo}}
+        </mj-text>
+        <mj-text font-family="Georgia, serif" font-size="16px" line-height="1.5" color="#111111">
+          Quedaste suscripta al boletín del taller con el correo
+          <strong>{{correo}}</strong>. Te avisamos cuando hay un post nuevo.
+        </mj-text>
+        <mj-text font-family="Georgia, serif" font-size="16px" line-height="1.5" color="#111111">
+          Si esto no lo hiciste vos, escribí a {{taller}} y te damos de baja.
+        </mj-text>
+        <mj-button background-color="#111111" color="#f5f5f5" font-family="ui-monospace, Consolas, monospace" font-size="14px" href="https://taller.saxa.xyz/blog/">
+          Ver el blog
+        </mj-button>
+      </mj-column>
+    </mj-section>
+    <mj-section padding="12px 0">
+      <mj-column>
+        <mj-text font-size="12px" color="#666666" align="center" font-family="Georgia, serif">
+          taller.saxa.xyz · {{taller}}
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

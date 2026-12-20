@@ -8,9 +8,30 @@ propio Worker (éxito o error) con enlace de vuelta.
 
 **Idempotencia:** hay una fila por (correo, plan) en `anotaciones` y por
 correo en `suscripciones_boletin` (índices únicos). Un reenvío no duplica:
-actualiza la fila con lo último enviado y suma 1 en `intentos`; el aviso sale
-solo la primera vez. A los 10 intentos de la misma fila responde 429 (acota
-escrituras repetidas).
+actualiza la fila con lo último enviado y suma 1 en `intentos`; el aviso y
+la confirmación salen solo la primera vez. A los 10 intentos de la misma
+fila responde 429 (acota escrituras repetidas).
+
+**Confirmación al visitante (SMTP de OCI):** en el primer registro, el
+worker le manda un correo al visitante desde `taller@saxa.xyz` por SMTP
+directo a `smtp.email.us-ashburn-1.oci.oraclecloud.com:465` (TLS, con
+`cloudflare:sockets`; `worker/src/smtp.mjs`). Usa credenciales SMTP de nivel
+usuario — la API REST con clave quedó bloqueada por IAM del tenancy (404
+NotAuthorizedOrNotFound aun con policy `email-family`; ver design.md).
+Secrets (best-effort: si faltan o fallan, el registro queda igual):
+
+```bash
+chezmoi data | jq -r '.oci_email.smtp_username' | npx wrangler secret put OCI_SMTP_USER
+chezmoi data | jq -r '.oci_email.smtp_password' | npx wrangler secret put OCI_SMTP_PASS
+```
+
+Las confirmaciones van en multipart/alternative (texto plano + HTML
+responsive). El HTML sale de plantillas MJML en `worker/plantillas/*.mjml`,
+precompiladas a `worker/src/correos.mjs`:
+
+```bash
+npm run correos   # regenerar tras editar una plantilla; nunca editar correos.mjs a mano
+```
 
 Espec: `openspec/changes/anotarse-con-registro/specs/anotarse/spec.md`.
 Tests: `tests/anotarme.test.ts` (stubs de D1 y de aviso, sin Miniflare).
