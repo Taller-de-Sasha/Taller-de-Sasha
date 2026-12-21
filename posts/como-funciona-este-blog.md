@@ -22,8 +22,10 @@ description: Una frase que aparece en el índice y al compartir el link.
 ```
 
 Después del bloque se escribe en Markdown: títulos con `##`, listas,
-**negrita**, *cursiva*, `código`, [links](https://taller.saxa.xyz/) e
-imágenes.
+**negrita**, *cursiva*, `código`, [links](https://taller.saxa.xyz/),
+imágenes y notas al pie[^ejemplo].
+
+[^ejemplo]: Como esta: el `[^ejemplo]` va en el texto y la definición en una línea propia; el pie la muestra con el número y el vínculo de vuelta.
 
 > Las citas también andan.
 
