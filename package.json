@@ -13,6 +13,7 @@
   "devDependencies": {
     "@antithesishq/bombadil": "^0.9.0",
     "@hegeldev/hegel": "^0.6.7",
+    "katex": "^0.19.1",
     "mjml": "^5.4.1",
     "vitest": "^5.1.2",
     "wrangler": "^4.176.0"

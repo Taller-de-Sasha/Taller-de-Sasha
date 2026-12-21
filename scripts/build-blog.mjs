@@ -13,8 +13,9 @@
  *   Only `just serve` passes `--drafts`, so the deployed site cannot show one.
  */
 
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { rssFeed } from "./blog/feed.mjs";
 import { llmsTxt, postMarkdown } from "./blog/llms.mjs";
 import { indexPage, postPage, seriesPage } from "./blog/pages.mjs";
@@ -22,6 +23,8 @@ import { newestFirst, parsePost } from "./blog/post.mjs";
 import { groupSeries } from "./blog/series.mjs";
 
 const POSTS_DIR = "posts";
+// Relativo al script y no al cwd: el build corre desde cualquier directorio.
+const KATEX_DIST = fileURLToPath(new URL("../node_modules/katex/dist", import.meta.url));
 const OUT_DIR = "blog";
 const site = {
   url: `https://${readFileSync("CNAME", "utf8").trim()}`,
@@ -68,6 +71,12 @@ const build = () => {
   write(join(OUT_DIR, "llms.txt"), llmsTxt(published, site));
   for (const group of series.values()) write(join(OUT_DIR, "series", group.slug, "index.html"), seriesPage(group, site));
   for (const post of all) writePost(post, series.get(post.series?.slug));
+  // KaTeX solo entra al sitio si algún post tiene fórmulas (CSS + fuentes).
+  if (all.some((p) => p.html.includes('class="katex"'))) {
+    copyFileSync(join(KATEX_DIST, "katex.min.css"), join(OUT_DIR, "katex.css"));
+    cpSync(join(KATEX_DIST, "fonts"), join(OUT_DIR, "fonts"), { recursive: true });
+    console.log(`  katex: css + fuentes → ${OUT_DIR}/`);
+  }
   console.log(`blog: ${published.length} post(s), ${series.size} serie(s) → ${OUT_DIR}/`);
   for (const post of all.filter((p) => p.draft)) console.log(`  borrador: /blog/${post.slug}/`);
 };

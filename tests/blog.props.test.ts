@@ -73,7 +73,35 @@ const ALLOWED_TAG = new RegExp(
 );
 
 // The only errors render() may raise: the documented ones.
-const DOCUMENTED = /sin cerrar|front matter|no está definida|nadie las referencia|nota duplicada|dentro de una cita/;
+const DOCUMENTED = /sin cerrar|front matter|no está definida|nadie las referencia|nota duplicada|dentro de una cita|KaTeX parse error/;
+
+// La salida de KaTeX son decenas de <span> anidados propios del renderizador;
+// se descuentan contando profundidad desde cada <span class="katex...>.
+const stripKatex = (html: string): string => {
+  const blockEnd = (from: number): number => {
+    let depth = 0;
+    let i = from;
+    while (i < html.length) {
+      if (html.startsWith("<span", i)) { depth++; i += 5; continue; }
+      if (html.startsWith("</span>", i)) {
+        depth--;
+        i += 7;
+        if (depth === 0) return i;
+        continue;
+      }
+      i++;
+    }
+    throw new Error("katex sin cerrar");
+  };
+  let out = "";
+  let i = 0;
+  for (;;) {
+    const start = html.indexOf('<span class="katex', i);
+    if (start === -1) return out + html.slice(i);
+    out += html.slice(i, start);
+    i = blockEnd(start);
+  }
+};
 
 const rendered = (md: string): string | null => {
   try {
@@ -88,7 +116,7 @@ test("render only emits its own tags, whatever the input", () =>
   hegel.test((tc) => {
     const html = rendered(tc.draw(markdownish, "md"));
     tc.assume(html !== null);
-    expect(html!.replace(ALLOWED_TAG, "")).not.toContain("<");
+    expect(stripKatex(html!).replace(ALLOWED_TAG, "")).not.toContain("<");
   }));
 
 const daysInMonth = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate();

@@ -1,9 +1,9 @@
 /**
  * Purpose: acceptance checks for the blog build (scripts/blog/*).
  * Responsibilities: scenarios blog-escape, blog-front-matter,
- *   blog-markdown-estricto, blog-notas, blog-llms, blog-feed, blog-series,
- *   blog-orden and blog-borradores. Each calls the pure functions with an
- *   inline fixture
+ *   blog-markdown-estricto, blog-notas, blog-matematicas, blog-llms,
+ *   blog-feed, blog-series, blog-orden and blog-borradores. Each calls the
+ *   pure functions with an inline fixture
  *   and returns a list of errors; blog-borradores runs the real build in a
  *   temporary directory, because "a draft never leaks" is a property of the
  *   whole output, not of one function.
@@ -248,6 +248,31 @@ const notasErrors = () => {
   ];
 };
 
+const matematicasErrors = () => {
+  const inline = render("Euler escribió $e^{i\\pi} + 1 = 0$ y siguió.");
+  const display = render("$$\\sum_{i=1}^{n} i$$");
+  const precios = render("Salía $5 y pasó a $7.");
+  const precio = render("costaba $5.");
+  const enCodigo = render("escribí `$x$` en el post");
+  const escapado = render("el plan costaba \\$5");
+  const conMath = parsePost("t.md", "---\ntitle: F\ndate: 2026-03-01\n---\nCelda $x^2$\n");
+  const buildConMath = () => buildSite([], { "math.md": "---\ntitle: F\ndate: 2026-03-05\n---\n$$x^2$$\n" });
+  return [
+    ...need(inline.includes('<span class="katex">') && !inline.includes("$"), "la fórmula $…$ se arma a KaTeX y el $ no queda en la página"),
+    ...need(display.includes("katex-display"), "$$…$$ sale como fórmula en bloque"),
+    ...need(!precios.includes("katex") && precios.includes("$5") && precios.includes("$7"), "los precios con $ no se confunden con fórmulas"),
+    ...need(!precio.includes("katex") && precio.includes("$5"), "un $ solo queda como texto"),
+    ...need(enCodigo.includes("<code>$x$</code>") && !enCodigo.includes("katex"), "una fórmula dentro de código en línea queda como texto"),
+    ...need(escapado.includes("$5") && !escapado.includes("\\"), "\\$ da un $ literal"),
+    ...fails(() => render("$\\esto{no}$"), /KaTeX parse error/, "latex inválido"),
+    ...need(postPage(conMath, SITE).includes("/katex.css"), "el post con fórmulas enlaza katex.css"),
+    ...forbid(postPage(ok(), SITE).includes("katex.css"), "un post sin fórmulas no carga katex.css"),
+    ...need(buildConMath().has("katex.css"), "el build copia katex.css cuando hay fórmulas"),
+    ...need(buildConMath().has("fonts/KaTeX_Main-Regular.woff2"), "el build copia las fuentes de KaTeX"),
+    ...forbid([...buildSite().entries()].some(([f]) => /katex/i.test(f)), "sin fórmulas el build no copia nada de KaTeX"),
+  ];
+};
+
 const llmsErrors = () => {
   const titled = { ...ok(), title: "Con ] corchete [x]" };
   const txt = llmsTxt([titled], SITE);
@@ -289,6 +314,7 @@ export const blogChecks = {
   "blog-front-matter": frontMatterErrors,
   "blog-markdown-estricto": strictMarkdownErrors,
   "blog-notas": notasErrors,
+  "blog-matematicas": matematicasErrors,
   "blog-llms": llmsErrors,
   "blog-feed": feedErrors,
   "blog-borradores": () => [...draftErrors(), ...draftBuildErrors(), ...collisionErrors()],

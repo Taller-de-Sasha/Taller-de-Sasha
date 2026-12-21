@@ -1,14 +1,20 @@
 /**
  * Purpose: convert the Markdown subset used by blog posts to HTML.
  * Responsibilities: block parsing (headings, paragraphs, lists, quotes,
- *   fenced code, rules), inline spans (code, links, images, bold, italic)
+ *   fenced code, rules), inline spans (code, links, images, bold, italic,
+ *   math)
  *   and footnotes: `[^id]` in the text plus `[^id]: text` on its own line
  *   become native anchors (ref → note, note → back), with no JS. A note
  *   cited twice repeats its number; only the first ref carries the id.
  *   Escapes all text; nothing else is interpreted.
  * Rationale: the site has no dependencies or package.json; a small subset
  *   covers what a simple blog needs. Unsupported syntax (tables, raw HTML,
- *   nested lists) is rendered as escaped text, never executed. Footnote
+ *   nested lists) is rendered as escaped text, never executed. Math `$…$`
+ *   and `$$…$$` render to KaTeX at build time (scripts/blog/math.mjs, a
+ *   dev dependency). A `$` opens a formula only when it is not followed by
+ *   whitespace and its closer is not followed by a digit, so prices stay
+ *   literal ("$5", "$5 y $7"); `\$` da un `$` literal; dentro de código el
+ *   `$` siempre es texto. Footnote
  *   ids are letters, digits, `-` or `_`; a definition is a single line of
  *   its own at the top level (with blank lines around it, never inside a
  *   quote); refs inside code spans or fences stay literal. Input that
@@ -17,6 +23,8 @@
  *   definition, a definition nobody references, duplicated definitions
  *   and a definition inside a quote.
  */
+
+import { renderMath } from "./math.mjs";
 
 export const escapeHtml = (s) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -34,8 +42,16 @@ const EMPHASIS = [
 export const inline = (text, notes) => {
   const parked = [];
   const park = (html) => `\u0000${parked.push(html) - 1}\u0000`;
-  const spans = escapeHtml(text.replace(/\u0000/g, ""))
-    .replace(/`([^`]+)`/g, (_, code) => park(`<code>${code}</code>`))
+  // El math se extrae antes de escapar (la sintaxis LaTeX usa &, < y >) y
+  // el código antes que el math, para que `$x$` dentro de backticks quede.
+  const spans = escapeHtml(
+    text
+      .replace(/\u0000/g, "")
+      .replace(/`([^`]+)`/g, (_, code) => park(`<code>${escapeHtml(code)}</code>`))
+      .replace(/\\\$/g, () => park("$"))
+      .replace(/\$\$([^$]+)\$\$/g, (_, tex) => park(renderMath(tex, true)))
+      .replace(/\$([^$\s][^$]*?)\$(?!\d)/g, (_, tex) => park(renderMath(tex, false))),
+  )
     .replace(NOTE_REF, (_, id) => refHtml(notes, id))
     .replace(/!\[([^\]\u0000]*)\]\(([^)\s\u0000]+)\)/g, (_, alt, src) => park(`<img src="${src}" alt="${alt}" loading="lazy">`))
     .replace(/\[([^\]]+)\]\(([^)\s\u0000]+)\)/g, (_, label, href) => `${park(`<a href="${href}">`)}${label}${park("</a>")}`);

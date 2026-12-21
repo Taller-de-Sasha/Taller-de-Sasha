@@ -40,7 +40,8 @@ const head = (page, site) => `<head>
     <meta property="og:title" content="${esc(page.title)}" />
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="${versioned("/styles.css", site)}" />
+    <link rel="stylesheet" href="${versioned("/styles.css", site)}" />${page.katexCss ? `
+    <link rel="stylesheet" href="${versioned("/katex.css", site)}" />` : ""}
   </head>`;
 
 const HEADER = `<header class="site-header">
@@ -125,6 +126,7 @@ export const postPage = (post, site, group) =>
       path: `/blog/${post.slug}/`,
       type: "article",
       noindex: post.draft,
+      katexCss: post.html.includes('class="katex"'),
     },
     `<main id="main" class="wrap post">
       <p class="post-meta">${timeTag(post.date)}</p>
