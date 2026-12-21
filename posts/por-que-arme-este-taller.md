@@ -1,59 +1,69 @@
 ---
-title: Por qué armé este taller
+title: Por qué armé este Taller
 date: 2026-12-19
-description: Un espacio para compartir lo que sé, probar formas de pensar y ayudar a que la computadora sea una herramienta y no un obstáculo.
+description: #FILLME
 ---
 
-Armé este taller para que la computadora sea una herramienta.
 
-Soy bastante nerd y tuve una computadora desde chico. Pero lo digo siempre: no
-me gusta programar. Estudié física y lo que me gusta es resolver problemas y
-crear cosas que sirvan en el día a día. Programar casi siempre fue lo que me
-frenaba: instalar, configurar, que algo ande en mi computadora y en la tuya no.
+# Por qué armé este Taller
 
-Con las herramientas de inteligencia artificial (IA), escribir el programa es
-más fácil. Describís lo que necesitás y la herramienta lo genera. Lo difícil
-pasó a ser explicar bien qué querés y comprobar lo que sale.
+Hace aproximadamente un año (cerca de diciembre 2025) estaba trabajando como Líder Técnico en Mercado Libre y se me ocurrió empezar un experimento para entender como utilizar las herramientas de inteligencia artificial (HIA[^HIA]) y ver hasta dónde podíamos llegar produciendo software bajo la condición de nunca mirar el código que se producía[^codigo].
 
-Con las aplicaciones de siempre, cuando algo falla aparece un error. Uno lo
-encuentra, lo arregla o sigue. Con la IA esperamos lo mismo. Pero a veces no
-aparece ningún error. El resultado se ve bien y está mal.
+[^HIA]: Lo pongo como Herramientas de Inteligencia Artificial para eliminar las connotaciones antropomorficas.Son herramientas al igual que las herramientas de un taller mecánico, de una carpintería, de jardinería, de programación, de edición de audio y video, de cocina, de un hospital ... Los Grandes Modelos de Lenguage (LLMs) son programas extremadamente sofisticados pero no hay que olvidarse que son herramientas. 
 
-¿Cómo vas a saber que está bien? Pensalo antes de usar la IA. Probá tu planilla
-con un cliente cuyo total sabés de memoria.
+[^codigo]: Mi hipótesis era la siguiente: lo que producimos no tiene que depender del modelo de lenguaje que utilicemos, además cada vez los modelos van a ser más potentes entonces no tenemos que preocuparnos por el código en sí. En ese momento fue el boom con Opus 4.5 de Anthropic que claramente podía producir código que no era malo 
 
-Eso lo aprendí trabajando diez años en programas donde un error costaba mucha
-plata. Una vez fuimos 16 personas en un proyecto donde nadie leía el programa
-por dentro, y todo seguía funcionando. Dividíamos las tareas y comprobábamos
-cada resultado.
+Y a lo largo de un año de hacerlo, surgieron un montón de preguntas que iban más allá de simplemente escribir código de un programa y continuaban con todo el ciclo de vida o trabajo de un programa:
+¿Cómo lograr resultados consistentes a lo largo del tiempo, cómo conocer el estado de un proyecto, cómo describir la intención de lo que uno quiere y registrarla para que el sistema sea coherente y consitente a travez del tiempo, cómo saber si estamos haciendo trabajo de manera eficiente y no derrochando recursos? .... y un montón de cosas más.
 
-Aparte del trabajo, me gusta experimentar. Cuando apareció el sintetizador,
-Prince decía que ahora podía probar todas sus ideas en su casa, de noche, sin
-molestar a los otros músicos, hasta a las tres de la mañana. Yo quería eso con
-la IA: un laboratorio chico para probar ideas.
 
-A fines de 2025 armé un campo de pruebas, Charly Vibes, y durante todo este año
-publiqué ahí [herramientas, aplicaciones y notas](https://charly-vibes.github.io/).
 
-Hay una frase que me gusta: cualquiera puede construir un puente, pero solo un
-ingeniero lo hace en el menor tiempo y con la menor cantidad de recursos. Una
-de las primeras cosas que armé con esa idea fue
-[JAMS](https://charly-vibes.github.io/jams/), donde probaba aplicaciones web
-pequeñas.
 
-Cada una es una sola página, se hizo en un día y se abre en el navegador. Yo
-defino qué quiero, reviso el resultado y lo comparto con un enlace.
 
-Todo eso lo llevo al taller, para que más gente sepa comprobar lo que obtiene
-de la IA.
+## Cambió el sustrato sobre el que trabajamos
 
-Para venir no hace falta programar. Podés traer una planilla que armás a mano
-todos los meses. O unas instrucciones para la herramienta de IA que a veces dan
-un mal resultado. O un programa chico para ordenar tus fotos. O solo una idea de
-algo que querés resolver. Entre todos miramos qué funciona, qué no se entiende y
-qué falta.
+Parecería que con las HIA de repente nos trajeron una sierra eléctrica mientras estabamos acostumbrados a cortar con serrucho manual. Pero para mí esa analogía es incorrecta y lo que cambió fue el sustrato sobre el que trabajamos. Ahora el software es el análogo a la melamina, es un material mucho más uniforme, homogeneo, mucho más fácil de trabajar y producir, a diferencia de la madera que es irregular, tiene nudos, fallas, depende de cómo haya crecido el árbol, etc...
 
-Podés probar y romper. Si algo se rompe, algo te llevás.
+Tanto la melamina como la madera se pueden trabajar con las mismas herramientas, pero la melamina requiere mucho menos experiencia en quien la trabaje, se puede estandarizar los procesos con los que se la trabaja.
 
-Esto es un experimento. No sé hacia dónde va. Si querés probarlo, mirá el
-[taller](https://taller.saxa.xyz/).
+Cómo toda analogía tiene sus limitaciones[^limitaciones], pero la idea es que ahora es mucho más accesible para el común de la gente el crear algo.
+
+[^limitaciones]: 
+
+Otra comparación, es con las hojas de cálculo (Excel, Google Sheets...) que son herramientas muy prácticas donde para lxs que la utilizan es fácil expresar la **intención** de lo que quieren hacer. Y en general se aprovecha muy poco todas las funcionalidades o en otros casos se abusa de las funcionalidades que tiene. Llega un punto que solo una persona entiende lo que hace una hoja de cálculo pero compañías enteras dependen de su funcionamiento, no está bien ni mal, todos hacemos lo que podemos y con los recursos que tenemos.
+
+Y de la misma manera las HIA nos permiten crear soluciones que sirven para un caso particular, producir algo de calidad (que se pueda reutilizar, compartir, extender, mejorar) requiere la intención de hacerlo, y saber como subir la vara de a poco.
+
+## Un espacio para crear cosas
+
+Crecí en una carpintería y en ambientes artísticos donde siempre se estaban creando cosas nuevas o modificando y probando, y la manera que tenía de aprender era acompañar a alguien, ver, escuchar lo que hacían y en algún punto animarme e intentar, encontrar problemas, hacer las cosas a mi manera y después que me muestren una manera más práctica de hacerlo.
+
+Pienso que si hay un espacio como un taller de cerámica o un taller literario en el cual uno no va por el hecho de producir en el sentido comercial pero más de artesanía de crear algo por el placer de hacerlo, por querer entender o participar.
+
+## Un espacio para probar y discutir ideas
+
+Algo que siempre me gustó de la computadora es que es un ambiente bastante económico en el cuál probar ideas. Pero la mayor parte del tiempo a medida que aprende la pasa configurando cosas.
+
+Las HIAs, a pesar que son creación humana, son algo bastante extraño y como humanidad estamos tratando de entender como utilizarla y sus consecuencias[^consecuencias].  
+
+[^consecuencias]: 
+
+## Una nueva forma de tener un ingreso monetario
+
+- Costo de usar la herramienta
+- No quiero trabajar en una Software Factory o Multinacional
+- Lo que siempre me gustó es discutir las ideas, compartirlas y enseñar.
+- Es una manera de financiar mi tiempo para poder explorar, digerir, macerar ideas. Un trabajo full time
+requiere mucha energía y me deja poco para pensar y escribir. 
+ 
+
+## Es otro experimento
+
+¿Es posible tener un espacio en el cual juntar gente diversa que quiera crear cosas en una computadora,
+y ahora que no es necesario entender todos los detalles de programación para construir algo y poder compartirlo?
+
+Durante mi carrera profesional como desarrollador de software en distintos rubros tuve la oportunidad de trabajar con Físicxs, Matemáticxs, Economistas, Ingenierxs en Finanzas, Biólogxs, Químicxs, Fotografxs, Dibujantes, Diseñadorxs, Psicologxs, Escritorxs, Poetxs, Docentes, Filosofxs, Músicxs.      
+
+Como crear programas que nos permitan expresar de manera sencilla lo que hacemos y nos ayuden con las tareas del día a día y no se vuelvan un impedimento o generen fricción.
+
+Creo que con las HIA es posible ir marcando el camino y simplificar lo que hacemos.
