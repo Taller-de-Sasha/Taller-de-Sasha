@@ -12,9 +12,9 @@
  *   nested lists) is rendered as escaped text, never executed. Math `$…$`
  *   and `$$…$$` render to KaTeX at build time (scripts/blog/math.mjs, a
  *   dev dependency). A `$` opens a formula only when it is not followed by
- *   whitespace and its closer is not followed by a digit, so prices stay
- *   literal ("$5", "$5 y $7"); `\$` da un `$` literal; dentro de código el
- *   `$` siempre es texto. Footnote
+ *   whitespace, its closer is not preceded by whitespace and not followed by
+ *   a digit, so prices stay literal ("$5", "Salía $5 y $x$ hoy"); `\$`
+ *   yields a literal `$`; inside code `$` is always text. Footnote
  *   ids are letters, digits, `-` or `_`; a definition is a single line of
  *   its own at the top level (with blank lines around it, never inside a
  *   quote); refs inside code spans or fences stay literal. Input that
@@ -50,7 +50,7 @@ export const inline = (text, notes) => {
       .replace(/`([^`]+)`/g, (_, code) => park(`<code>${escapeHtml(code)}</code>`))
       .replace(/\\\$/g, () => park("$"))
       .replace(/\$\$([^$]+)\$\$/g, (_, tex) => park(renderMath(tex, true)))
-      .replace(/\$([^$\s][^$]*?)\$(?!\d)/g, (_, tex) => park(renderMath(tex, false))),
+      .replace(/\$([^$\s](?:[^$]*[^$\s])?)\$(?!\d)/g, (_, tex) => park(renderMath(tex, false))),
   )
     .replace(NOTE_REF, (_, id) => refHtml(notes, id))
     .replace(/!\[([^\]\u0000]*)\]\(([^)\s\u0000]+)\)/g, (_, alt, src) => park(`<img src="${src}" alt="${alt}" loading="lazy">`))

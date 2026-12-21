@@ -255,6 +255,7 @@ const matematicasErrors = () => {
   const precio = render("costaba $5.");
   const enCodigo = render("escribí `$x$` en el post");
   const escapado = render("el plan costaba \\$5");
+  const precioYMath = render("Salía $5 y $x$ hoy");
   const conMath = parsePost("t.md", "---\ntitle: F\ndate: 2026-03-01\n---\nCelda $x^2$\n");
   const buildConMath = () => buildSite([], { "math.md": "---\ntitle: F\ndate: 2026-03-05\n---\n$$x^2$$\n" });
   return [
@@ -264,6 +265,7 @@ const matematicasErrors = () => {
     ...need(!precio.includes("katex") && precio.includes("$5"), "un $ solo queda como texto"),
     ...need(enCodigo.includes("<code>$x$</code>") && !enCodigo.includes("katex"), "una fórmula dentro de código en línea queda como texto"),
     ...need(escapado.includes("$5") && !escapado.includes("\\"), "\\$ da un $ literal"),
+    ...need(precioYMath.includes("$5 y") && (precioYMath.match(/class="katex"/g) || []).length === 1 && !precioYMath.includes("x$"), "un precio seguido de una fórmula no se pega: el $ de cierre no acepta espacio antes"),
     ...fails(() => render("$\\esto{no}$"), /KaTeX parse error/, "latex inválido"),
     ...need(postPage(conMath, SITE).includes("/katex.css"), "el post con fórmulas enlaza katex.css"),
     ...forbid(postPage(ok(), SITE).includes("katex.css"), "un post sin fórmulas no carga katex.css"),
