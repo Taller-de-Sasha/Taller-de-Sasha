@@ -883,7 +883,7 @@ a.brand {
 }
 
 /* La línea del renglón no crece por el superíndice. */
-sup.fn-ref {
+.post sup.fn-ref {
   line-height: 0;
 }
 

@@ -64,6 +64,7 @@ const ALLOWED_TAG = new RegExp(
     '<section class="footnotes" role="doc-endnotes">',
     "</section>",
     '<sup class="fn-ref" id="fnref-\\d+">',
+    '<sup class="fn-ref">',
     "</sup>",
     '<li id="fn-\\d+" role="doc-footnote">',
     '<a class="fn-back" href="#fnref-\\d+" aria-label="[^"<>]*">',
@@ -72,7 +73,7 @@ const ALLOWED_TAG = new RegExp(
 );
 
 // The only errors render() may raise: the documented ones.
-const DOCUMENTED = /sin cerrar|front matter|no está definida|nadie las referencia|nota duplicada/;
+const DOCUMENTED = /sin cerrar|front matter|no está definida|nadie las referencia|nota duplicada|dentro de una cita/;
 
 const rendered = (md: string): string | null => {
   try {

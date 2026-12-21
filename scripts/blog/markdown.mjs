@@ -3,16 +3,19 @@
  * Responsibilities: block parsing (headings, paragraphs, lists, quotes,
  *   fenced code, rules), inline spans (code, links, images, bold, italic)
  *   and footnotes: `[^id]` in the text plus `[^id]: text` on its own line
- *   become native anchors (ref → note, note → back), with no JS. Escapes
- *   all text; nothing else is interpreted.
+ *   become native anchors (ref → note, note → back), with no JS. A note
+ *   cited twice repeats its number; only the first ref carries the id.
+ *   Escapes all text; nothing else is interpreted.
  * Rationale: the site has no dependencies or package.json; a small subset
  *   covers what a simple blog needs. Unsupported syntax (tables, raw HTML,
  *   nested lists) is rendered as escaped text, never executed. Footnote
- *   ids are letters, digits, `-` or `_`; the definition is a single line;
- *   refs inside code spans or fences stay literal. Input that would publish
- *   a broken page raises instead: `#` headings (the title comes from the
- *   front matter), unclosed code fences, a ref with no definition, a
- *   definition nobody references and duplicated definitions.
+ *   ids are letters, digits, `-` or `_`; a definition is a single line of
+ *   its own at the top level (with blank lines around it, never inside a
+ *   quote); refs inside code spans or fences stay literal. Input that
+ *   would publish a broken page raises instead: `#` headings (the title
+ *   comes from the front matter), unclosed code fences, a ref with no
+ *   definition, a definition nobody references, duplicated definitions
+ *   and a definition inside a quote.
  */
 
 export const escapeHtml = (s) =>
@@ -31,9 +34,9 @@ const EMPHASIS = [
 export const inline = (text, notes) => {
   const parked = [];
   const park = (html) => `\u0000${parked.push(html) - 1}\u0000`;
-  const escaped = escapeHtml(text.replace(/\u0000/g, ""))
-    .replace(/`([^`]+)`/g, (_, code) => park(`<code>${code}</code>`));
-  const spans = (notes ? escaped.replace(NOTE_REF, (_, id) => refHtml(notes, id)) : escaped)
+  const spans = escapeHtml(text.replace(/\u0000/g, ""))
+    .replace(/`([^`]+)`/g, (_, code) => park(`<code>${code}</code>`))
+    .replace(NOTE_REF, (_, id) => refHtml(notes, id))
     .replace(/!\[([^\]\u0000]*)\]\(([^)\s\u0000]+)\)/g, (_, alt, src) => park(`<img src="${src}" alt="${alt}" loading="lazy">`))
     .replace(/\[([^\]]+)\]\(([^)\s\u0000]+)\)/g, (_, label, href) => `${park(`<a href="${href}">`)}${label}${park("</a>")}`);
   const emphasized = EMPHASIS.reduce((s, [re, to]) => s.replace(re, to), spans);
@@ -47,15 +50,18 @@ const NOTE_ID = "[a-zA-Z0-9][a-zA-Z0-9_-]*";
 const NOTE_DEF = new RegExp(`^\\[\\^(${NOTE_ID})\\]: ?(.*)$`);
 const NOTE_REF = new RegExp(`\\[\\^(${NOTE_ID})\\]`, "g");
 
+// El id va solo en la primera referencia; las demás repiten el número y el
+// ancla, para que `#fnref-N` siga siendo único en el HTML.
+const refSup = (n, first) => `<sup class="fn-ref"${first ? ` id="fnref-${n}"` : ""}><a href="#fn-${n}">${n}</a></sup>`;
+
 const refHtml = (notes, id) => {
-  if (!notes.order.includes(id)) {
-    if (!notes.defs.has(id)) {
-      throw new Error(`la nota \`[^${id}]\` no está definida (agregá la línea \`[^${id}]: texto de la nota\`)`);
-    }
-    notes.order.push(id);
+  const seen = notes.order.indexOf(id);
+  if (seen !== -1) return refSup(seen + 1, false);
+  if (!notes.defs.has(id)) {
+    throw new Error(`la nota \`[^${id}]\` no está definida (agregá la línea \`[^${id}]: texto de la nota\`)`);
   }
-  const n = notes.order.indexOf(id) + 1;
-  return `<sup class="fn-ref" id="fnref-${n}"><a href="#fn-${n}">${n}</a></sup>`;
+  notes.order.push(id);
+  return refSup(notes.order.length, true);
 };
 
 // Definitions are top-level lines (`[^id]: text`); inside a fence they are
@@ -69,7 +75,10 @@ const extractNotes = (lines) => {
     const def = fenced ? null : NOTE_DEF.exec(line);
     if (!def) body.push(line);
     else if (defs.has(def[1])) throw new Error(`nota \`[^${def[1]}]\` duplicada`);
-    else defs.set(def[1], def[2]);
+    else {
+      defs.set(def[1], def[2]);
+      body.push(""); // corta el párrafo: la definición no pega las líneas vecinas
+    }
   }
   return { defs, body };
 };
@@ -113,8 +122,10 @@ const takeWhile = (lines, i, test) => {
 const quote = (lines, i, notes) => {
   if (!lines[i].startsWith(">")) return null;
   const end = takeWhile(lines, i, (l) => l.startsWith(">"));
-  const inner = lines.slice(i, end).map((l) => l.replace(/^> ?/, "")).join("\n");
-  return [`<blockquote>\n${renderBody(inner, notes)}\n</blockquote>`, end];
+  const inner = lines.slice(i, end).map((l) => l.replace(/^> ?/, ""));
+  const def = inner.find((l) => NOTE_DEF.exec(l));
+  if (def) throw new Error(`las notas se definen en líneas propias al nivel superior, no dentro de una cita ("${def}")`);
+  return [`<blockquote>\n${renderBody(inner.join("\n"), notes)}\n</blockquote>`, end];
 };
 
 const LIST_ITEM = /^([-*]|\d+\.) +(.*)$/;

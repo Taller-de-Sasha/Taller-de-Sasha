@@ -228,6 +228,8 @@ const notasErrors = () => {
   const dos = render("Texto con nota[^1] y otra[^dos].\n\n[^dos]: La segunda.\n\n[^1]: La *primera* con [enlace](https://example.test).");
   const conCodigo = render("Código `[^x]` y una ref[^x].\n\n[^x]: Nota real.");
   const enFence = render(`${FENCE}\n[^x]: nota\n${FENCE}`);
+  const repetida = render("Uno[^a] y otra vez[^a].\n\n[^a]: Nota única.");
+  const entreProsa = render("primera línea\n[^nota]: texto\nsegunda línea[^nota]");
   return [
     ...need(/<sup class="fn-ref" id="fnref-1"><a href="#fn-1">1<\/a><\/sup>/.test(dos), "la referencia es un ancla nativa al pie (sin JS)"),
     ...need(dos.includes('<section class="footnotes" role="doc-endnotes">'), "las notas van a una sección al pie del post"),
@@ -235,6 +237,11 @@ const notasErrors = () => {
     ...need(/<a class="fn-back" href="#fnref-1" aria-label="[^"]+">↩<\/a>/.test(dos), "cada nota enlaza de vuelta al texto (sin JS)"),
     ...need(conCodigo.includes("<code>[^x]</code>") && (conCodigo.match(/<sup class="fn-ref"/g) || []).length === 1, "una nota dentro de código en línea queda como texto; solo la ref viva se convierte"),
     ...need(enFence.includes("<pre><code>[^x]: nota</code></pre>") && !enFence.includes("<section"), "una definición dentro de un bloque de código no se interpreta"),
+    ...need((repetida.match(/id="fnref-1"/g) || []).length === 1, "una nota citada dos veces produce un solo id"),
+    ...need((repetida.match(/<sup class="fn-ref">/g) || []).length === 1, "la segunda referencia de la misma nota repite el número sin id propio"),
+    ...need((repetida.match(/href="#fn-1"/g) || []).length === 2 && (repetida.match(/href="#fnref-1"/g) || []).length === 1, "las dos referencias apuntan a la nota y el vínculo de vuelta, a la primera referencia"),
+    ...need(entreProsa.includes("<p>primera línea</p>") && entreProsa.includes("<p>segunda línea"), "una definición entre dos líneas de prosa corta el párrafo en vez de pegarlas"),
+    ...fails(() => render("> [^a]: hola\n\n[^a]: real"), /dentro de una cita/, "definición dentro de una cita"),
     ...fails(() => render("Texto[^falta]\n"), /no está definida/, "referencia sin definición"),
     ...fails(() => render("Texto[^a]\n\n[^a]: nota\n\n[^b]: sobrante"), /nadie las referencia/, "definición que nadie referencia"),
     ...fails(() => render("Texto[^a]\n\n[^a]: una\n\n[^a]: dos"), /duplicada/, "definición duplicada"),
