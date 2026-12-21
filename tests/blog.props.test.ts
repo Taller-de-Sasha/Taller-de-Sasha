@@ -61,12 +61,18 @@ const ALLOWED_TAG = new RegExp(
     '<a href="[^"<>]*">',
     "</a>",
     '<img src="[^"<>]*" alt="[^"<>]*" loading="lazy">',
+    '<section class="footnotes" role="doc-endnotes">',
+    "</section>",
+    '<sup class="fn-ref" id="fnref-\\d+">',
+    "</sup>",
+    '<li id="fn-\\d+" role="doc-footnote">',
+    '<a class="fn-back" href="#fnref-\\d+" aria-label="[^"<>]*">',
   ].join("|"),
   "g",
 );
 
 // The only errors render() may raise: the documented ones.
-const DOCUMENTED = /sin cerrar|front matter/;
+const DOCUMENTED = /sin cerrar|front matter|no está definida|nadie las referencia|nota duplicada/;
 
 const rendered = (md: string): string | null => {
   try {

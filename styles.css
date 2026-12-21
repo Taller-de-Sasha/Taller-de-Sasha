@@ -861,6 +861,32 @@ a.brand {
   border-top: 1px solid var(--muted);
 }
 
+.post .footnotes {
+  margin-top: 2.5rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--muted);
+  font-size: 0.85rem;
+}
+
+.post .footnotes ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.post .footnotes li {
+  margin-block: 0.4rem;
+}
+
+.post .footnotes .fn-back {
+  font-family: var(--mono);
+  text-decoration: none;
+}
+
+/* La línea del renglón no crece por el superíndice. */
+sup.fn-ref {
+  line-height: 0;
+}
+
 .post-borrador {
   margin: 0 0 1.25rem;
   padding: 0.6rem 0.9rem;

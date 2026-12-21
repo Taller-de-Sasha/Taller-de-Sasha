@@ -1,8 +1,9 @@
 /**
  * Purpose: acceptance checks for the blog build (scripts/blog/*).
  * Responsibilities: scenarios blog-escape, blog-front-matter,
- *   blog-markdown-estricto, blog-llms, blog-feed, blog-series, blog-orden and
- *   blog-borradores. Each calls the pure functions with an inline fixture
+ *   blog-markdown-estricto, blog-notas, blog-llms, blog-feed, blog-series,
+ *   blog-orden and blog-borradores. Each calls the pure functions with an
+ *   inline fixture
  *   and returns a list of errors; blog-borradores runs the real build in a
  *   temporary directory, because "a draft never leaks" is a property of the
  *   whole output, not of one function.
@@ -223,6 +224,23 @@ const strictMarkdownErrors = () => [
   ...need(render(`${FENCE}\na\n# b\n${FENCE}`).includes("<pre><code>a\n# b</code></pre>"), "un # dentro de un bloque de código cerrado no se respeta"),
 ];
 
+const notasErrors = () => {
+  const dos = render("Texto con nota[^1] y otra[^dos].\n\n[^dos]: La segunda.\n\n[^1]: La *primera* con [enlace](https://example.test).");
+  const conCodigo = render("Código `[^x]` y una ref[^x].\n\n[^x]: Nota real.");
+  const enFence = render(`${FENCE}\n[^x]: nota\n${FENCE}`);
+  return [
+    ...need(/<sup class="fn-ref" id="fnref-1"><a href="#fn-1">1<\/a><\/sup>/.test(dos), "la referencia es un ancla nativa al pie (sin JS)"),
+    ...need(dos.includes('<section class="footnotes" role="doc-endnotes">'), "las notas van a una sección al pie del post"),
+    ...need(/<li id="fn-1" role="doc-footnote">La <em>primera<\/em>/.test(dos), "la nota se numera por orden de aparición (no el de las definiciones) y se renderiza como el cuerpo"),
+    ...need(/<a class="fn-back" href="#fnref-1" aria-label="[^"]+">↩<\/a>/.test(dos), "cada nota enlaza de vuelta al texto (sin JS)"),
+    ...need(conCodigo.includes("<code>[^x]</code>") && (conCodigo.match(/<sup class="fn-ref"/g) || []).length === 1, "una nota dentro de código en línea queda como texto; solo la ref viva se convierte"),
+    ...need(enFence.includes("<pre><code>[^x]: nota</code></pre>") && !enFence.includes("<section"), "una definición dentro de un bloque de código no se interpreta"),
+    ...fails(() => render("Texto[^falta]\n"), /no está definida/, "referencia sin definición"),
+    ...fails(() => render("Texto[^a]\n\n[^a]: nota\n\n[^b]: sobrante"), /nadie las referencia/, "definición que nadie referencia"),
+    ...fails(() => render("Texto[^a]\n\n[^a]: una\n\n[^a]: dos"), /duplicada/, "definición duplicada"),
+  ];
+};
+
 const llmsErrors = () => {
   const titled = { ...ok(), title: "Con ] corchete [x]" };
   const txt = llmsTxt([titled], SITE);
@@ -263,6 +281,7 @@ export const blogChecks = {
   "blog-boletin": boletinErrors,
   "blog-front-matter": frontMatterErrors,
   "blog-markdown-estricto": strictMarkdownErrors,
+  "blog-notas": notasErrors,
   "blog-llms": llmsErrors,
   "blog-feed": feedErrors,
   "blog-borradores": () => [...draftErrors(), ...draftBuildErrors(), ...collisionErrors()],

@@ -1,13 +1,18 @@
 /**
  * Purpose: convert the Markdown subset used by blog posts to HTML.
  * Responsibilities: block parsing (headings, paragraphs, lists, quotes,
- *   fenced code, rules) and inline spans (code, links, images, bold,
- *   italic). Escapes all text; nothing else is interpreted.
- * Rationale: the site has no dependencies or package.json; a ~100-line
- *   subset covers what a simple blog needs. Unsupported syntax (tables,
- *   raw HTML, nested lists) is rendered as escaped text, never executed.
- *   Input that would publish a broken page raises instead: `#` headings
- *   (the title comes from the front matter) and unclosed code fences.
+ *   fenced code, rules), inline spans (code, links, images, bold, italic)
+ *   and footnotes: `[^id]` in the text plus `[^id]: text` on its own line
+ *   become native anchors (ref → note, note → back), with no JS. Escapes
+ *   all text; nothing else is interpreted.
+ * Rationale: the site has no dependencies or package.json; a small subset
+ *   covers what a simple blog needs. Unsupported syntax (tables, raw HTML,
+ *   nested lists) is rendered as escaped text, never executed. Footnote
+ *   ids are letters, digits, `-` or `_`; the definition is a single line;
+ *   refs inside code spans or fences stay literal. Input that would publish
+ *   a broken page raises instead: `#` headings (the title comes from the
+ *   front matter), unclosed code fences, a ref with no definition, a
+ *   definition nobody references and duplicated definitions.
  */
 
 export const escapeHtml = (s) =>
@@ -23,15 +28,58 @@ const EMPHASIS = [
 // <em> inside an attribute. URLs and alt text cannot contain parked code, so
 // markup never lands inside an attribute value. NULs in the input are dropped
 // so text cannot forge a placeholder.
-export const inline = (text) => {
+export const inline = (text, notes) => {
   const parked = [];
   const park = (html) => `\u0000${parked.push(html) - 1}\u0000`;
-  const spans = escapeHtml(text.replace(/\u0000/g, ""))
-    .replace(/`([^`]+)`/g, (_, code) => park(`<code>${code}</code>`))
+  const escaped = escapeHtml(text.replace(/\u0000/g, ""))
+    .replace(/`([^`]+)`/g, (_, code) => park(`<code>${code}</code>`));
+  const spans = (notes ? escaped.replace(NOTE_REF, (_, id) => refHtml(notes, id)) : escaped)
     .replace(/!\[([^\]\u0000]*)\]\(([^)\s\u0000]+)\)/g, (_, alt, src) => park(`<img src="${src}" alt="${alt}" loading="lazy">`))
     .replace(/\[([^\]]+)\]\(([^)\s\u0000]+)\)/g, (_, label, href) => `${park(`<a href="${href}">`)}${label}${park("</a>")}`);
   const emphasized = EMPHASIS.reduce((s, [re, to]) => s.replace(re, to), spans);
   return emphasized.replace(/\u0000(\d+)\u0000/g, (_, i) => parked[i]);
+};
+
+// Footnotes: `notes` carries the definitions (extracted before rendering)
+// and the ids in order of first reference; the number of a ref is its
+// position there, so it never depends on where the definitions sit.
+const NOTE_ID = "[a-zA-Z0-9][a-zA-Z0-9_-]*";
+const NOTE_DEF = new RegExp(`^\\[\\^(${NOTE_ID})\\]: ?(.*)$`);
+const NOTE_REF = new RegExp(`\\[\\^(${NOTE_ID})\\]`, "g");
+
+const refHtml = (notes, id) => {
+  if (!notes.order.includes(id)) {
+    if (!notes.defs.has(id)) {
+      throw new Error(`la nota \`[^${id}]\` no está definida (agregá la línea \`[^${id}]: texto de la nota\`)`);
+    }
+    notes.order.push(id);
+  }
+  const n = notes.order.indexOf(id) + 1;
+  return `<sup class="fn-ref" id="fnref-${n}"><a href="#fn-${n}">${n}</a></sup>`;
+};
+
+// Definitions are top-level lines (`[^id]: text`); inside a fence they are
+// code, not notes.
+const extractNotes = (lines) => {
+  const defs = new Map();
+  const body = [];
+  let fenced = false;
+  for (const line of lines) {
+    if (line.startsWith(FENCE)) fenced = !fenced;
+    const def = fenced ? null : NOTE_DEF.exec(line);
+    if (!def) body.push(line);
+    else if (defs.has(def[1])) throw new Error(`nota \`[^${def[1]}]\` duplicada`);
+    else defs.set(def[1], def[2]);
+  }
+  return { defs, body };
+};
+
+const endnotes = (order, defs, notes) => {
+  const items = order.map((id, i) => {
+    const n = i + 1;
+    return `<li id="fn-${n}" role="doc-footnote">${inline(defs.get(id), notes)} <a class="fn-back" href="#fnref-${n}" aria-label="Volver al texto">↩</a></li>`;
+  });
+  return `<section class="footnotes" role="doc-endnotes">\n<ol>\n${items.join("\n")}\n</ol>\n</section>`;
 };
 
 const BLOCK_START = /^(#{1,4} |```|>|[-*] |\d+\. |---+$)/;
@@ -46,12 +94,12 @@ const fence = (lines, i) => {
   return [`<pre><code>${code}</code></pre>`, close + 1];
 };
 
-const heading = (lines, i) => {
+const heading = (lines, i, notes) => {
   const m = /^(#{1,4}) +(.+)$/.exec(lines[i]);
   if (!m) return null;
   const n = m[1].length;
   if (n === 1) throw new Error(`"# ${m[2]}": el título sale del front matter; usá ## para las secciones`);
-  return [`<h${n}>${inline(m[2])}</h${n}>`, i + 1];
+  return [`<h${n}>${inline(m[2], notes)}</h${n}>`, i + 1];
 };
 
 const rule = (lines, i) => (/^---+$/.test(lines[i]) ? ["<hr>", i + 1] : null);
@@ -62,39 +110,39 @@ const takeWhile = (lines, i, test) => {
   return j;
 };
 
-const quote = (lines, i) => {
+const quote = (lines, i, notes) => {
   if (!lines[i].startsWith(">")) return null;
   const end = takeWhile(lines, i, (l) => l.startsWith(">"));
   const inner = lines.slice(i, end).map((l) => l.replace(/^> ?/, "")).join("\n");
-  return [`<blockquote>\n${render(inner)}\n</blockquote>`, end];
+  return [`<blockquote>\n${renderBody(inner, notes)}\n</blockquote>`, end];
 };
 
 const LIST_ITEM = /^([-*]|\d+\.) +(.*)$/;
 
-const list = (lines, i) => {
+const list = (lines, i, notes) => {
   const first = LIST_ITEM.exec(lines[i]);
   if (!first) return null;
   const end = takeWhile(lines, i, (l) => LIST_ITEM.test(l));
   const tag = /\d/.test(first[1]) ? "ol" : "ul";
-  const items = lines.slice(i, end).map((l) => `<li>${inline(LIST_ITEM.exec(l)[2])}</li>`);
+  const items = lines.slice(i, end).map((l) => `<li>${inline(LIST_ITEM.exec(l)[2], notes)}</li>`);
   return [`<${tag}>\n${items.join("\n")}\n</${tag}>`, end];
 };
 
-const paragraph = (lines, i) => {
+const paragraph = (lines, i, notes) => {
   const end = takeWhile(lines.slice(i + 1), 0, (l) => l.trim() && !BLOCK_START.test(l)) + i + 1;
-  return [`<p>${inline(lines.slice(i, end).join(" "))}</p>`, end];
+  return [`<p>${inline(lines.slice(i, end).join(" "), notes)}</p>`, end];
 };
 
 const BLOCKS = [fence, heading, rule, quote, list, paragraph];
 
-const nextBlock = (lines, i) => {
+const nextBlock = (lines, i, notes) => {
   for (const block of BLOCKS) {
-    const found = block(lines, i);
+    const found = block(lines, i, notes);
     if (found) return found;
   }
 };
 
-export const render = (markdown) => {
+const renderBody = (markdown, notes) => {
   const lines = markdown.replace(/\r\n/g, "\n").split("\n");
   const out = [];
   for (let i = 0; i < lines.length; ) {
@@ -102,9 +150,23 @@ export const render = (markdown) => {
       i++;
       continue;
     }
-    const [html, next] = nextBlock(lines, i);
+    const [html, next] = nextBlock(lines, i, notes);
     out.push(html);
     i = next;
   }
+  return out.join("\n");
+};
+
+export const render = (markdown) => {
+  const { defs, body } = extractNotes(markdown.replace(/\r\n/g, "\n").split("\n"));
+  const notes = { defs, order: [] };
+  const out = [renderBody(body.join("\n"), notes)];
+  // Notas que se citan entre sí: resolverlas antes de decidir qué sobra.
+  for (const text of defs.values()) inline(text, notes);
+  const unused = [...defs.keys()].filter((id) => !notes.order.includes(id));
+  if (unused.length) {
+    throw new Error(`las notas ${unused.map((id) => `\`[^${id}]\``).join(", ")} están definidas pero nadie las referencia (¿error de tipeo en el id?)`);
+  }
+  if (defs.size) out.push(endnotes(notes.order, defs, notes));
   return out.join("\n");
 };
