@@ -1,20 +1,19 @@
 ---
 title: Por qué armé este Taller
 date: 2026-12-19
-description: #FILLME
+description: #FILLMEljjj
 ---
 
+Hace aproximadamente un año (cerca de diciembre 2025) estaba trabajando como Líder Técnico en Mercado Libre y se me ocurrió empezar un experimento[^charly-vibes] para entender como utilizar las herramientas de inteligencia artificial (HIA[^HIA]) y ver hasta dónde podíamos llegar produciendo software bajo la condición de nunca mirar el código que se producía[^codigo].
 
-# Por qué armé este Taller
-
-Hace aproximadamente un año (cerca de diciembre 2025) estaba trabajando como Líder Técnico en Mercado Libre y se me ocurrió empezar un experimento para entender como utilizar las herramientas de inteligencia artificial (HIA[^HIA]) y ver hasta dónde podíamos llegar produciendo software bajo la condición de nunca mirar el código que se producía[^codigo].
+[^charly-vibes]: [Charly Vibes](https://github.com/charly-vibes)
 
 [^HIA]: Lo pongo como Herramientas de Inteligencia Artificial para eliminar las connotaciones antropomorficas.Son herramientas al igual que las herramientas de un taller mecánico, de una carpintería, de jardinería, de programación, de edición de audio y video, de cocina, de un hospital ... Los Grandes Modelos de Lenguage (LLMs) son programas extremadamente sofisticados pero no hay que olvidarse que son herramientas. 
 
-[^codigo]: Mi hipótesis era la siguiente: lo que producimos no tiene que depender del modelo de lenguaje que utilicemos, además cada vez los modelos van a ser más potentes entonces no tenemos que preocuparnos por el código en sí. En ese momento fue el boom con Opus 4.5 de Anthropic que claramente podía producir código que no era malo 
+[^codigo]: Mi hipótesis era la siguiente: lo que producimos no tiene que depender del modelo de lenguaje que utilicemos, además cada vez los modelos van a ser más potentes entonces no tenemos que preocuparnos por el código en sí. En ese momento fue el boom con Opus 4.5 de Anthropic que claramente podía producir código que no era para nada malo, pero no era suficiente. 
 
 Y a lo largo de un año de hacerlo, surgieron un montón de preguntas que iban más allá de simplemente escribir código de un programa y continuaban con todo el ciclo de vida o trabajo de un programa:
-¿Cómo lograr resultados consistentes a lo largo del tiempo, cómo conocer el estado de un proyecto, cómo describir la intención de lo que uno quiere y registrarla para que el sistema sea coherente y consitente a travez del tiempo, cómo saber si estamos haciendo trabajo de manera eficiente y no derrochando recursos? .... y un montón de cosas más.
+¿Cómo lograr resultados consistentes a lo largo del tiempo, cómo conocer el estado de un proyecto, cómo describir la intención de lo que uno quiere y registrarla para que el sistema sea coherente y consitente a travez del tiempo, cómo saber si estamos haciendo trabajo de manera eficiente y no derrochando recursos, cómo puedo compartir lo que produzco? .... y un montón de cosas más.
 
 
 
