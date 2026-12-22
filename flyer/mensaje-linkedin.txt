@@ -1,0 +1,14 @@
+Hace un año me propuse un experimento: crear software usando herramientas de inteligencia artificial (HIA) con una condición — nunca mirar el código que producían.
+
+El experimento superó lo que esperaba, y las preguntas que surgieron fueron mucho más interesantes que el código: ¿cómo lograr resultados consistentes en el tiempo? ¿cómo describir lo que uno quiere y que el sistema lo respete? ¿cómo saber si lo que creaste es bueno?
+
+Ese camino terminó en algo concreto: el Taller de Sasha.
+
+Un espacio virtual, en grupos chicos, que se encuentra una vez por semana para:
+→ crear herramientas propias, sin necesidad de programar
+→ aprender a escribir instrucciones claras y chequear los resultados
+→ probar, romper y volver a intentar, con el acompañamiento de otras personas
+
+Crecí en una carpintería y aprendí viendo hacer a otros. Este taller es eso: un espacio tipo taller de cerámica o literario, para crear con estas herramientas nuevas.
+
+No hace falta saber programar. Más info y anotaciones: https://taller.saxa.xyz/
