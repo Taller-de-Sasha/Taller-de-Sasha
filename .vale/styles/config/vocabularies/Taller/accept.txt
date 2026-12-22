@@ -39,3 +39,37 @@ Vibes
 [Nn]erd
 Prince
 [Pp]ensalo
+jams
+Anthropic
+Claude
+Excel
+Google
+Sheets
+LLMs
+HIAs?
+Factory
+full
+Resonant
+Coding
+# lenguaje inclusivo con x (deliberado)
+lxs
+unx
+otrxs
+nosotrxs
+artesanx
+físicxs
+matemáticxs
+biólogxs
+químicxs
+fotografxs
+diseñadorxs
+psicologxs
+escritorxs
+poetxs
+músicxs
+filosofxs
+abogadxs
+médicxs
+ingenierxs
+# título en inglés citado en una nota
+How to talk about AI without adding to the anthropomorphization
