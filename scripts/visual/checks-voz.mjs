@@ -59,6 +59,7 @@ const FILES = () => [
   "index.html",
   "llms.txt",
   "flyer/mensaje-whatsapp.txt",
+  "flyer/mensaje-linkedin.txt",
   ...readdirSync("posts").filter((f) => f.endsWith(".md")).map((f) => `posts/${f}`),
 ];
 const FENCE = /```[\s\S]*?```|`[^`]*`|\]\([^)]*\)/g;

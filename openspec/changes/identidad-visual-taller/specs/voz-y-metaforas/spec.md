@@ -102,7 +102,7 @@ carpintería, sostiene la página.
 - **THEN** hay exactamente tres tarjetas que nombran regla (lo que medís: datos y resultados), escuadra (procesos: qué es fijo y qué va a la IA) y lápiz (registro de decisiones)
 
 ### Requirement: La IA es una herramienta, no una persona
-El texto público (`index.html`, `llms.txt`, `flyer/mensaje-whatsapp.txt` y los
+El texto público (`index.html`, `llms.txt`, `flyer/mensaje-whatsapp.txt`, `flyer/mensaje-linkedin.txt` y los
 posts, borradores incluidos) SHALL describir la IA como una herramienta que las
 personas usan: la agencia va a las personas ("usás", "decidís", "revisás") y la
 herramienta "genera" o "produce" un resultado. El texto SHALL NOT darle a la IA
@@ -117,7 +117,7 @@ es como la nombra quien lee; la primera mención de un texto SHOULD ser
 talk about "AI" without adding to the anthropomorphization](https://buttondown.com/maiht3k/archive/how-to-talk-about-ai-without-adding-to-the/).
 
 #### Scenario: Sin personificar la IA
-- **WHEN** se leen `index.html`, `llms.txt`, `flyer/mensaje-whatsapp.txt` y `posts/*.md`
+- **WHEN** se leen `index.html`, `llms.txt`, `flyer/mensaje-whatsapp.txt`, `flyer/mensaje-linkedin.txt` y `posts/*.md`
 - **THEN** ninguna oración usa un rol humano para la IA (agente, asistente, copiloto, tutor, chatbot, alucinación), ni la pone, ni a un producto como ChatGPT o Claude, como sujeto de un verbo de pensar, sentir, comunicar, escribir o recordar (antes o después del verbo), ni se dirige a ella con "ella", "él", "le pedís" o "preguntale a la IA"
 
 ### Requirement: Anotarse por correo

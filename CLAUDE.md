@@ -93,7 +93,7 @@ context before starting research or creating tickets.
 ## Voice: AI is a tool, not a person
 
 Source: Bender & Inie, [How to talk about "AI" without adding to the anthropomorphization](https://buttondown.com/maiht3k/archive/how-to-talk-about-ai-without-adding-to-the/).
-Applies to all public copy: `index.html`, `llms.txt`, `flyer/mensaje-whatsapp.txt` and `posts/*.md` (drafts too).
+Applies to all public copy: `index.html`, `llms.txt`, `flyer/mensaje-whatsapp.txt`, `flyer/mensaje-linkedin.txt` and `posts/*.md` (drafts too).
 
 - Agency goes to people: "usás la herramienta", not "la IA te ayuda".
 - Tool verbs only: genera, produce, da un resultado. Never piensa, entiende, sabe, decide, dice, responde, escribe, se acuerda, aprende, ayuda, "alucina".

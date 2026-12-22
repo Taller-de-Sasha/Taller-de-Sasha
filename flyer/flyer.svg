@@ -47,15 +47,15 @@
     <path d="M10 2v8M20 2v8M30 2v8M40 2v8M50 2v24M60 2v8M70 2v8M80 2v8M90 2v8M100 2v24M110 2v8M120 2v8M130 2v8M140 2v8M150 2v24M160 2v8M170 2v8M180 2v8M190 2v8M200 2v24M210 2v8M220 2v8M230 2v8M240 2v8M250 2v24M260 2v8M270 2v8M280 2v8M290 2v8M300 2v24M310 2v8M320 2v8M330 2v8M340 2v8M350 2v24M360 2v8M370 2v8M380 2v8M390 2v8M400 2v24M410 2v8M420 2v8M430 2v8M440 2v8M450 2v24M460 2v8M470 2v8"/>
     <path d="M47 34h6M97 34h6M147 34h6M197 34h6M247 34h6M297 34h6M347 34h6M397 34h6M447 34h6"/>
   </g>
-  <text x="60" y="604" font-size="30" class="b" letter-spacing="1">Medir. Escuadrar. Anotar.</text>
-  <text x="60" y="642" font-size="28" class="fg">Tres técnicas para chequear lo que hacen las HIA.</text>
-  <text x="60" y="678" font-size="22" class="fg">*HIA = Herramientas de Inteligencia Artificial</text>
+  <text x="60" y="594" font-size="30" class="b" letter-spacing="1">Medir. Escuadrar. Anotar.</text>
+  <text x="60" y="630" font-size="28" class="fg">Tres técnicas para chequear lo que obtenés con HIA.</text>
+  <text x="60" y="662" font-size="22" class="fg">*HIA = Herramientas de Inteligencia Artificial</text>
 
-  <text x="60" y="718" font-size="40" class="b">¿Usás HIA y a veces tenés que</text>
-  <text x="60" y="768" font-size="40" class="b">rehacer lo que salió mal?</text>
-  <text x="60" y="826" font-size="36" class="b">No hace falta programar.</text>
-  <text x="60" y="870" font-size="28" class="fg">Una vez por semana, un grupo de 3 a 6.</text>
-  <text x="60" y="908" font-size="28" class="fg">Traés algo a medio armar y lo mejoramos juntos.</text>
+  <text x="60" y="730" font-size="40" class="b">¿Usás HIA y a veces tenés que</text>
+  <text x="60" y="778" font-size="40" class="b">rehacer lo que salió mal?</text>
+  <text x="60" y="832" font-size="36" class="b">No hace falta programar.</text>
+  <text x="60" y="874" font-size="28" class="fg">Una vez por semana, un grupo de 3 a 6.</text>
+  <text x="60" y="910" font-size="28" class="fg">Traés algo a medio armar y lo mejoramos juntos.</text>
 
   <!-- bloque oscuro: horarios y precio -->
   <rect y="936" width="1080" height="414" fill="#070707"/>

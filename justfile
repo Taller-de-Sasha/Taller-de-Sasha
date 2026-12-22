@@ -53,7 +53,7 @@ flyer:
         --window-size=1080,1350 --virtual-time-budget=3000 \
         --screenshot="$PWD/flyer/flyer.png" "file://$PWD/flyer/flyer.svg"
 
-# Falla si los precios, fechas y mails del flyer y del mensaje dejan de coincidir con index.html
+# Falla si los precios, fechas y mails del flyer y de los mensajes dejan de coincidir con index.html
 flyer-check:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -65,6 +65,10 @@ flyer-check:
         for valor in '$200.000' '$150.000' '$500.000' '6 de enero' '11 de enero' '13 de enero' 'taller@saxa.xyz' 'taller.saxa.xyz'; do
             grep -qF -- "$valor" <<<"$texto" || { echo "Error: falta '$valor' en $archivo" >&2; status=1; }
         done
+    done
+    # LinkedIn no lleva precios: solo fechas y link
+    for valor in '6 de enero' '11 de enero' 'taller.saxa.xyz'; do
+        grep -qF -- "$valor" flyer/mensaje-linkedin.txt || { echo "Error: falta '$valor' en flyer/mensaje-linkedin.txt" >&2; status=1; }
     done
     exit "$status"
 
