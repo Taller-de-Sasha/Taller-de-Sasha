@@ -1,7 +1,7 @@
 ---
 title: Por qué armé este Taller
 date: 2026-12-22
-description: De un año de experimentos creando software con herramientas de IA a un taller para crear cosas, probar ideas y aprender con otras personas.
+description: De un año de experimentos creando software con herramientas de inteligencia artificial (HIA) a un taller para crear cosas, probar ideas y aprender con otras personas.
 ---
 
 Hace aproximadamente un año (cerca de diciembre 2025) estaba trabajando como Líder Técnico en Mercado Libre y se me ocurrió empezar un experimento[^charly-vibes] para entender cómo utilizar las herramientas de inteligencia artificial (HIA[^HIA]) y ver hasta dónde podíamos llegar produciendo software bajo la condición de nunca mirar el código que se producía[^codigo].
