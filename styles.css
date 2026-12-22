@@ -220,6 +220,13 @@ section[id] {
   color: var(--ink);
 }
 
+.nota-hia {
+  margin: -0.9rem 0 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
 .hero .ilus-regla {
   color: var(--strong);
 }

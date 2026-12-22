@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Línea central: cambió el material, el oficio sigue
-El hero SHALL mostrar el título "Taller de oficio con IA", la frase "Cambió el
+El hero SHALL mostrar el título "Taller de oficio con HIA", la frase "Cambió el
 material. El oficio sigue." y una pregunta que nombre el problema del visitante
 ("rehacer lo que salió mal"). SHALL dar ejemplos concretos de lo que se trae
 (una planilla, un prompt, un script) y nombrar en lenguaje llano las tres

@@ -1,10 +1,10 @@
 # Taller de Sasha
 
-> Taller de oficio con IA: grupos chicos y virtuales, una vez por semana, para armar herramientas y chequear resultados de IA. No hace falta programar. Lo coordina Sasha.
+> Taller de oficio con HIA: grupos chicos y virtuales, una vez por semana, para armar herramientas y chequear resultados de HIA. No hace falta programar. Lo coordina Sasha.
 
 ## Sitio
 
-- [Taller de oficio con IA](https://taller.saxa.xyz/): método, encuentro semanal, grupos y horarios, precio, preguntas frecuentes y cómo anotarse
+- [Taller de oficio con HIA](https://taller.saxa.xyz/): método, encuentro semanal, grupos y horarios, precio, preguntas frecuentes y cómo anotarse
 
 ## Blog
 

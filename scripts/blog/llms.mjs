@@ -16,7 +16,7 @@ const entry = (post, site) => {
 
 export const llmsTxt = (posts, site) => `# Blog — Taller de Sasha
 
-> Notas del Taller de oficio con IA. Cada post tiene una copia en Markdown.
+> Notas del Taller de oficio con HIA. Cada post tiene una copia en Markdown.
 
 ## Posts
 

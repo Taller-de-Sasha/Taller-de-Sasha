@@ -24,7 +24,7 @@ export const rssFeed = (posts, site) => `<?xml version="1.0" encoding="UTF-8"?>
   <channel>
     <title>Blog — Taller de Sasha</title>
     <link>${site.url}/blog/</link>
-    <description>Notas del Taller de oficio con IA.</description>
+    <description>Notas del Taller de oficio con HIA.</description>
     <language>es</language>
     <atom:link href="${site.url}/blog/feed.xml" rel="self" type="application/rss+xml" />
 ${posts.map((p) => item(p, site)).join("\n")}
