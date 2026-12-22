@@ -1,5 +1,5 @@
 ---
-title: Por qué armé este Taller
+title: Por qué armé este taller
 date: 2026-12-22
 description: De un año de experimentos creando software con herramientas de inteligencia artificial (HIA) a un taller para crear cosas, probar ideas y aprender con otras personas.
 ---
