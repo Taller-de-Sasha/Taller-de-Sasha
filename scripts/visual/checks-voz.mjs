@@ -24,6 +24,7 @@ import { norm, read } from "./util.mjs";
 const SUBJECT = [
   "(?:la|una|esta|esa|toda|cada) (?:herramienta de )?(?:IA|inteligencia artificial)",
   "las herramientas de (?:IA|inteligencia artificial)",
+  "(?:la|una|esta|esa|toda|cada|(?:todas )?las|unas|estas|esas) HIAs?",
   "(?:el|los) modelos?|el chat",
   "ChatGPT|GPT|Claude|Gemini|Copilot",
 ].join("|");
@@ -53,7 +54,7 @@ const ADDRESSED = /\ble (?:pedís|pedir|pedí|preguntás|preguntar|explicás|exp
 // "preguntale a la IA", "entrenamos a la IA": a person is the one spoken to or taught.
 const TREATED = new RegExp(`${START}(?:pregunt|ped|dec|habl|explic|entren|enseñ|convenc)\\p{L}*\\s+a\\s+(?:${SUBJECT})${END}`, "iu");
 const PRONOUN = /(?<![\p{L}])(?:ella|él)(?![\p{L}])/iu;
-const MENTIONS_AI = /\bIA\b|inteligencia artificial|ChatGPT|Claude|Gemini|Copilot/i;
+const MENTIONS_AI = /\bH?IAs?\b|inteligencia artificial|ChatGPT|Claude|Gemini|Copilot/i;
 
 const FILES = () => [
   "index.html",

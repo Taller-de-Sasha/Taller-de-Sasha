@@ -32,6 +32,11 @@ export const MUST_FLAG = [
   "Usás una IA como asistente.",
   "El agente de IA hace el trabajo.",
   "La IA alucinó un dato.",
+  "Las HIA también nos ayudan a resolver casos concretos.",
+  "Una HIA te sugiere una fórmula.",
+  "Aprendés a chequear lo que te devuelven las HIA.",
+  "Preguntale a la HIA qué opina.",
+  "Usás una HIA como asistente.",
 ];
 
 export const MUST_PASS = [
@@ -47,4 +52,6 @@ export const MUST_PASS = [
   "Preguntale al contador cómo lo usa.",
   "Le pedís el total al contador.",
   "La IA genera un resultado y lo revisás vos.",
+  "Con las HIA podemos resolver casos concretos.",
+  "Las HIA no conservan lo que hiciste ayer.",
 ];
